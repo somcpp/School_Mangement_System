@@ -10,17 +10,16 @@ WORKDIR /app
 # Build arguments for Vite environment
 ARG VITE_API_BASE_URL=/api/v1
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ARG VITE_SOCKET_URL=/
+ENV VITE_SOCKET_URL=$VITE_SOCKET_URL
 
 # Copy package manifests and install dependencies
 COPY package*.json ./
 RUN npm ci
 
-# Copy application sources
-COPY index.html ./
-COPY tsconfig*.json ./
-COPY vite.config.ts ./
-COPY src ./src/
-COPY public ./public/
+# Copy application sources and build configs (vite, tsconfig, postcss, tailwind).
+# .dockerignore keeps node_modules, dist and .env files out of the context.
+COPY . .
 
 # Build production bundle to dist/
 RUN npm run build

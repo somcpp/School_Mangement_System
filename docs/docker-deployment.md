@@ -11,8 +11,8 @@ The system is configured as a multi-container stack connected via an internal br
 | Service | Technology | Port (Host:Container) | Description |
 | :--- | :--- | :--- | :--- |
 | **`postgres`** | PostgreSQL 16 (Alpine) | `5432:5432` | Relational database with persistent storage volume (`schoolhub_postgres_data`) and health check. |
-| **`backend`** | Node.js 22, Express, Prisma 7, TypeScript | `5000:5000` | REST API service. Runs Prisma schema migration on startup. |
-| **`frontend`** | React 19, Vite, Tailwind CSS, Nginx (Alpine) | `80:80` & `5173:80` | High-performance Nginx web server serving SPA bundles and proxying `/api/` to the backend. |
+| **`backend`** | Node.js 22, Express, Prisma 7, TypeScript | `5000:5000` | REST API + Socket.IO. Syncs the Prisma schema and seeds demo data on startup. Local uploads persist in the `schoolhub_uploads_data` volume. |
+| **`frontend`** | React 19, Vite, Tailwind CSS, Nginx (Alpine) | `80:80` & `5173:80` | High-performance Nginx web server serving SPA bundles and proxying `/api/`, `/socket.io/` and `/uploads/` to the backend. |
 
 ---
 
@@ -35,7 +35,7 @@ docker compose up -d --build
 
 Docker Compose will:
 1. Initialize the PostgreSQL container and verify its health check (`pg_isready`).
-2. Build the backend image, generate the Prisma client, and start the Express server.
+2. Build the backend image, push the Prisma schema to the database, seed the demo data, and start the Express server.
 3. Build the frontend production bundle and serve it via Nginx.
 
 ---
@@ -62,17 +62,20 @@ Once the containers are up, access the services:
 
 ## 🌱 Seeding Initial Demo Data
 
-To populate the database with the Platform Super Admin, Demo School Tenant (Delhi Public Academy), classes, teachers, students, and sample timetable/attendance data, run:
+The backend seeds the Platform Super Admin, Demo School Tenant (Delhi Public Academy), classes, teachers, students, and sample timetable/attendance data **automatically on every start**. The seeder uses upserts, so restarting never duplicates data.
+
+To turn this off, set `SEED_ON_START=false` in your `.env`. To re-run it manually:
 
 ```bash
-docker compose exec backend npm run seed
+docker compose exec backend node dist/seed.js
 ```
 
 ### Default Login Credentials:
 * **Super Admin:** `superadmin@platform.com` / `SuperAdmin@Secure123!`
-* **School Admin:** `admin@dpa.edu` / `Admin@123456`
-* **Teacher:** `amit.sharma@dpa.edu` / `Teacher@123456`
-* **Student:** `rahul.sharma@student.dpa.edu` / `Student@123456`
+* **School Admin:** `admin@dpa.edu` / `Admin@Secure123!`
+* **Teacher:** `amit.sharma@dpa.edu` / `Teacher@Secure123!`
+* **Student:** `rahul.sharma@dpa.edu` / `Student@Secure123!`
+* **Parent:** `parent@school.com` / `Parent@123`
 
 ---
 
@@ -108,7 +111,7 @@ docker compose exec -it postgres psql -U postgres -d school_management_db
 # Stop containers without deleting data
 docker compose down
 
-# Stop containers and remove persistent volumes (fresh reset)
+# Stop containers and remove persistent volumes — database AND uploaded files (fresh reset)
 docker compose down -v
 ```
 
