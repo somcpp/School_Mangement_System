@@ -10,11 +10,13 @@ WORKDIR /app
 # Install OpenSSL (required for Prisma Query Engine)
 RUN apk add --no-cache openssl
 
-# Install dependencies
+# Install dependencies, including devDependencies (esbuild via tsx bundles the seeder).
+# --include=dev matters: hosts like Coolify pass NODE_ENV=production as a build arg,
+# which would otherwise make npm skip devDependencies here.
 COPY package*.json ./
 COPY prisma.config.ts ./
 COPY prisma ./prisma/
-RUN npm ci
+RUN npm ci --include=dev
 
 # Generate Prisma Client
 RUN npx prisma generate
