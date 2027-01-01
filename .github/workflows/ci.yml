@@ -25,6 +25,18 @@ jobs:
       JWT_ACCESS_SECRET: "ci_super_secret_jwt_access_key_min_16_chars_secure"
       JWT_REFRESH_SECRET: "ci_super_secret_jwt_refresh_key_min_16_chars_secure"
 
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: school_test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -44,6 +56,15 @@ jobs:
 
       - name: Type Check & Production Build
         run: npm run build
+
+      - name: Build a fresh database from the migrations
+        run: npx prisma migrate deploy
+
+      - name: Check the migrations match the schema
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
+      - name: Add the demo data
+        run: npm run db:seed
 
       - name: Run Backend Unit & Integration Tests
         run: npm test

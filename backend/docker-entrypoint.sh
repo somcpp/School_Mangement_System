@@ -3,12 +3,12 @@ set -e
 
 echo "🚀 [SchoolHub Backend] Initializing container..."
 
-# Synchronize database schema with PostgreSQL using Prisma.
+# Apply any database migrations that have not run yet.
 # Fails the container on error (compose restarts it) instead of starting against an empty DB.
-echo "📦 [Prisma] Synchronizing database schema with PostgreSQL..."
-npx prisma db push
+echo "📦 [Prisma] Applying database migrations..."
+npx prisma migrate deploy
 
-# Seed the super admin and demo school (idempotent upserts). Off by default because the seed
+# Seed the super admin and demo school (skips schools that already exist). Off by default because the seed
 # uses well-known demo passwords; docker-compose turns it on for local runs (SEED_ON_START=true).
 if [ "${SEED_ON_START:-false}" = "true" ]; then
   echo "🌱 [Seed] Seeding platform admin and demo data..."
