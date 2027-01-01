@@ -119,6 +119,13 @@ describe('payments online', () => {
     expect(saved).toMatchObject({ paid: 400, balance: 600 });
   });
 
+  it('is for parents: a student is refused', async () => {
+    const invoice = await createInvoice(school, school.asha.id);
+    expect((await pay(invoice.id, 400).fromBrowser(school.asha)).status).toBe(403);
+    expect((await school.asha.api.post('/finance/payments/create-order').send({ feeInvoiceId: invoice.id, amount: 400 })).status).toBe(403);
+    expect((await readInvoice(invoice.id)).paid).toBe(0);
+  });
+
   it('records the payment when the browser never comes back', async () => {
     const invoice = await createInvoice(school, school.asha.id);
     expect((await pay(invoice.id, 1000).fromRazorpay()).status).toBe(200);

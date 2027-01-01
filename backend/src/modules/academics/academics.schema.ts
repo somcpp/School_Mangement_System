@@ -32,6 +32,8 @@ export const createClassSchema = z.object({
   }),
 });
 
+export const sectionIdSchema = z.object({ params: z.object({ id: z.string().uuid('Invalid section ID') }) });
+
 export const createSectionSchema = z.object({
   body: z.object({
     classId: z.string().uuid('Invalid class ID'),

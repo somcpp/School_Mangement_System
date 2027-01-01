@@ -13,6 +13,9 @@ export const createAnnouncementSchema = z.object({
     targetAudience: z.nativeEnum(AudienceType).default(AudienceType.ALL),
     targetClassId: z.string().uuid().optional(),
     priority: z.enum(['LOW', 'NORMAL', 'HIGH', 'URGENT']).default('NORMAL'),
+  }).refine((body) => body.targetAudience !== AudienceType.CLASS || body.targetClassId, {
+    message: 'Choose a class',
+    path: ['targetClassId'],
   }),
 });
 

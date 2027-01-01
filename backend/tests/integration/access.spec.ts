@@ -28,7 +28,7 @@ const createPaper = async (target: TestSchool, place: TestSchool['six']) => {
 
 describe('visitors', () => {
   it.each([
-    '/students', '/teachers', '/attendance', '/exams', '/timetable', '/assignments', '/announcements', '/notifications',
+    '/students', '/teachers', '/attendance', '/exams', '/timetable', '/assignments', '/materials', '/announcements', '/notifications',
     '/finance/invoices', '/finance/summary', '/reports/fees', '/academics/classes', '/parent/dashboard', '/schools',
     `/uploads/files/${randomUUID()}`,
   ])('must sign in to open %s', async (path) => {
@@ -42,6 +42,7 @@ describe('each role stays inside its own area', () => {
     ['/students', ['admin', 'teacher']],
     ['/teachers', ['admin', 'teacher']],
     ['/finance/summary', ['admin']],
+    ['/finance/overview', ['admin']],
     ['/finance/structures', ['admin']],
     ['/finance/invoices', ['admin', 'asha', 'ashaParent']],
     ['/reports/fees', ['admin']],
@@ -198,6 +199,8 @@ describe('homework', () => {
     });
     expect((await school.teacher.api.post('/assignments').send(sheet(school.six))).status).toBe(201);
     expect((await school.teacher.api.post('/assignments').send(sheet(school.seven))).status).toBe(403);
+    const { dueDate } = (await school.teacher.api.post('/assignments').send(sheet(school.six))).body.data;
+    expect(dueDate).toBe('2027-06-01T18:29:00.000Z'); // the end of that day in India
     const byAdmin = await school.admin.api.post('/assignments').send(sheet(school.seven));
     expect(byAdmin.status).toBe(201);
     expect(byAdmin.body.data.teacherId).toBe(school.otherTeacher.id);
@@ -217,6 +220,8 @@ describe('homework', () => {
       expect((await person.api.get(`/assignments/${seven.id}`)).status).toBe(404);
       const { submissions } = (await person.api.get(`/assignments/${six.id}`)).body.data;
       expect(submissions.map((s: { studentId: string }) => s.studentId)).toEqual([school.asha.id]);
+      expect((await person.api.get(`/assignments/${six.id}`)).body.data.missing).toBeUndefined();
+      expect((await person.api.get(`/assignments?studentId=${school.ravi.id}`)).body.data).toEqual([]);
     }
     expect((await school.teacher.api.get(`/assignments/${seven.id}`)).status).toBe(404);
   });
@@ -225,13 +230,21 @@ describe('homework', () => {
     const homework = await createHomework(school, school.six, school.teacher.id);
     expect((await hand(school.ravi, homework.id)).status).toBe(404);
     expect((await hand(school.asha, homework.id, { attachmentUrl: 'javascript:alert(1)' })).status).toBe(400);
+    const missing = async () =>
+      (await school.teacher.api.get(`/assignments/${homework.id}`)).body.data.missing.map((s: { id: string }) => s.id);
+    expect(await missing()).toEqual([school.asha.id]);
     const { body } = await hand(school.asha, homework.id);
+    expect(await missing()).toEqual([]);
 
     const grade = (person: { api: TestSchool['admin']['api'] }) =>
       person.api.post(`/assignments/submissions/${body.data.id}/grade`).send({ marksObtained: 90 });
     expect((await grade(school.otherTeacher)).status).toBe(403);
     expect((await grade(other.admin)).status).toBe(404);
+    const progress = async () =>
+      (await school.teacher.api.get('/assignments')).body.data.find((a: { id: string }) => a.id === homework.id);
+    expect(await progress()).toMatchObject({ toCheck: 1, classSize: 1 });
     expect((await grade(school.teacher)).status).toBeLessThan(300);
+    expect(await progress()).toMatchObject({ toCheck: 0, _count: { submissions: 1 } });
     expect((await hand(school.asha, homework.id)).status).toBe(409);
   });
 });

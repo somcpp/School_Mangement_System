@@ -4,7 +4,9 @@
  */
 
 import { prisma } from '../../db/prisma.js';
+import { seesOnlyPublished } from '../examinations/exam-rules.js';
 import { assertCanAccessStudent, type Requester } from './student-access.js';
+import { attendanceOf, lowAttendance, type StudentAttendance } from './student-attendance.js';
 import { assertInSchool } from '../../utils/school-refs.js';
 import { endAllSessions } from '../auth/session.js';
 import { taughtClassesFilter } from '../teachers/teacher-access.js';
@@ -13,6 +15,11 @@ import { hashPassword } from '../../utils/password.js';
 import { CreateStudentInput, UpdateStudentInput } from './students.schema.js';
 import { PaginationParams } from '../../utils/pagination.js';
 import { Prisma, UserRole, UserStatus } from '@prisma/client';
+
+const ORDERS: Record<'name' | 'newest', Prisma.StudentOrderByWithRelationInput[]> = {
+  name: [{ firstName: 'asc' }, { lastName: 'asc' }, { id: 'asc' }],
+  newest: [{ createdAt: 'desc' }, { id: 'asc' }],
+};
 
 export class StudentsService {
   /**
@@ -123,6 +130,9 @@ export class StudentsService {
       sectionId?: string;
       academicYearId?: string;
       status?: UserStatus;
+      /** Only students below the attendance that is needed. */
+      low?: boolean;
+      sort?: keyof typeof ORDERS;
     },
     requester?: Requester
   ) {
@@ -164,13 +174,15 @@ export class StudentsService {
     if (taught) every.push({ enrollments: { some: { status: 'ACTIVE', ...taught } } });
     const showFees = requester?.role !== UserRole.TEACHER;
 
+    if (filters.low) every.push({ id: { in: (await lowAttendance({ ...where, AND: [...every] })).map((s) => s.id) } });
+
     const [total, students] = await Promise.all([
       prisma.student.count({ where }),
       prisma.student.findMany({
         where,
         skip: params.skip,
         take: params.take,
-        orderBy: { createdAt: 'desc' },
+        orderBy: ORDERS[filters.sort ?? 'name'],
         include: {
           enrollments: {
             where: { status: 'ACTIVE' },
@@ -193,33 +205,22 @@ export class StudentsService {
 
     // Per-student attendance and outstanding fees for this page, in two batched queries (no N+1)
     const ids = students.map((s) => s.id);
-    const [attendanceGroups, feeGroups] = ids.length
+    const [attendance, feeGroups] = ids.length
       ? await Promise.all([
-          prisma.attendanceRecord.groupBy({
-            by: ['studentId', 'status'],
-            where: { studentId: { in: ids }, student: { schoolId } },
-            _count: { _all: true },
-          }),
+          attendanceOf({ schoolId, id: { in: ids } }),
           prisma.feeInvoice.groupBy({
             by: ['studentId'],
-            where: { schoolId, studentId: { in: ids } },
+            where: { schoolId, studentId: { in: ids }, status: { not: 'VOID' } },
             _sum: { balanceAmount: true },
           }),
         ])
-      : [[], []];
+      : [new Map<string, StudentAttendance>(), []];
 
-    const attendanceByStudent = new Map<string, { total: number; present: number }>();
-    for (const g of attendanceGroups) {
-      const entry = attendanceByStudent.get(g.studentId) ?? { total: 0, present: 0 };
-      entry.total += g._count._all;
-      if (g.status === 'PRESENT') entry.present += g._count._all;
-      attendanceByStudent.set(g.studentId, entry);
-    }
     const feeBalanceByStudent = new Map(feeGroups.map((g) => [g.studentId, Number(g._sum.balanceAmount ?? 0)]));
 
     const formatted = students.map((s) => {
       const activeEnrollment = s.enrollments[0];
-      const att = attendanceByStudent.get(s.id);
+      const att = attendance.get(s.id);
       return {
         id: s.id,
         admissionNo: s.admissionNo,
@@ -240,8 +241,8 @@ export class StudentsService {
         parentPhone: s.parent?.phone || null,
         bloodGroup: s.bloodGroup ?? null,
         // null = no attendance recorded yet (not 100%)
-        attendancePercentage: att && att.total > 0 ? Math.round((att.present / att.total) * 1000) / 10 : null,
-        attendanceDays: att?.total ?? 0,
+        attendancePercentage: att?.rate ?? null,
+        attendanceDays: att?.days ?? 0,
         feeBalance: showFees ? (feeBalanceByStudent.get(s.id) ?? 0) : null,
         createdAt: s.createdAt,
       };
@@ -264,6 +265,7 @@ export class StudentsService {
             user: { select: { name: true, email: true, phone: true } },
           },
         },
+        user: { select: { avatarUrl: true } },
         enrollments: {
           orderBy: { createdAt: 'desc' },
           include: {
@@ -274,7 +276,7 @@ export class StudentsService {
         },
         attendanceRecords: {
           take: 30,
-          orderBy: { createdAt: 'desc' },
+          orderBy: { attendance: { date: 'desc' } },
           include: {
             attendance: { select: { date: true } },
           },
@@ -287,8 +289,10 @@ export class StudentsService {
           },
         },
         examResults: {
-          take: 10,
-          orderBy: { createdAt: 'desc' },
+          // Families see results once the school publishes them.
+          where: seesOnlyPublished(requester) ? { examSubject: { exam: { status: 'PUBLISHED' } } } : {},
+          take: 40,
+          orderBy: { examSubject: { exam: { startDate: 'desc' } } },
           include: {
             examSubject: {
               include: {
@@ -305,17 +309,7 @@ export class StudentsService {
       throw AppError.notFound('Student not found');
     }
 
-    // Calculate Attendance Statistics
-    const totalAttendanceCount = await prisma.attendanceRecord.count({
-      where: { studentId: student.id },
-    });
-    const presentAttendanceCount = await prisma.attendanceRecord.count({
-      where: { studentId: student.id, status: 'PRESENT' },
-    });
-    const attendancePercentage =
-      totalAttendanceCount > 0
-        ? Math.round((presentAttendanceCount / totalAttendanceCount) * 100 * 10) / 10
-        : 100;
+    const attendance = (await attendanceOf({ id: student.id, schoolId })).get(student.id);
 
     // Calculate Fee Balance Summary
     const showFees = requester?.role !== UserRole.TEACHER;
@@ -341,6 +335,7 @@ export class StudentsService {
         emergencyContact: student.emergencyContact,
         address: student.address,
         status: student.status,
+        avatarUrl: student.user?.avatarUrl ?? null,
         parent: student.parent,
         activeEnrollment: student.enrollments.find((e) => e.status === 'ACTIVE') || null,
         enrollmentHistory: student.enrollments,
@@ -349,9 +344,10 @@ export class StudentsService {
         recentResults: student.examResults,
       },
       stats: {
-        attendancePercentage,
-        totalAttendanceDays: totalAttendanceCount,
-        presentDays: presentAttendanceCount,
+        // Null when nothing was recorded this year
+        attendancePercentage: attendance?.rate ?? null,
+        totalAttendanceDays: attendance?.days ?? 0,
+        attendanceCounts: attendance?.counts ?? [],
         totalFees: fees && Number(fees.totalAmount ?? 0),
         paidFees: fees && Number(fees.paidAmount ?? 0),
         pendingFees: fees && Number(fees.balanceAmount ?? 0),

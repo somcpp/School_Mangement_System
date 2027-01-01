@@ -15,6 +15,7 @@ import {
   createSectionSchema,
   createSubjectSchema,
   assignClassSubjectSchema,
+  sectionIdSchema,
 } from './academics.schema.js';
 import { UserRole } from '@prisma/client';
 
@@ -31,6 +32,13 @@ router.get(
   '/classes/:id',
   requireRoles(UserRole.SCHOOL_ADMIN, UserRole.TEACHER, UserRole.SUPER_ADMIN),
   AcademicsController.getClassById
+);
+// One section: roster, teachers, attendance and results. Staff only, and a teacher only for their classes
+router.get(
+  '/sections/:id/overview',
+  requireRoles(UserRole.SCHOOL_ADMIN, UserRole.TEACHER, UserRole.SUPER_ADMIN),
+  validate(sectionIdSchema),
+  AcademicsController.getSectionOverview
 );
 router.get('/subjects', AcademicsController.listSubjects);
 

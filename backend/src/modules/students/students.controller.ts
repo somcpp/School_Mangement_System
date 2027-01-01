@@ -5,6 +5,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import { StudentsService } from './students.service.js';
+import { studentsSummary } from './student-attendance.js';
 import { ApiResponse } from '../../utils/apiResponse.js';
 import { getPaginationParams, buildPaginationMeta } from '../../utils/pagination.js';
 import { UserStatus } from '@prisma/client';
@@ -26,12 +27,14 @@ export class StudentsController {
   static async listStudents(req: Request, res: Response, next: NextFunction) {
     try {
       const pagination = getPaginationParams(req);
-      const { search, classId, sectionId, academicYearId, status } = req.query as {
+      const { search, classId, sectionId, academicYearId, status, low, sort } = req.query as {
         search?: string;
         classId?: string;
         sectionId?: string;
         academicYearId?: string;
         status?: UserStatus;
+        low?: string;
+        sort?: 'name' | 'newest';
       };
 
       const { total, students } = await StudentsService.listStudents(req.schoolId!, pagination, {
@@ -40,10 +43,20 @@ export class StudentsController {
         sectionId,
         academicYearId,
         status,
+        low: low === 'true',
+        sort,
       }, req.user);
 
       const meta = buildPaginationMeta(total, pagination);
       return ApiResponse.success(res, students, 'Students fetched successfully', 200, meta);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async getSummary(req: Request, res: Response, next: NextFunction) {
+    try {
+      return ApiResponse.success(res, await studentsSummary(req.schoolId!, req.user));
     } catch (error) {
       next(error);
     }

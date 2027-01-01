@@ -135,7 +135,7 @@ export class SchoolsService {
         include: {
           _count: {
             select: {
-              students: true,
+              students: { where: { status: 'ACTIVE' } },
               teachers: true,
               classes: true,
             },
@@ -159,8 +159,9 @@ export class SchoolsService {
       studentCount: s._count.students,
       teacherCount: s._count.teachers,
       classCount: s._count.classes,
-      currentPlan: s.subscriptions[0]?.plan || 'BASIC',
-      subscriptionStatus: s.subscriptions[0]?.status || 'ACTIVE',
+      currentPlan: s.subscriptions[0]?.plan ?? null,
+      subscriptionStatus: s.subscriptions[0]?.status ?? null,
+      planEndsAt: s.subscriptions[0]?.endDate ?? null,
       createdAt: s.createdAt,
     }));
 
@@ -176,7 +177,7 @@ export class SchoolsService {
       include: {
         _count: {
           select: {
-            students: true,
+            students: { where: { status: 'ACTIVE' } },
             teachers: true,
             classes: true,
             sections: true,
