@@ -6,7 +6,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { Plus } from 'lucide-react';
-import { useStudents, useClasses } from '../hooks';
+import { useStudents, useMyClasses } from '../hooks';
 import {
   StudentFilters,
   StudentTable,
@@ -25,7 +25,7 @@ export const StudentsPage: React.FC = () => {
   // TanStack Query Hooks
   const studentsQuery = useStudents();
   const { isLoading } = studentsQuery;
-  const { data: classesList = [] } = useClasses();
+  const { data: classesList = [] } = useMyClasses();
   const students = useMemo(() => studentsQuery.data ?? [], [studentsQuery.data]);
 
   // Filter students by search term and selected class

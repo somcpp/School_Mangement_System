@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { uploadService } from '../../../services';
 import { SCHOOL_DAYS } from '../../../services/timetable.service';
-import { useAssignments, useClasses, useCreateAssignment, useSubjects, useTimetable } from '../../../hooks';
+import { useAssignments, useMyClasses, useCreateAssignment, useTimetable } from '../../../hooks';
 
 interface TeacherDashboardViewProps {
   user: any;
@@ -42,13 +42,11 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
 
   // Academic Dropdown Data
   const teacherId: string | undefined = user?.teacherProfile?.id;
-  const classesQuery = useClasses();
-  const subjectsQuery = useSubjects();
+  const classesQuery = useMyClasses();
   const assignmentsQuery = useAssignments();
   const timetableQuery = useTimetable({ teacherId });
   const createAssignment = useCreateAssignment();
   const classes = classesQuery.data ?? [];
-  const subjects = subjectsQuery.data ?? [];
   // The list endpoint is school-wide for staff — show this teacher's own broadcasts
   const recentAssignments = useMemo(
     () => (assignmentsQuery.data ?? []).filter((a) => !teacherId || a.teacherId === teacherId),
@@ -109,6 +107,12 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
   const totalSubmissions = recentAssignments.reduce((acc, a) => acc + (a._count?.submissions ?? 0), 0);
   const weeklyPeriods = SCHOOL_DAYS.reduce((acc, d) => acc + (timetableQuery.data?.[d]?.length ?? 0), 0);
 
+  // Only the subjects this teacher takes in the chosen class
+  const subjects = useMemo(
+    () => (classesQuery.data?.find((c) => c.id === selectedClassId)?.classSubjects ?? []).map((cs) => cs.subject),
+    [classesQuery.data, selectedClassId]
+  );
+
   // Default the homework form to the first class/section/subject once lists arrive
   useEffect(() => {
     const first = classesQuery.data?.[0];
@@ -118,8 +122,8 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
     }
   }, [classesQuery.data, selectedClassId]);
   useEffect(() => {
-    if (!selectedSubjectId && subjectsQuery.data?.[0]) setSelectedSubjectId(subjectsQuery.data[0].id);
-  }, [subjectsQuery.data, selectedSubjectId]);
+    if (!subjects.some((s) => s.id === selectedSubjectId)) setSelectedSubjectId(subjects[0]?.id ?? '');
+  }, [subjects, selectedSubjectId]);
 
   // Sync sections when class selection changes
   const handleClassChange = (classId: string) => {
@@ -143,10 +147,10 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
     try {
       const res = await uploadService.uploadFile(file, 'homework');
       // The API validates a full URL; local storage returns a relative path
-      setAttachedFile({ name: file.name, url: uploadService.getFileUrl(res.url) });
+      setAttachedFile({ name: file.name, url: res.url });
     } catch (err: any) {
       // A browser-only blob: URL would be unreadable for students — report the failure instead
-      setErrorMessage(err?.response?.data?.message || 'File upload failed. Please try again.');
+      setErrorMessage(err?.response?.data?.error?.message || 'File upload failed. Please try again.');
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -208,7 +212,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
       setSuccessBanner(`"${payload.title}" broadcasted to student digital almanacs!`);
       setTimeout(() => setSuccessBanner(null), 5000);
     } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Failed to broadcast homework';
+      const msg = err?.response?.data?.error?.message || err?.message || 'Failed to broadcast homework';
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
@@ -514,19 +518,11 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                       onChange={(e) => setSelectedSubjectId(e.target.value)}
                       className="w-full p-2.5 rounded-xl bg-surface-raised border border-border font-medium text-primary text-xs focus:outline-none focus:ring-2 focus:ring-brand-sky/20"
                     >
-                      {subjects.length > 0 ? (
-                        subjects.map((sub) => (
-                          <option key={sub.id} value={sub.id}>
-                            {sub.name}
-                          </option>
-                        ))
-                      ) : (
-                        <>
-                          <option value="sub-math">Mathematics</option>
-                          <option value="sub-sci">Physics / Science</option>
-                          <option value="sub-eng">English</option>
-                        </>
-                      )}
+                      {subjects.map((sub) => (
+                        <option key={sub.id} value={sub.id}>
+                          {sub.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>

@@ -35,6 +35,7 @@ import {
   useAcademicYears,
   useAddExamSubject,
   useClasses,
+  useMyClasses,
   useCreateExam,
   useExamDetails,
   useExams,
@@ -56,6 +57,7 @@ export const ExamsPage: React.FC = () => {
   const queryClient = useQueryClient();
   const examsQuery = useExams();
   const classesQuery = useClasses();
+  const myClassesQuery = useMyClasses();
   const subjectsQuery = useSubjects();
   const yearsQuery = useAcademicYears();
   // Full roster is only needed (and only permitted) for teachers/admins
@@ -145,11 +147,16 @@ export const ExamsPage: React.FC = () => {
     if (!marksExamId && examsQuery.data?.[0]) setMarksExamId(examsQuery.data[0].id);
   }, [examsQuery.data, marksExamId]);
   useEffect(() => {
-    if (!marksClassId && classesQuery.data?.[0]) setMarksClassId(classesQuery.data[0].id);
-  }, [classesQuery.data, marksClassId]);
+    if (!marksClassId && myClassesQuery.data?.[0]) setMarksClassId(myClassesQuery.data[0].id);
+  }, [myClassesQuery.data, marksClassId]);
+  // Marks can be entered only for subjects this teacher takes in the chosen class
+  const marksSubjects = useMemo(
+    () => (myClassesQuery.data?.find((c) => c.id === marksClassId)?.classSubjects ?? []).map((cs) => cs.subject),
+    [myClassesQuery.data, marksClassId]
+  );
   useEffect(() => {
-    if (!marksSubjectId && subjectsQuery.data?.[0]) setMarksSubjectId(subjectsQuery.data[0].id);
-  }, [subjectsQuery.data, marksSubjectId]);
+    if (!marksSubjects.some((s) => s.id === marksSubjectId)) setMarksSubjectId(marksSubjects[0]?.id ?? '');
+  }, [marksSubjects, marksSubjectId]);
   useEffect(() => {
     if (!isStudent && !reportSearchStudentId && allStudentsList[0]) setReportSearchStudentId(allStudentsList[0].id);
   }, [isStudent, allStudentsList, reportSearchStudentId]);
@@ -236,7 +243,7 @@ export const ExamsPage: React.FC = () => {
       });
       showToast(`Marks recorded successfully for ${entered.length} student${entered.length === 1 ? '' : 's'}!`);
     } catch (err: any) {
-      showToast(err.response?.data?.message || 'Failed to submit marks.', 'error');
+      showToast(err.response?.data?.error?.message || 'Failed to submit marks.', 'error');
     }
   };
 
@@ -256,7 +263,7 @@ export const ExamsPage: React.FC = () => {
         school: { ...card.school, name: card.school.name || user?.school?.name || '', code: card.school.code || user?.school?.code || '' },
       });
     } catch (err: any) {
-      showToast(err.response?.data?.message || 'Could not load report card. Marks may not be published yet.', 'error');
+      showToast(err.response?.data?.error?.message || 'Could not load report card. Marks may not be published yet.', 'error');
     } finally {
       setLoadingReportCard(false);
     }
@@ -654,7 +661,7 @@ export const ExamsPage: React.FC = () => {
                 onChange={(e) => setMarksClassId(e.target.value)}
                 className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-xs font-semibold text-primary"
               >
-                {classes.map((c) => (
+                {(myClassesQuery.data ?? []).map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
@@ -671,7 +678,7 @@ export const ExamsPage: React.FC = () => {
                 onChange={(e) => setMarksSubjectId(e.target.value)}
                 className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-xs font-semibold text-primary"
               >
-                {subjects.map((s) => (
+                {marksSubjects.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.code})
                   </option>
@@ -1026,7 +1033,7 @@ export const ExamsPage: React.FC = () => {
                   setShowCreateExamModal(false);
                   showToast('Exam created successfully!');
                 } catch (err: any) {
-                  showToast(err.response?.data?.message || 'Failed to create exam.', 'error');
+                  showToast(err.response?.data?.error?.message || 'Failed to create exam.', 'error');
                 }
               }}
               className="space-y-4"
@@ -1152,7 +1159,7 @@ export const ExamsPage: React.FC = () => {
                   setShowAddSubjectModal(false);
                   showToast('Subject schedule added to date sheet!');
                 } catch (err: any) {
-                  showToast(err.response?.data?.message || 'Failed to schedule subject.', 'error');
+                  showToast(err.response?.data?.error?.message || 'Failed to schedule subject.', 'error');
                 }
               }}
               className="space-y-4"

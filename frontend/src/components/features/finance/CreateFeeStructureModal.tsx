@@ -68,7 +68,7 @@ export const CreateFeeStructureModal: React.FC<CreateFeeStructureModalProps> = (
           onClose();
         },
         onError: (err: any) => {
-          alert(err.response?.data?.message || 'Failed to create fee structure.');
+          alert(err.response?.data?.error?.message || 'Failed to create fee structure.');
         },
       }
     );

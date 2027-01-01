@@ -1,7 +1,6 @@
 /**
  * @file AvatarUploader.tsx
- * @description Reusable Avatar / Profile Picture uploader with direct Cloudflare R2 streaming,
- * live preview, progress indicators, and instant cloud deletion.
+ * @description Reusable Avatar / Profile Picture uploader with a live preview.
  */
 
 import React, { useState, useRef } from 'react';
@@ -61,7 +60,7 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
       if (fileInputRef.current) fileInputRef.current.value = '';
     } catch (err: any) {
       console.error('Avatar upload failed:', err);
-      setError(err?.response?.data?.message || 'Failed to upload photo to Cloudflare R2.');
+      setError(err?.response?.data?.error?.message || 'Failed to upload photo.');
     } finally {
       setIsUploading(false);
     }
@@ -74,15 +73,12 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
     setError(null);
 
     try {
-      // If it's a cloud storage URL, call delete
-      if (currentAvatarUrl.includes('r2.dev') || currentAvatarUrl.includes('amazonaws.com') || currentAvatarUrl.startsWith('/uploads')) {
-        await uploadService.deleteFile(currentAvatarUrl);
-      }
+      if (currentAvatarUrl.includes('/uploads/files/')) await uploadService.deleteFile(currentAvatarUrl);
       onAvatarChange(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
     } catch (err: any) {
       console.error('Failed to remove avatar:', err);
-      setError('Could not remove file from storage.');
+      setError(err?.response?.data?.error?.message || 'Could not remove the photo.');
     } finally {
       setIsDeleting(false);
     }
@@ -125,7 +121,7 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className="absolute inset-0 bg-slate-900/40 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white cursor-pointer z-10"
-              title="Upload new photo to Cloudflare R2"
+              title="Upload new photo"
             >
               <Camera className="w-5 h-5 mb-0.5" />
               <span className="text-[9px] font-bold tracking-wider uppercase">Change</span>

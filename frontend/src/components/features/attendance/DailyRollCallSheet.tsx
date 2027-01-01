@@ -10,7 +10,10 @@ import { useSubmitAttendance } from '../../../hooks';
 import type { StudentRosterItem, AttendanceStatus } from '../../../types';
 
 interface DailyRollCallSheetProps {
+  /** The whole class. This is what gets saved. */
   roster: StudentRosterItem[];
+  /** The students matching the search. */
+  visibleRoster: StudentRosterItem[];
   setRoster: React.Dispatch<React.SetStateAction<StudentRosterItem[]>>;
   selectedDate: string;
   classId: string;
@@ -20,6 +23,7 @@ interface DailyRollCallSheetProps {
 
 export const DailyRollCallSheet: React.FC<DailyRollCallSheetProps> = ({
   roster,
+  visibleRoster,
   setRoster,
   selectedDate,
   classId,
@@ -71,7 +75,7 @@ export const DailyRollCallSheet: React.FC<DailyRollCallSheetProps> = ({
           setTimeout(() => setSaveSuccess(false), 3500);
         },
         onError: (err: any) => {
-          alert(err.response?.data?.message || 'Failed to save attendance records.');
+          alert(err.response?.data?.error?.message || 'Failed to save attendance records.');
         },
       }
     );
@@ -102,7 +106,7 @@ export const DailyRollCallSheet: React.FC<DailyRollCallSheetProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            disabled={isSaving}
+            disabled={isSaving || roster.length === 0}
             className="flex items-center gap-2 px-5 py-2 rounded-2xl bg-accent-blue text-white text-xs font-bold shadow-glow-sky hover:bg-brand-sky-dark transition-all cursor-pointer active:scale-95 disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
@@ -124,7 +128,7 @@ export const DailyRollCallSheet: React.FC<DailyRollCallSheetProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 font-medium text-secondary">
-            {roster.map((student) => {
+            {visibleRoster.map((student) => {
               const isPresent = student.status === 'PRESENT';
               const isAbsent = student.status === 'ABSENT';
               const isLate = student.status === 'LATE';

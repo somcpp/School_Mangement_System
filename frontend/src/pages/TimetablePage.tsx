@@ -758,7 +758,7 @@ const AddPeriodSlotModal: React.FC<{
         onSuccess: () => onCreated(`Period added to ${DAY_LABELS[dayOfWeek]} schedule!`),
         onError: (err: unknown) => {
           const message =
-            (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+            (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message ||
             'Could not save the period. Please try again.';
           setFormError(message);
         },

@@ -25,7 +25,7 @@ interface NotificationContextType {
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
   deleteNotification: (id: string) => Promise<void>;
-  dispatchNotification: (payload: CreateNotificationPayload) => Promise<NotificationItem>;
+  dispatchNotification: (payload: CreateNotificationPayload) => Promise<number>;
   refreshNotifications: () => Promise<void>;
 }
 
@@ -141,7 +141,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     [setStoreUnread]
   );
 
-  // Refresh notifications list from server/cache
+  // Refresh notifications list from the server
   const refreshNotifications = useCallback(async () => {
     try {
       const res = await notificationService.getNotifications({ limit: 30 });
@@ -177,65 +177,50 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return () => clearInterval(interval);
   }, [refreshNotifications, userId]);
 
-  // Mark single as read
-  const markAsRead = useCallback(
-    async (id: string) => {
-      setNotifications((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
-      );
-      updateUnreadState(Math.max(0, unreadCount - 1));
-      await notificationService.markAsRead(id);
+  /** Shows a change at once, then reloads from the server if it was not saved. */
+  const saveOrReload = useCallback(
+    async (save: Promise<void>) => {
+      try {
+        await save;
+      } catch {
+        await refreshNotifications();
+      }
     },
-    [unreadCount, updateUnreadState]
+    [refreshNotifications]
   );
 
-  // Mark all as read
+  const markAsRead = useCallback(
+    async (id: string) => {
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
+      updateUnreadState(Math.max(0, unreadCount - 1));
+      await saveOrReload(notificationService.markAsRead(id));
+    },
+    [saveOrReload, unreadCount, updateUnreadState]
+  );
+
   const markAllAsRead = useCallback(async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     updateUnreadState(0);
-    await notificationService.markAllAsRead();
-  }, [updateUnreadState]);
+    await saveOrReload(notificationService.markAllAsRead());
+  }, [saveOrReload, updateUnreadState]);
 
-  // Delete notification
   const deleteNotification = useCallback(
     async (id: string) => {
-      const target = notifications.find((n) => n.id === id);
-      const wasUnread = target ? !target.isRead : false;
-
+      const wasUnread = notifications.some((n) => n.id === id && !n.isRead);
       setNotifications((prev) => prev.filter((n) => n.id !== id));
-      if (wasUnread) {
-        updateUnreadState(Math.max(0, unreadCount - 1));
-      }
-      await notificationService.deleteNotification(id);
+      if (wasUnread) updateUnreadState(Math.max(0, unreadCount - 1));
+      await saveOrReload(notificationService.deleteNotification(id));
     },
-    [notifications, unreadCount, updateUnreadState]
+    [notifications, saveOrReload, unreadCount, updateUnreadState]
   );
 
-  // Dispatch / broadcast notification
   const dispatchNotification = useCallback(
     async (payload: CreateNotificationPayload) => {
-      const created = await notificationService.createNotification(payload);
-      setNotifications((prev) => [created, ...prev]);
-      updateUnreadState(unreadCount + 1);
-
-      // Play feedback chime
-      playChime();
-
-      // Show native OS notification if permission granted
-      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        try {
-          new Notification(payload.title, {
-            body: payload.message,
-            icon: '/favicon.ico',
-          });
-        } catch {
-          // ignore
-        }
-      }
-
-      return created;
+      const count = await notificationService.createNotification(payload);
+      await refreshNotifications();
+      return count;
     },
-    [playChime, unreadCount, updateUnreadState]
+    [refreshNotifications]
   );
 
   return (
