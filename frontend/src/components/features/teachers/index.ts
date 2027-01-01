@@ -1,5 +1,4 @@
-export * from './TeacherFilters';
-export * from './TeacherCard';
-export * from './TeacherGrid';
-export * from './AddTeacherModal';
-export * from './TeacherProfileDrawer';
+export { TeacherCard } from './TeacherCard';
+export { TeachersOverview } from './TeachersOverview';
+export { AddTeacherDialog } from './AddTeacherDialog';
+export { TeacherWeek } from './TeacherWeek';

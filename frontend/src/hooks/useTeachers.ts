@@ -9,6 +9,7 @@ import type { CreateTeacherInput } from '../types';
 
 export const TEACHER_KEYS = {
   all: ['teachers'] as const,
+  detail: (id: string) => [...TEACHER_KEYS.all, 'detail', id] as const,
   lists: () => [...TEACHER_KEYS.all, 'list'] as const,
 };
 
@@ -19,6 +20,9 @@ export const useTeachers = () => {
     staleTime: 1000 * 60 * 5,
   });
 };
+
+export const useTeacher = (id: string) =>
+  useQuery({ queryKey: TEACHER_KEYS.detail(id), queryFn: () => teacherService.getTeacher(id), enabled: !!id });
 
 export const useCreateTeacher = () => {
   const queryClient = useQueryClient();

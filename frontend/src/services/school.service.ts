@@ -1,33 +1,56 @@
 /**
  * @file school.service.ts
- * @description API service for Super Admin School Tenant Management.
+ * @description API calls for the platform admin: every school, its plan and its limits.
  */
 
 import { api } from '../lib/api';
+
+export type PlanId = 'FREE' | 'BASIC' | 'PRO' | 'ENTERPRISE';
+export type SchoolState = 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'EXPIRED';
 
 export interface SchoolTenant {
   id: string;
   name: string;
   code: string;
   email: string;
-  phone?: string;
-  address?: string;
-  website?: string;
-  logoUrl?: string;
-  status: 'ACTIVE' | 'SUSPENDED' | 'TRIAL';
+  phone: string | null;
+  status: SchoolState;
   maxStudents: number;
+  studentCount: number;
+  teacherCount: number;
+  classCount: number;
+  currentPlan: PlanId | null;
+  planEndsAt: string | null;
   createdAt: string;
-  _count?: {
-    students: number;
-    teachers: number;
-    classes: number;
-  };
-  subscriptions?: Array<{
-    plan: 'BASIC' | 'PRO' | 'ENTERPRISE';
-    status: string;
-    amount: number;
-    currentPeriodEnd: string;
-  }>;
+}
+
+export interface SchoolDetails extends Pick<SchoolTenant, 'id' | 'name' | 'code' | 'email' | 'phone' | 'status' | 'maxStudents' | 'createdAt'> {
+  address: string | null;
+  _count: { students: number; teachers: number; classes: number; sections: number; users: number };
+  subscriptions: { id: string; plan: PlanId; status: string; amount: string; billingCycle: string; startDate: string; endDate: string }[];
+  users: { id: string; name: string; email: string; lastLoginAt: string | null }[];
+}
+
+export type SchoolConcern = { schoolId: string; name: string } & (
+  | { kind: 'PLAN_ENDED' | 'PLAN_ENDING'; date: string }
+  | { kind: 'SUSPENDED' }
+  | { kind: 'NEAR_LIMIT'; placesLeft: number }
+);
+
+export interface PlatformOverview {
+  stats: { schools: number; active: number; trial: number; suspended: number; students: number; teachers: number };
+  /** The first 20, the most pressing first. */
+  attention: SchoolConcern[];
+  attentionCount: number;
+  plans: { plan: PlanId; count: number }[];
+  newest: Pick<SchoolTenant, 'id' | 'name' | 'code' | 'createdAt'>[];
+}
+
+export interface SchoolQuery {
+  search?: string;
+  status?: SchoolState;
+  page?: number;
+  pageSize?: number;
 }
 
 export interface CreateSchoolDto {
@@ -36,61 +59,33 @@ export interface CreateSchoolDto {
   email: string;
   phone?: string;
   address?: string;
-  maxStudents?: number;
-  plan?: 'BASIC' | 'PRO' | 'ENTERPRISE';
+  maxStudents: number;
+  plan: PlanId;
   adminName: string;
   adminEmail: string;
   adminPassword: string;
 }
 
 export interface UpdateSchoolDto {
-  name?: string;
-  email?: string;
-  phone?: string;
-  address?: string;
-  status?: 'ACTIVE' | 'SUSPENDED' | 'TRIAL';
+  status?: SchoolState;
   maxStudents?: number;
 }
 
 export const schoolService = {
-  /** List all schools with search and status filter */
-  listSchools: async (params?: { search?: string; status?: string; page?: number }): Promise<{ schools: SchoolTenant[]; total: number }> => {
-    const res = await api.get('/schools', { params });
-    const data = res.data?.data;
-    const raw: any[] = Array.isArray(data) ? data : data?.schools || data?.items || [];
-    // The list endpoint returns flat counts (studentCount, currentPlan…); normalise them
-    // into the nested shape the UI reads (_count, subscriptions).
-    const schools: SchoolTenant[] = raw.map((s) => ({
-      ...s,
-      _count: s._count ?? {
-        students: s.studentCount ?? 0,
-        teachers: s.teacherCount ?? 0,
-        classes: s.classCount ?? 0,
-      },
-      subscriptions:
-        s.subscriptions ??
-        (s.currentPlan
-          ? [{ plan: s.currentPlan, status: s.subscriptionStatus ?? 'ACTIVE', amount: 0, currentPeriodEnd: '' }]
-          : []),
-    }));
-    return { schools, total: data?.total ?? schools.length };
+  getOverview: async (): Promise<PlatformOverview> => (await api.get('/admin/dashboard')).data.data,
+
+  listSchools: async (params?: SchoolQuery): Promise<{ schools: SchoolTenant[]; total: number }> => {
+    const { data } = await api.get('/schools', { params });
+    return { schools: data.data, total: data.meta?.total ?? data.data.length };
   },
 
-  /** Get single school details */
-  getSchool: async (id: string): Promise<SchoolTenant> => {
-    const res = await api.get(`/schools/${id}`);
-    return res.data?.data;
+  getSchool: async (id: string): Promise<SchoolDetails> => (await api.get(`/schools/${id}`)).data.data,
+
+  createSchool: async (data: CreateSchoolDto): Promise<void> => {
+    await api.post('/schools', data);
   },
 
-  /** Provision new school tenant */
-  createSchool: async (data: CreateSchoolDto): Promise<SchoolTenant> => {
-    const res = await api.post('/schools', data);
-    return res.data?.data;
-  },
-
-  /** Update school metadata or suspend/activate */
-  updateSchool: async (id: string, data: UpdateSchoolDto): Promise<SchoolTenant> => {
-    const res = await api.patch(`/schools/${id}`, data);
-    return res.data?.data;
+  updateSchool: async (id: string, data: UpdateSchoolDto): Promise<void> => {
+    await api.patch(`/schools/${id}`, data);
   },
 };

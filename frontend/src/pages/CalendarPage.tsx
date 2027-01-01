@@ -1,329 +1,166 @@
 /**
  * @file CalendarPage.tsx
- * @description Academic Calendar with a real monthly view populated from live exam schedules
- * and published notices.
+ * @description The school's month: exams, notices, homework and fees due, with the chosen day beside it. On a phone
+ * the month is small and the days with something on are listed under it.
  */
+import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { DayPanel } from '../components/features/calendar/DayPanel';
+import { MonthGrid } from '../components/features/calendar/MonthGrid';
+import { byDay, moveMonth, type EventKind, type SchoolEvent } from '../components/features/calendar/events';
+import { Columns, DateBlock, Head, Month, Path, type DayMark } from '../components/show';
+import { Button, ErrorNote, Loading, Panel } from '../components/ui';
+import { useCalendar } from '../components/features/calendar/useCalendar';
+import { dayMonth, daysUntil, fromToday, longDay } from '../lib/dates';
+import { EVENT_LOOK } from '../lib/tones';
+import { cn, todayInIndia } from '../lib/utils';
 
-import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  Clock,
-  AlertCircle,
-  CalendarX2,
-  RefreshCw,
-} from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useAnnouncements, useExams } from '../hooks';
-import type { NoticeCategory } from '../types';
 
-type EventType = 'EXAM' | NoticeCategory;
-
-interface CalendarEvent {
-  id: string;
-  dateKey: string; // YYYY-MM-DD (local)
-  date: Date;
-  title: string;
-  type: EventType;
-  detail: string;
-  href: string;
-}
-
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-const TYPE_STYLES: Record<string, string> = {
-  EXAM: 'bg-second-soft text-on-second',
-  EVENT: 'bg-ok-soft text-ok',
-  HOLIDAY: 'bg-second-soft text-on-second',
-  URGENT: 'bg-risk-soft text-risk',
-  GENERAL: 'bg-accent-soft text-heading',
-};
-
-const TYPE_LABELS: Record<string, string> = {
-  EXAM: 'EXAM',
-  EVENT: 'EVENT',
-  HOLIDAY: 'HOLIDAY',
-  URGENT: 'URGENT',
-  GENERAL: 'NOTICE',
-};
-
-const toDateKey = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-
-const formatDate = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-
-/** Exams can run for weeks; never expand more than this many days per exam. */
-const MAX_EXAM_SPAN_DAYS = 31;
+const EventRow: React.FC<{ event: SchoolEvent; onPick: (date: string) => void }> = ({ event, onPick }) => (
+  <li>
+    <button type="button" onClick={() => onPick(event.from)} className="flex w-full items-center gap-3 rounded-2xl p-1.5 text-left transition-colors hover:bg-second-soft">
+      <DateBlock date={event.from} tone={EVENT_LOOK[event.kind].tone} />
+      <span className="min-w-0">
+        <b className="block truncate text-sm text-heading">{event.title}</b>
+        <span className="text-xs text-muted">
+          {event.from === event.to ? fromToday(event.from) : daysUntil(event.from) > 0 ? `${fromToday(event.from)}, until ${longDay(event.to)}` : `until ${longDay(event.to)}`}
+        </span>
+      </span>
+    </button>
+  </li>
+);
 
 export const CalendarPage: React.FC = () => {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const canPostNotice = user?.role === 'SCHOOL_ADMIN' || user?.role === 'TEACHER';
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('day') ?? '';
+  const selected = /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(Date.parse(asked)) ? asked : todayInIndia();
+  const [month, setMonth] = useState(selected.slice(0, 7));
+  const [hidden, setHidden] = useState<EventKind[]>([]);
+  const { events: all, kinds, failed, loading, child } = useCalendar();
 
-  const today = startOfDay(new Date());
-  const [viewMonth, setViewMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
-
-  const examsQuery = useExams();
-  const announcementsQuery = useAnnouncements();
-
-  // ── Normalise exams + notices into calendar events ──────────────────────────
-  const events: CalendarEvent[] = useMemo(() => {
-    const list: CalendarEvent[] = [];
-
-    for (const exam of examsQuery.data ?? []) {
-      if (!exam.startDate) continue;
-      const start = startOfDay(new Date(exam.startDate));
-      const end = exam.endDate ? startOfDay(new Date(exam.endDate)) : start;
-      if (Number.isNaN(start.getTime())) continue;
-      const rangeLabel =
-        end.getTime() > start.getTime() ? `${formatDate(start)} – ${formatDate(end)}` : formatDate(start);
-      for (let i = 0; i <= MAX_EXAM_SPAN_DAYS; i++) {
-        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-        if (d.getTime() > end.getTime()) break;
-        list.push({
-          id: `${exam.id}-${i}`,
-          dateKey: toDateKey(d),
-          date: d,
-          title: exam.name,
-          type: 'EXAM',
-          detail: rangeLabel,
-          href: '/exams',
-        });
-      }
-    }
-
-    for (const notice of announcementsQuery.data ?? []) {
-      if (!notice.createdAt) continue;
-      const d = startOfDay(new Date(notice.createdAt));
-      if (Number.isNaN(d.getTime())) continue;
-      list.push({
-        id: notice.id,
-        dateKey: toDateKey(d),
-        date: d,
-        title: notice.title,
-        type: notice.category && notice.category !== 'ALL' ? notice.category : 'GENERAL',
-        detail: notice.author?.name ? `Posted by ${notice.author.name}` : 'School notice',
-        href: '/announcements',
-      });
-    }
-
-    return list.sort((a, b) => a.date.getTime() - b.date.getTime());
-  }, [examsQuery.data, announcementsQuery.data]);
-
-  const eventsByDay = useMemo(() => {
-    const map = new Map<string, CalendarEvent[]>();
-    for (const ev of events) {
-      const arr = map.get(ev.dateKey) ?? [];
-      arr.push(ev);
-      map.set(ev.dateKey, arr);
-    }
-    return map;
-  }, [events]);
-
-  // ── Month grid ──────────────────────────────────────────────────────────────
-  const year = viewMonth.getFullYear();
-  const month = viewMonth.getMonth();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const leadingBlanks = new Date(year, month, 1).getDay();
-  const monthLabel = viewMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-  const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
-
-  // Agenda: one entry per exam (not per day) + notices, limited to the visible month
-  const monthAgenda = useMemo(() => {
-    const seen = new Set<string>();
-    return events.filter((ev) => {
-      if (ev.date.getFullYear() !== year || ev.date.getMonth() !== month) return false;
-      const key = ev.type === 'EXAM' ? `exam-${ev.title}-${ev.detail}` : ev.id;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }, [events, year, month]);
-
-  const shiftMonth = (delta: number) => setViewMonth(new Date(year, month + delta, 1));
-
-  const isLoading = examsQuery.isLoading || announcementsQuery.isLoading;
-  const hasError = examsQuery.isError || announcementsQuery.isError;
+  const pick = (date: string) => {
+    setParams({ day: date }, { replace: true });
+    setMonth(date.slice(0, 7));
+  };
+  const inMonth = all.filter((e) => e.from.slice(0, 7) <= month && e.to.slice(0, 7) >= month);
+  const shown = all.filter((e) => !hidden.includes(e.kind));
+  const days = byDay(shown);
+  const coming = shown.filter((e) => daysUntil(e.to) >= 0 && e.kind !== 'notice').slice(0, 6);
+  const year = all.filter((e) => e.kind === 'exam').slice(-5);
+  const nextExam = year.find((e) => daysUntil(e.to) >= 0);
+  const thisMonth = shown.filter((e) => inMonth.includes(e));
+  const title = new Date(`${month}-01`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const thisIsNow = month === todayInIndia().slice(0, 7);
+  const marks: Record<string, DayMark> = {};
+  for (const [date, events] of Object.entries(days)) {
+    marks[date] = { tone: EVENT_LOOK[events[0].kind].tone, label: events.map((e) => e.title).join(', ') };
+  }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <p className="text-sm text-muted">Exam dates and notices.</p>
-        {canPostNotice && (
-          <button
-            type="button"
-            onClick={() => navigate('/announcements')}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-on-accent font-semibold text-sm hover:brightness-95 transition cursor-pointer active:scale-[0.98]"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Post a Notice</span>
-          </button>
-        )}
-      </div>
-
-      {hasError && (
-        <div className="p-4 rounded-2xl bg-risk-soft border border-border text-risk text-xs font-bold flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            Some calendar items could not be loaded.
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              examsQuery.refetch();
-              announcementsQuery.refetch();
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border text-primary hover:bg-surface-raised transition cursor-pointer active:scale-[0.98]"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            Retry
-          </button>
+    <>
+      {failed && (
+        <div className="mb-4">
+          <ErrorNote error={failed.error} what="everything on the calendar" onRetry={failed.retry} />
         </div>
       )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Monthly Calendar Grid (2 cols) */}
-        <div className="lg:col-span-2 bg-surface rounded-3xl p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-bold text-primary">{monthLabel}</h2>
-            <div className="flex items-center gap-2">
-              {!isCurrentMonth && (
-                <button
-                  type="button"
-                  onClick={() => setViewMonth(new Date(today.getFullYear(), today.getMonth(), 1))}
-                  className="px-3 py-2 rounded-xl bg-surface-raised hover:bg-accent-soft text-secondary text-xs font-bold transition cursor-pointer"
-                >
-                  Today
-                </button>
+      {child}
+      <Columns
+        wide
+        side={
+          <>
+            <DayPanel date={selected} events={days[selected] ?? []} />
+            {thisIsNow && coming.length > 0 && (
+              <Panel>
+                <Head title="Coming up" />
+                <ul className="grid grid-cols-1 gap-1.5">
+                  {coming.map((e) => (
+                    <EventRow key={e.id} event={e} onPick={pick} />
+                  ))}
+                </ul>
+              </Panel>
+            )}
+            {!(thisIsNow && coming.length > 0) && <Panel>
+              <Head title={`In ${title.split(' ')[0]}`} note={thisMonth.length ? `${thisMonth.length} in all` : undefined} />
+              {thisMonth.length === 0 ? (
+                <p className="text-sm text-muted">Nothing is planned this month.</p>
+              ) : (
+                <ul className="grid grid-cols-1 gap-1.5">
+                  {thisMonth.slice(0, 6).map((e) => (
+                    <EventRow key={e.id} event={e} onPick={pick} />
+                  ))}
+                </ul>
               )}
-              <button
-                type="button"
-                aria-label="Previous month"
-                onClick={() => shiftMonth(-1)}
-                className="p-2 rounded-xl bg-surface-raised hover:bg-accent-soft text-secondary transition cursor-pointer active:scale-[0.98]"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next month"
-                onClick={() => shiftMonth(1)}
-                className="p-2 rounded-xl bg-surface-raised hover:bg-accent-soft text-secondary transition cursor-pointer active:scale-[0.98]"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-7 gap-2 text-center mb-2">
-            {WEEKDAYS.map((d) => (
-              <span key={d} className="text-xs font-bold text-muted py-1">
-                {d}
-              </span>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-7 gap-2" aria-busy={isLoading}>
-            {Array.from({ length: leadingBlanks }).map((_, i) => (
-              <div key={`blank-${i}`} className="min-h-[75px]" />
-            ))}
-            {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
-              const key = toDateKey(new Date(year, month, day));
-              const dayEvents = eventsByDay.get(key) ?? [];
-              const isToday = isCurrentMonth && day === today.getDate();
+            </Panel>}
+          </>
+        }
+      >
+        <Panel>
+          <div className="mb-3.5 flex flex-wrap items-center gap-2">
+            <h2 className="mr-auto text-lg font-bold max-md:hidden" aria-live="polite">
+              {title}
+            </h2>
+            {kinds.map((kind) => {
+              const { icon: Icon, name, tone } = EVENT_LOOK[kind];
+              const on = !hidden.includes(kind);
               return (
-                <div
-                  key={day}
-                  className={`min-h-[75px] p-2 rounded-2xl border transition flex flex-col gap-1 ${
-                    isToday
-                      ? 'border-link bg-accent-soft'
-                      : dayEvents.length
-                        ? 'border-border bg-surface-raised/50'
-                        : 'border-border/40 hover:bg-surface-raised/30'
-                  }`}
-                >
-                  <span className={`text-xs font-bold ${isToday ? 'text-link' : 'text-secondary'}`}>{day}</span>
-                  {isLoading ? (
-                    day % 6 === 0 && <span className="h-4 rounded-xl bg-surface-raised animate-pulse" />
-                  ) : (
-                    <>
-                      {dayEvents.slice(0, 2).map((ev) => (
-                        <button
-                          type="button"
-                          key={ev.id}
-                          title={ev.title}
-                          onClick={() => navigate(ev.href)}
-                          className={`text-xs font-bold px-1.5 py-1 rounded-xl truncate leading-tight text-left cursor-pointer hover:opacity-80 transition-opacity ${
-                            TYPE_STYLES[ev.type] ?? TYPE_STYLES.GENERAL
-                          }`}
-                        >
-                          {ev.title}
-                        </button>
-                      ))}
-                      {dayEvents.length > 2 && (
-                        <span className="text-xs font-bold text-muted">+{dayEvents.length - 2} more</span>
-                      )}
-                    </>
+                <button
+                  key={kind}
+                  type="button"
+                  aria-pressed={on}
+                  data-tone={tone}
+                  onClick={() => setHidden((h) => (on ? [...h, kind] : h.filter((k) => k !== kind)))}
+                  className={cn(
+                    'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors',
+                    on ? 'bg-tone-soft text-tone-ink' : 'bg-surface-raised text-muted line-through'
                   )}
-                </div>
+                >
+                  <Icon className="size-3.5" aria-hidden />
+                  {name} {inMonth.filter((e) => e.kind === kind).length}
+                </button>
               );
             })}
+            <span className="flex items-center gap-1 max-md:hidden">
+              <Button size="sm" variant="second" onClick={() => pick(todayInIndia())}>
+                Today
+              </Button>
+              <Button size="sm" variant="quiet" aria-label="Month before" onClick={() => setMonth(moveMonth(month, -1))}>
+                <ChevronLeft aria-hidden />
+              </Button>
+              <Button size="sm" variant="quiet" aria-label="Month after" onClick={() => setMonth(moveMonth(month, 1))}>
+                <ChevronRight aria-hidden />
+              </Button>
+            </span>
           </div>
-        </div>
-
-        {/* Month Agenda (1 col) */}
-        <div className="bg-surface rounded-3xl p-6 flex flex-col">
-          <h3 className="text-base font-bold text-primary mb-4">{monthLabel.split(' ')[0]} Highlights</h3>
-          {isLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-20 rounded-2xl bg-surface-raised animate-pulse" />
-              ))}
-            </div>
-          ) : monthAgenda.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-center py-10">
-              <CalendarX2 className="w-10 h-10 text-muted mb-3" />
-              <h4 className="text-sm font-bold text-primary">Nothing scheduled this month</h4>
-              <p className="text-xs text-secondary mt-1 max-w-[220px]">
-                Exams and notices published for {monthLabel} will show up here.
-              </p>
-            </div>
+          {loading ? (
+            <Loading rows={9} />
           ) : (
-            <div className="space-y-3 overflow-y-auto max-h-[560px] pr-1">
-              {monthAgenda.map((ev) => (
-                <button
-                  type="button"
-                  key={ev.id}
-                  onClick={() => navigate(ev.href)}
-                  className="w-full text-left p-3.5 rounded-2xl bg-surface-raised border border-border space-y-1 hover:border-border transition cursor-pointer"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${TYPE_STYLES[ev.type] ?? TYPE_STYLES.GENERAL}`}>
-                      {TYPE_LABELS[ev.type] ?? ev.type}
-                    </span>
-                    <span className="text-xs font-bold text-secondary flex items-center gap-1">
-                      <CalendarIcon className="w-3 h-3" />
-                      {formatDate(ev.date)}
-                    </span>
-                  </div>
-                  <h4 className="text-xs font-bold text-primary">{ev.title}</h4>
-                  <div className="flex items-center gap-1 text-xs text-muted">
-                    <Clock className="w-3 h-3" />
-                    <span>{ev.detail}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
+            <>
+              <div className="max-md:hidden">
+                <MonthGrid month={month} days={days} selected={selected} onPick={pick} />
+              </div>
+              <div className="md:hidden">
+                <Month marks={marks} start={selected.slice(0, 7)} selected={selected} onPick={pick} />
+              </div>
+            </>
           )}
-        </div>
-      </div>
-    </div>
+        </Panel>
+        {year.length > 1 && (
+          <Panel className="max-md:hidden">
+            <Head title="Exams through the year" note={`${year.filter((e) => daysUntil(e.to) < 0).length} of ${year.length} over`} />
+            <Path
+              label="Exams through the year"
+              steps={year.map((e) => ({
+                id: e.id,
+                title: e.title,
+                note: dayMonth(e.from),
+                state: daysUntil(e.to) < 0 ? 'past' : e.id === nextExam?.id ? 'now' : 'next',
+              }))}
+            />
+          </Panel>
+        )}
+      </Columns>
+    </>
   );
 };
 

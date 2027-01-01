@@ -5,6 +5,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import { AttendanceService } from './attendance.service.js';
+import { AttendanceOverviewService } from './attendance-overview.service.js';
 import { ApiResponse } from '../../utils/apiResponse.js';
 
 export class AttendanceController {
@@ -23,6 +24,24 @@ export class AttendanceController {
       }, req.user);
 
       return ApiResponse.success(res, sheet);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async getOverview(req: Request, res: Response, next: NextFunction) {
+    try {
+      const overview = await AttendanceOverviewService.forDay(req.schoolId!, String(req.query.date), req.user);
+      return ApiResponse.success(res, overview);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async getSectionDays(req: Request, res: Response, next: NextFunction) {
+    try {
+      const days = await AttendanceOverviewService.sectionDays(req.schoolId!, req.params.sectionId, req.user);
+      return ApiResponse.success(res, days);
     } catch (error) {
       next(error);
     }

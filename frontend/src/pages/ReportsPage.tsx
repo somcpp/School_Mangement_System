@@ -1,71 +1,50 @@
 /**
  * @file ReportsPage.tsx
- * @description Institutional reports on real data: fee collection (GET /reports/fees) and
- * attendance analytics (GET /reports/attendance). School admins see their own school; a Super
- * Admin picks the tenant to report on.
+ * @description Attendance, results and fees of a school. An admin sees their own school; the
+ * platform team picks a school, and sees attendance and fees.
  */
-
 import React, { useState } from 'react';
-import { Building2 } from 'lucide-react';
+import { AttendanceReport, FeesReport, ResultsReport } from '../components/features/reports';
+import { Empty, ErrorNote, Loading, Panel, SelectField, Tabs } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useSchools } from '../hooks';
-import { AttendanceReportSection, FeeReportSection } from '../components/features/reports';
+
+type Report = 'attendance' | 'results' | 'fees';
+const REPORTS: { value: Report; label: string }[] = [
+  { value: 'attendance', label: 'Attendance' },
+  { value: 'results', label: 'Results' },
+  { value: 'fees', label: 'Fees' },
+];
 
 export const ReportsPage: React.FC = () => {
   const { user } = useAuth();
-  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
-  const canView = isSuperAdmin || user?.role === 'SCHOOL_ADMIN';
+  const platform = user?.role === 'SUPER_ADMIN';
+  const [report, setReport] = useState<Report>('attendance');
+  const [picked, setPicked] = useState('');
+  const query = useSchools(platform);
+  const schools = platform ? (query.data?.schools ?? []) : [];
+  const schoolId = platform ? picked || schools[0]?.id : undefined;
 
-  // Tenant list is platform-only (403 for school admins)
-  const schoolsQuery = useSchools(isSuperAdmin);
-  const schools = isSuperAdmin ? (schoolsQuery.data?.schools ?? []) : [];
-  const [pickedSchoolId, setPickedSchoolId] = useState('');
-  const schoolId = isSuperAdmin ? pickedSchoolId || schools[0]?.id || '' : undefined;
-  const ready = canView && (!isSuperAdmin || Boolean(schoolId));
-
-  if (!canView) {
-    return (
-      <div className="max-w-xl mx-auto mt-12 bg-surface rounded-3xl p-10 text-center">
-        <h2 className="text-lg font-bold text-primary">Reports are available to school administrators</h2>
-      </div>
-    );
+  if (!platform && user?.role !== 'SCHOOL_ADMIN') {
+    return <Panel><Empty title="Reports are for the school office">Ask the office if you need figures for your class.</Empty></Panel>;
   }
+  if (platform && query.isPending) return <Panel><Loading rows={7} /></Panel>;
+  if (platform && query.isError) return <ErrorNote error={query.error} what="schools" onRetry={() => void query.refetch()} />;
+  if (platform && !schoolId) return <Panel><Empty title="No schools yet">Reports appear once a school joins.</Empty></Panel>;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <p className="text-sm text-muted">Fee collection and attendance. Each report can be downloaded.</p>
-        {isSuperAdmin && (
-          <label className="flex items-center gap-2 bg-surface rounded-3xl px-3 py-2">
-            <Building2 className="w-4 h-4 text-muted" />
-            <span className="text-xs font-bold text-muted">School:</span>
-            <select
-              value={schoolId}
-              onChange={(e) => setPickedSchoolId(e.target.value)}
-              disabled={!schools.length}
-              className="bg-transparent text-xs font-bold text-primary cursor-pointer"
-            >
-              {schoolsQuery.isLoading && <option>Loading…</option>}
-              {schools.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.code})
-                </option>
-              ))}
-            </select>
-          </label>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs label="Report" className="bg-surface" value={report} onChange={setReport} options={REPORTS.filter((r) => !platform || r.value !== 'results')} />
+        {platform && (
+          <SelectField label="School" className="flex items-center gap-2 [&_label]:mb-0" value={schoolId} onChange={(e) => setPicked(e.target.value)}>
+            {schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </SelectField>
         )}
       </div>
-
-      {isSuperAdmin && !schoolsQuery.isLoading && schools.length === 0 ? (
-        <div className="bg-surface rounded-3xl p-10 text-center text-sm text-secondary">
-          {schoolsQuery.isError ? 'Could not load school tenants.' : 'No school tenants yet.'}
-        </div>
-      ) : (
-        <>
-          <FeeReportSection schoolId={schoolId} enabled={ready} />
-          <AttendanceReportSection schoolId={schoolId} enabled={ready} />
-        </>
-      )}
+      {report === 'attendance' && <AttendanceReport key={schoolId} schoolId={schoolId} />}
+      {report === 'results' && <ResultsReport />}
+      {report === 'fees' && <FeesReport schoolId={schoolId} />}
     </div>
   );
 };

@@ -15,11 +15,11 @@ interface NotificationContextType {
   notifications: NotificationItem[];
   unreadCount: number;
   loading: boolean;
+  /** Why the last load failed, if it did. */
+  failed: unknown;
   soundEnabled: boolean;
-  browserPushEnabled: boolean;
   playChime: () => void;
   toggleSound: () => void;
-  toggleBrowserPush: () => Promise<boolean>;
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
   deleteNotification: (id: string) => Promise<void>;
@@ -78,13 +78,10 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
+  const [failed, setFailed] = useState<unknown>(null);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
     return localStorage.getItem('schoolhub_sound_enabled') !== 'false';
   });
-  const [browserPushEnabled, setBrowserPushEnabled] = useState<boolean>(() => {
-    return typeof Notification !== 'undefined' && Notification.permission === 'granted';
-  });
-
   const isInitialMount = useRef(true);
 
   // Play chime helper
@@ -104,31 +101,6 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     });
   }, []);
 
-  // Request browser desktop notification permission
-  const toggleBrowserPush = useCallback(async (): Promise<boolean> => {
-    if (typeof Notification === 'undefined') return false;
-
-    if (Notification.permission === 'granted') {
-      setBrowserPushEnabled(false);
-      return false;
-    }
-
-    try {
-      const permission = await Notification.requestPermission();
-      const granted = permission === 'granted';
-      setBrowserPushEnabled(granted);
-      if (granted) {
-        new Notification('SchoolHub Notifications Enabled ', {
-          body: 'You will receive real-time alerts for homework, exam schedules, and attendance updates.',
-          icon: '/favicon.ico',
-        });
-      }
-      return granted;
-    } catch {
-      return false;
-    }
-  }, []);
-
   // Refresh notifications list from the server
   const refreshNotifications = useCallback(async () => {
     try {
@@ -142,8 +114,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
 
       setUnreadCount(count);
-    } catch {
-      // ignore
+      setFailed(null);
+    } catch (error) {
+      setFailed(error);
     } finally {
       setLoading(false);
       isInitialMount.current = false;
@@ -223,11 +196,10 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         notifications,
         unreadCount,
         loading,
+        failed,
         soundEnabled,
-        browserPushEnabled,
         playChime,
         toggleSound,
-        toggleBrowserPush,
         markAsRead,
         markAllAsRead,
         deleteNotification,

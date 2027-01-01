@@ -56,6 +56,8 @@ export const listStudentsQuerySchema = z.object({
     sectionId: z.string().uuid().optional(),
     academicYearId: z.string().uuid().optional(),
     status: z.nativeEnum(UserStatus).optional(),
+    low: z.enum(['true', 'false']).optional(),
+    sort: z.enum(['name', 'newest']).optional(),
   }),
 });
 

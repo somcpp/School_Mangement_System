@@ -76,11 +76,13 @@ export async function getAccessibleStudentIds(
 
 /**
  * The students a student or parent may see, and the sections those students are in now.
+ * With `studentId`, only that one of them: a parent looking at one child.
  * Returns null for staff.
  */
-export async function getFamilyPlaces(schoolId: string, requester: Requester | undefined) {
-  const studentIds = await getAccessibleStudentIds(schoolId, requester);
-  if (!studentIds) return null;
+export async function getFamilyPlaces(schoolId: string, requester: Requester | undefined, studentId?: string) {
+  const allowed = await getAccessibleStudentIds(schoolId, requester);
+  if (!allowed) return null;
+  const studentIds = studentId ? allowed.filter((id) => id === studentId) : allowed;
 
   const enrollments = await prisma.enrollment.findMany({
     where: { schoolId, studentId: { in: studentIds }, status: 'ACTIVE' },

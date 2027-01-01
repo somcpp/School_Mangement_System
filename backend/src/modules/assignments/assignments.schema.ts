@@ -6,6 +6,15 @@
 import { z } from 'zod';
 import { fileLinkSchema } from '../uploads/file-link.js';
 
+export const listAssignmentsSchema = z.object({
+  query: z.object({
+    classId: z.string().uuid().optional(),
+    sectionId: z.string().uuid().optional(),
+    subjectId: z.string().uuid().optional(),
+    studentId: z.string().uuid().optional(),
+  }),
+});
+
 export const createAssignmentSchema = z.object({
   body: z.object({
     academicYearId: z.string().uuid('Invalid academicYearId').optional(),

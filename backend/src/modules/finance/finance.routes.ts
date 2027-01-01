@@ -11,6 +11,7 @@ import { requireRoles } from '../../middleware/rbac.middleware.js';
 import { validate } from '../../middleware/validate.middleware.js';
 import {
   createFeeStructureSchema,
+  listInvoicesSchema,
   generateInvoicesSchema,
   collectPaymentSchema,
   createFeeOrderSchema,
@@ -27,6 +28,13 @@ router.get(
   '/summary',
   requireRoles(UserRole.SCHOOL_ADMIN, UserRole.SUPER_ADMIN),
   FinanceController.getFeeSummary
+);
+
+// What is collected, not due yet and overdue, for the school and for each class
+router.get(
+  '/overview',
+  requireRoles(UserRole.SCHOOL_ADMIN, UserRole.SUPER_ADMIN),
+  FinanceController.getFeeOverview
 );
 
 // Fee Structures
@@ -46,6 +54,7 @@ router.post(
 router.get(
   '/invoices',
   requireRoles(UserRole.SCHOOL_ADMIN, UserRole.PARENT, UserRole.STUDENT, UserRole.SUPER_ADMIN),
+  validate(listInvoicesSchema),
   FinanceController.listInvoices
 );
 router.post(
@@ -55,13 +64,12 @@ router.post(
   FinanceController.generateInvoices
 );
 
-// Razorpay Order Creation for Invoices
+// Razorpay Order Creation for Invoices. Paying is for parents; students only see their fees.
 router.post(
   '/payments/create-order',
   requireRoles(
     UserRole.SCHOOL_ADMIN,
     UserRole.SUPER_ADMIN,
-    UserRole.STUDENT,
     UserRole.PARENT
   ),
   validate(createFeeOrderSchema),
@@ -74,7 +82,6 @@ router.post(
   requireRoles(
     UserRole.SCHOOL_ADMIN,
     UserRole.SUPER_ADMIN,
-    UserRole.STUDENT,
     UserRole.PARENT
   ),
   validate(verifyFeePaymentSchema),

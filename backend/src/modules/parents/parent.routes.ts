@@ -29,13 +29,6 @@ router.get(
   ParentController.getDashboard
 );
 
-// GET /api/v1/parent/children/:studentId/attendance
-router.get(
-  '/children/:studentId/attendance',
-  validate(parentStudentParamsSchema),
-  ParentController.getAttendance
-);
-
 // GET /api/v1/parent/children/:studentId/fees
 router.get(
   '/children/:studentId/fees',

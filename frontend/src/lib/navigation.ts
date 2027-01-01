@@ -6,7 +6,7 @@
  */
 import {
   BarChart3, Bell, BookOpen, Building2, CalendarCheck, CalendarDays, CircleUser, ClipboardList, Clock,
-  CreditCard, GraduationCap, House, Layers, Megaphone, Users, Wallet, type LucideIcon,
+  CreditCard, GraduationCap, House, Layers, Megaphone, NotebookPen, Users, Wallet, type LucideIcon,
 } from 'lucide-react';
 import type { UserRole } from '../context/AuthContext';
 
@@ -30,7 +30,8 @@ const PAGES = {
   notices: { to: '/announcements', name: 'Notices', icon: Megaphone, words: 'announcement circular' },
   calendar: { to: '/calendar', name: 'Calendar', icon: CalendarDays, words: 'events holidays' },
   reports: { to: '/reports', name: 'Reports', icon: BarChart3, words: 'download csv export' },
-  subjects: { to: '/my-subjects', name: 'Subjects', icon: BookOpen, words: 'homework assignments' },
+  subjects: { to: '/my-subjects', name: 'Subjects', icon: BookOpen, words: 'notes teacher lessons' },
+  homework: { to: '/homework', name: 'Homework', icon: NotebookPen, words: 'assignments notes worksheet' },
 } satisfies Record<string, NavItem>;
 
 const P = PAGES;
@@ -45,9 +46,9 @@ const MENUS: Record<UserRole, NavItem[]> = {
   ],
   SCHOOL_ADMIN: [P.home, P.attendance, P.timetable, P.students, P.teachers, P.classes, P.exams, P.fees, P.notices, P.calendar, P.reports],
   // Students moves inside My classes when that page is rebuilt (step 4 of the plan)
-  TEACHER: [P.home, P.attendance, P.timetable, { ...P.classes, name: 'My classes' }, P.students, P.exams, P.notices, P.calendar],
-  STUDENT: [P.home, P.subjects, P.timetable, { ...P.exams, name: 'Results' }, P.attendance, P.notices, P.calendar, P.fees],
-  PARENT: [P.home, P.attendance, { ...P.exams, name: 'Results' }, P.fees, P.timetable, P.notices, P.calendar],
+  TEACHER: [P.home, P.attendance, P.timetable, { ...P.classes, name: 'My classes' }, P.homework, P.students, P.exams, P.notices, P.calendar],
+  STUDENT: [P.home, P.subjects, P.timetable, P.homework, { ...P.exams, name: 'Results' }, P.attendance, P.notices, P.calendar, P.fees],
+  PARENT: [P.home, P.attendance, P.homework, { ...P.exams, name: 'Results' }, P.fees, P.timetable, P.notices, P.calendar],
 };
 
 /** Pages everyone has, reached from the top bar and not the menu. */

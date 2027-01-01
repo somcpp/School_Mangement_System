@@ -4,7 +4,7 @@
  */
 
 import { api } from '../lib/api';
-import type { AcademicYear, ClassItem, MySubjectsResponse, SectionItem, SubjectItem } from '../types';
+import type { AcademicYear, ClassItem, MySubjectsResponse, SectionItem, SectionOverview, SubjectItem } from '../types';
 
 export const academicService = {
   /** List all academic years */
@@ -24,6 +24,8 @@ export const academicService = {
     const res = await api.get(`/academics/classes/${classId}`);
     return res.data.data;
   },
+
+  getSection: async (id: string): Promise<SectionOverview> => (await api.get(`/academics/sections/${id}/overview`)).data.data,
 
   /** Create class with initial sections */
   createClass: async (data: { name: string; numericOrder?: number; sections?: string[] }): Promise<ClassItem> => {

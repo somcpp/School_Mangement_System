@@ -27,6 +27,7 @@ import { financeRoutes } from './modules/finance/finance.routes.js';
 import { examRoutes } from './modules/examinations/exams.routes.js';
 import { timetableRoutes } from './modules/timetable/timetable.routes.js';
 import { assignmentRoutes } from './modules/assignments/assignments.routes.js';
+import { materialRoutes } from './modules/materials/materials.routes.js';
 import { announcementRoutes } from './modules/announcements/announcements.routes.js';
 import { dashboardRoutes } from './modules/dashboards/dashboard.routes.js';
 import { reportRoutes } from './modules/reports/reports.routes.js';
@@ -93,6 +94,7 @@ export const createApp = (): Express => {
   app.use(`${apiPrefix}/exams`, examRoutes);
   app.use(`${apiPrefix}/timetable`, timetableRoutes);
   app.use(`${apiPrefix}/assignments`, assignmentRoutes);
+  app.use(`${apiPrefix}/materials`, materialRoutes);
   app.use(`${apiPrefix}/announcements`, announcementRoutes);
   app.use(`${apiPrefix}/reports`, reportRoutes);
   app.use(`${apiPrefix}/subscriptions`, subscriptionRoutes);

@@ -16,5 +16,7 @@ export * from './useStudentSubjects';
 export * from './useParent';
 export * from './usePlatform';
 export * from './useAssignments';
+export * from './useMaterials';
+export * from './useSubjectHub';
 export * from './useReports';
-export { usePeopleSearch } from './usePeopleSearch';
+export { usePeopleSearch, useSettled } from './usePeopleSearch';

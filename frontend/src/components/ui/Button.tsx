@@ -12,7 +12,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-on-accent',
+        primary: 'bg-deep text-on-deep hover:brightness-125',
+        /** The main action on a deep panel. */
+        accent: 'bg-accent text-on-accent',
+        /** A second action on a deep panel. */
+        deep: 'bg-deep-raised text-on-deep hover:brightness-110',
         second: 'bg-second text-on-second',
         plain: 'bg-surface-raised text-primary',
         quiet: 'text-primary hover:bg-surface-raised',

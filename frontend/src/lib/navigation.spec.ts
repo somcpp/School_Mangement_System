@@ -14,6 +14,7 @@ describe('which pages each role can open', () => {
     ['TEACHER', '/reports'],
     ['SCHOOL_ADMIN', '/admin/dashboard'],
     ['SCHOOL_ADMIN', '/my-subjects'],
+    ['SCHOOL_ADMIN', '/homework'],
     ['SUPER_ADMIN', '/students'],
   ] as const)('keeps %s out of %s', (role, path) => {
     expect(pageFor(role, path)).toBeUndefined();
@@ -22,6 +23,7 @@ describe('which pages each role can open', () => {
   it('allows a page and the pages inside it, by the name that role uses', () => {
     expect(pageFor('STUDENT', '/my-subjects/abc')?.name).toBe('Subjects');
     expect(pageFor('PARENT', '/exams')?.name).toBe('Results');
+    expect(pageFor('PARENT', '/homework')?.name).toBe('Homework');
     expect(pageFor('TEACHER', '/academics')?.name).toBe('My classes');
   });
 

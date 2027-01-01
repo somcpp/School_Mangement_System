@@ -32,7 +32,7 @@ export const AppLayout: React.FC = () => {
         Skip to content
       </a>
 
-      <aside className="sticky top-0 h-dvh overflow-y-auto bg-surface max-lg:hidden">
+      <aside className="sticky top-0 h-dvh overflow-y-auto bg-deep max-lg:hidden">
         <SidebarContent />
       </aside>
 
@@ -41,7 +41,7 @@ export const AppLayout: React.FC = () => {
           <Radix.Overlay className="fixed inset-0 z-40 bg-backdrop lg:hidden" />
           <Radix.Content
             aria-describedby={undefined}
-            className="fixed inset-y-0 left-0 z-50 w-59 overflow-y-auto bg-surface shadow-float focus:outline-none lg:hidden"
+            className="fixed inset-y-0 left-0 z-50 w-59 overflow-y-auto bg-deep shadow-float focus:outline-none lg:hidden"
           >
             <Radix.Title className="sr-only">Menu</Radix.Title>
             <SidebarContent />

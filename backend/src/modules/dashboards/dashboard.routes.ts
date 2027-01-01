@@ -29,4 +29,13 @@ router.get(
   DashboardController.getSchoolAdminDashboard
 );
 
+// Teacher's home: /api/v1/dashboard/teacher
+router.get(
+  '/dashboard/teacher',
+  authenticate,
+  requireTenant,
+  requireRoles(UserRole.TEACHER),
+  DashboardController.getTeacherDashboard
+);
+
 export const dashboardRoutes = router;

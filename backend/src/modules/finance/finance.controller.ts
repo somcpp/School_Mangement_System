@@ -8,7 +8,7 @@ import { FinanceService } from './finance.service.js';
 import { PaymentsService } from './payments.service.js';
 import { ApiResponse } from '../../utils/apiResponse.js';
 import { getPaginationParams, buildPaginationMeta } from '../../utils/pagination.js';
-import { InvoiceStatus } from '@prisma/client';
+import type { InvoiceFilters } from './finance.schema.js';
 
 export class FinanceController {
   static async createFeeStructure(req: Request, res: Response, next: NextFunction) {
@@ -48,19 +48,13 @@ export class FinanceController {
   static async listInvoices(req: Request, res: Response, next: NextFunction) {
     try {
       const pagination = getPaginationParams(req);
-      const { studentId, status, search, academicYearId } = req.query as {
-        studentId?: string;
-        status?: InvoiceStatus;
-        search?: string;
-        academicYearId?: string;
-      };
-
-      const { total, invoices } = await FinanceService.listInvoices(req.schoolId!, pagination, {
-        studentId,
-        status,
-        search,
-        academicYearId,
-      }, req.user);
+      const { studentId, status, state, search, academicYearId } = req.query as InvoiceFilters;
+      const { total, invoices } = await FinanceService.listInvoices(
+        req.schoolId!,
+        pagination,
+        { studentId, status, state, search, academicYearId },
+        req.user
+      );
 
       const meta = buildPaginationMeta(total, pagination);
       return ApiResponse.success(res, invoices, 'Invoices fetched successfully', 200, meta);
@@ -100,6 +94,15 @@ export class FinanceController {
         req.user
       );
       return ApiResponse.success(res, result, 'Online payment verified and recorded successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async getFeeOverview(req: Request, res: Response, next: NextFunction) {
+    try {
+      const overview = await FinanceService.getFeeOverview(req.schoolId!, req.query.academicYearId as string);
+      return ApiResponse.success(res, overview);
     } catch (error) {
       next(error);
     }

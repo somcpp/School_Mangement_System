@@ -26,7 +26,7 @@ export class AnnouncementsController {
     try {
       const list = await AnnouncementsService.listAnnouncements(
         req.schoolId!,
-        req.user!.role
+        req.user!
       );
       return ApiResponse.success(res, list);
     } catch (error) {

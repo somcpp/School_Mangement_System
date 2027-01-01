@@ -1,35 +1,66 @@
 /**
  * @file teacher.types.ts
- * @description Domain types for Teachers, Faculty, and Staff.
+ * @description What the API sends about teachers, and what the add teacher form sends back.
  */
+import type { Gender } from './student.types';
 
 export interface Teacher {
   id: string;
   employeeId: string;
   name: string;
   designation: string;
-  department: string;
   email: string;
   phone: string;
   qualification: string;
-  experience: string;
-  subjects: string[];
   avatarUrl: string;
-  status: 'ACTIVE' | 'ON_LEAVE' | 'INACTIVE';
-  joiningDate?: string;
+  status: string;
+  /** From this year's timetable. */
+  lessonsAWeek: number;
+  /** The classes and subjects they are given. */
+  assigned: { class: string; subject: string }[];
+}
+
+/** GET /teachers/:id */
+export interface TeacherProfile {
+  id: string;
+  employeeId: string;
+  name: string;
+  email: string;
+  avatarUrl: string | null;
+  status: string;
+  phone: string | null;
+  designation: string | null;
+  qualification: string | null;
+  joiningDate: string;
+  /** Null when another teacher is looking. */
+  address: string | null;
+  lastLoginAt: string | null;
+  lessonsAWeek: number;
+  students: number;
+  homework: number;
+  exam: string | null;
+  teaching: {
+    classId: string;
+    className: string;
+    sectionId: string;
+    section: string;
+    subjectId: string;
+    subject: string;
+    lessons: number;
+    students: number;
+    average: number | null;
+  }[];
 }
 
 export interface CreateTeacherInput {
   employeeId: string;
   name: string;
   email: string;
-  password?: string;
-  designation: string;
-  department?: string;
+  password: string;
+  designation?: string;
   qualification?: string;
-  experience?: string;
-  subjects?: string;
-  gender?: 'MALE' | 'FEMALE' | 'OTHER';
+  gender: Gender;
   phone?: string;
+  joiningDate?: string;
   avatarUrl?: string;
 }

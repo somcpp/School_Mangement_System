@@ -25,6 +25,19 @@ export interface Assignment {
   teacher?: { id?: string; user?: { name: string; email?: string } };
   submissions?: AssignmentSubmission[];
   _count?: { submissions: number };
+  /** Staff only: handed in and still without marks. */
+  toCheck?: number;
+  /** Staff only: students in the section. */
+  classSize?: number;
+  /** Staff only, on one piece: who has not handed it in. */
+  missing?: { id: string; firstName: string; lastName: string }[];
+}
+
+export interface AssignmentFilters {
+  classId?: string;
+  sectionId?: string;
+  subjectId?: string;
+  studentId?: string;
 }
 
 export interface AssignmentSubmission {
@@ -46,7 +59,8 @@ export interface AssignmentSubmission {
 }
 
 export interface CreateAssignmentPayload {
-  academicYearId: string;
+  /** This school year when left out. */
+  academicYearId?: string;
   classId: string;
   sectionId: string;
   subjectId: string;

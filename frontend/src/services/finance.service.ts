@@ -1,77 +1,52 @@
 /**
  * @file finance.service.ts
- * @description API service for School Finance, Fee Structures, Invoices, and Payment Collections.
+ * @description API calls for fees: totals, invoices, fee plans and payments.
  */
 
 import { api } from '../lib/api';
 import type {
-  FeeSummary,
-  FeeInvoice,
-  CollectPaymentInput,
-  CreateFeeStructureInput,
-  GenerateInvoicesInput,
+  CollectPaymentInput, CreateFeePlanInput, FeeInvoice, FeeOverview, FeePlan, GenerateInvoicesInput, InvoiceQuery,
 } from '../types';
 
+export interface FeeOrder {
+  orderId: string;
+  keyId: string;
+  /** In paise, set by the server. */
+  amount: number;
+}
+
 export const financeService = {
-  /** Get aggregated school fee metrics */
-  getSummary: async (academicYearId?: string): Promise<FeeSummary> => {
-    const res = await api.get('/finance/summary', { params: { academicYearId } });
-    return res.data?.data || {
-      totalInvoices: 0,
-      totalBilled: 0,
-      totalCollected: 0,
-      totalPending: 0,
-      collectionRate: 0,
-    };
+  getOverview: async (academicYearId?: string): Promise<FeeOverview> =>
+    (await api.get('/finance/overview', { params: { academicYearId } })).data.data,
+
+  getInvoices: async (params: InvoiceQuery): Promise<{ invoices: FeeInvoice[]; total: number }> => {
+    const { data } = await api.get('/finance/invoices', { params });
+    return { invoices: data.data, total: data.meta?.total ?? data.data.length };
   },
 
-  /** List fee invoices with filters */
-  getInvoices: async (params?: { studentId?: string; status?: string; search?: string; limit?: number }): Promise<FeeInvoice[]> => {
-    const res = await api.get('/finance/invoices', { params: { pageSize: 100, ...params } });
-    const raw = Array.isArray(res.data?.data) ? res.data.data : [];
-    return raw.map((inv: any) => ({
-      id: inv.id,
-      invoiceNumber: inv.invoiceNumber || inv.invoiceNo,
-      invoiceNo: inv.invoiceNumber || inv.invoiceNo,
-      studentId: inv.studentId,
-      studentName: inv.studentName,
-      admissionNo: inv.admissionNo,
-      class: inv.class ? (inv.section ? `${inv.class}-${inv.section}` : inv.class) : 'Class 10-A',
-      section: inv.section,
-      feeType: inv.feeType || 'Tuition Fee',
-      totalAmount: inv.totalAmount ?? inv.total ?? 0,
-      total: inv.totalAmount ?? inv.total ?? 0,
-      paidAmount: inv.paidAmount ?? inv.paid ?? 0,
-      paid: inv.paidAmount ?? inv.paid ?? 0,
-      balanceAmount: inv.balanceAmount ?? inv.balance ?? 0,
-      balance: inv.balanceAmount ?? inv.balance ?? 0,
-      dueDate: inv.dueDate
-        ? new Date(inv.dueDate).toLocaleDateString('en-IN', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-          })
-        : '15 Oct 2026',
-      status: inv.status,
-      createdAt: inv.createdAt,
-    }));
+  getPlans: async (academicYearId?: string): Promise<FeePlan[]> =>
+    (await api.get('/finance/structures', { params: { academicYearId } })).data.data,
+
+  /** A payment taken at the school office. */
+  collectPayment: async (data: CollectPaymentInput): Promise<void> => {
+    await api.post('/finance/payments/collect', data);
   },
 
-  /** Record fee collection against an invoice */
-  collectPayment: async (data: CollectPaymentInput): Promise<any> => {
-    const res = await api.post('/finance/payments/collect', data);
-    return res.data.data;
-  },
+  createPlan: async (data: CreateFeePlanInput): Promise<{ id: string }> => (await api.post('/finance/structures', data)).data.data,
 
-  /** Create a new fee structure */
-  createFeeStructure: async (data: CreateFeeStructureInput): Promise<any> => {
-    const res = await api.post('/finance/structures', data);
-    return res.data.data;
-  },
+  /** Bills every student of the class who does not have this fee yet. */
+  generateInvoices: async (data: GenerateInvoicesInput): Promise<{ generatedCount: number }> =>
+    (await api.post('/finance/invoices/generate', data)).data.data,
 
-  /** Bulk generate invoices for a class */
-  generateInvoices: async (data: GenerateInvoicesInput): Promise<any> => {
-    const res = await api.post('/finance/invoices/generate', data);
-    return res.data.data;
+  createOrder: async (feeInvoiceId: string, amount: number): Promise<FeeOrder> =>
+    (await api.post('/finance/payments/create-order', { feeInvoiceId, amount })).data.data,
+
+  verifyPayment: async (data: {
+    feeInvoiceId: string;
+    razorpayOrderId: string;
+    razorpayPaymentId: string;
+    razorpaySignature: string;
+  }): Promise<void> => {
+    await api.post('/finance/payments/verify', data);
   },
 };

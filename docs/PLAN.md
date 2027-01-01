@@ -4,7 +4,7 @@ The only plan. It replaces every earlier roadmap, tracker and handover. Updated 
 
 **Goal:** a project that holds up when someone clicks anything and asks anything. Every screen is real, safe, and pleasant to use.
 
-**Status:** steps 0, 1 and 2 done. Step 3 is next.
+**Status:** steps 0, 1, 2 and 2b done. Next is what is left of step 3: holidays and the register cut-off.
 
 ## How it is ordered
 
@@ -81,30 +81,47 @@ Branch: `feat/new-look`
 - [x] Hide Library, Messages and Settings until they are real
 - [x] Remove invented customers, numbers, reviews and "AI" claims from the public page
 
+## Step 2b. The redesign
+Branch: `feat/redesign`
+
+Step 2 changed the colours but left the old layouts. Every screen is now rebuilt on the approved preview. Features still come in their own steps; here each screen gets its real data in its new form.
+
+- [x] Shared ways to show things, and colours with a meaning ([DESIGN.md](DESIGN.md))
+- [x] Navy menu with a card for what is waiting
+- [x] Home for every role
+- [x] Attendance and timetable
+- [x] Students, teachers and classes
+- [x] Subject page for students: homework, notes, tests and teacher in one place
+- [x] Homework page for teachers and families
+- [x] Exams, results and reports
+- [x] Fees
+- [x] Notices, calendar and notifications
+- [x] Platform screens and sign-in
+
 ## Step 3. Attendance and home
 Branches: `feat/attendance`, `feat/home-staff`
 
 **Attendance**
-- [ ] Taking a register uses the real class list. It still shows 12 invented students
-- [ ] Searching while marking doesn't drop the other students
-- [ ] Late and half day count correctly, and "no records" is not 100%
-- [ ] The right date in Indian time
+- [x] Taking a register uses the real class list
+- [x] Searching while marking doesn't drop the other students
+- [x] Late and half day count correctly, and "no records" is not 100%
+- [x] The right date in Indian time
 - [ ] Holidays, so no register is expected
 - [ ] Changes after the cut-off need an admin
-- [ ] Every class at a glance
-- [ ] Below 75% list
-- [ ] Month view for a class and for a student
+- [x] Every class at a glance
+- [x] Below 75% list
+- [x] Month view for a class and for a student
 
 **Home**
-- [ ] School admin home
-- [ ] Teacher home
+- [x] School admin home
+- [x] Teacher home
 
 ## Step 4. People and classes
 Branches: `feat/students`, `feat/teachers`, `feat/classes`
 
 **Students**
-- [ ] List with real search, filters and pages (the page and server disagree on page size)
-- [ ] Details drawer: attendance, marks, fees, parent
+- [x] List with real search, filters and pages
+- [x] Details drawer: attendance, marks, fees, parent
 - [ ] Admission saves parent name and phone, and the photo goes to the student
 - [ ] Edit, change section, suspend
 - [ ] Import from Excel with a check before saving
@@ -130,10 +147,10 @@ Branches: `feat/timetable`, `feat/homework`
 - [ ] Timetable by class and by teacher, easy to edit
 - [ ] No teacher, room or class booked twice
 - [ ] Cover a lesson when a teacher is away, with free teachers suggested
-- [ ] Set homework for the right class, and say so if it fails
+- [x] Set homework for the right class, and say so if it fails
 - [ ] Hand in files and mark them, and handle handing in again
-- [ ] "Due today" is not late until the day ends
-- [ ] Student subjects and homework pages
+- [x] "Due today" is not late until the day ends
+- [x] Student subjects and homework pages
 
 ## Step 6. Exams and results
 Branch: `feat/exams`
@@ -143,14 +160,14 @@ Branch: `feat/exams`
 - [ ] Correct grades and pass rules. Missing marks never count as a pass
 - [ ] Draft, approved, published: families see only published results
 - [ ] CBSE report card that prints on one page
-- [ ] Parents see their own child's results
+- [x] Parents see their own child's results
 
 ## Step 7. Fees
 Branch: `feat/fees`
 
 - [ ] Fee plans by class: monthly, quarterly or by term
 - [ ] Bill repeatedly without duplicates, and only to the right class
-- [ ] Overdue set automatically, with a list of families to remind
+- [x] Overdue set automatically, with a list of families to remind
 - [ ] Concessions and late fee
 - [ ] Counter payment: cash, UPI, cheque, bank
 - [ ] Cancel, refund and bounced cheque, always with a record
@@ -162,8 +179,8 @@ Branch: `feat/fees`
 ## Step 8. Families
 Branch: `feat/families`
 
-- [ ] Student home
-- [ ] Parent home, phone first, with a child switcher
+- [x] Student home
+- [x] Parent home, phone first, with a child switcher
 - [ ] Send a leave request, teacher or admin answers it
 - [ ] Parent screens in Hindi
 
@@ -171,7 +188,7 @@ Branch: `feat/families`
 Branches: `feat/notices`, `feat/messages`
 
 - [ ] Notices reach exactly the people chosen, with attachments
-- [ ] Edit and remove a notice
+- [x] Edit and remove a notice
 - [ ] Notifications only for real events
 - [ ] Calendar with holidays, exams and events that admins can add
 - [ ] Parent and teacher messages that are saved
@@ -183,7 +200,7 @@ Branches: `feat/year-end`, `feat/reports`, `feat/settings`
 - [ ] Promote students to the next year
 - [ ] Transfer certificate
 - [ ] Deleting never wipes out payments or marks. Archive instead
-- [ ] Reports that answer a question: attendance, results, fees, with download
+- [x] Reports that answer a question: attendance, results, fees, with download
 - [ ] School settings that save: name, logo, periods, grade rules
 - [ ] Activity log
 - [ ] Library: books, issue, return
@@ -191,7 +208,7 @@ Branches: `feat/year-end`, `feat/reports`, `feat/settings`
 ## Step 11. Platform and public page
 Branches: `feat/platform`, `feat/landing`
 
-- [ ] Super admin with real figures only
+- [x] Super admin with real figures only
 - [ ] One price list, used everywhere
 - [ ] A school that pays and closes the browser before signing up still gets its account (fees already handle this)
 - [ ] Trials end, and student limits are enforced
@@ -222,6 +239,7 @@ Branch: `chore/final`
 
 Newest first. One line per merged branch.
 
+- **1 Jan 2027:** step 2b. Every screen rebuilt around real data: a live map of the school day, homes for each role, a page per subject with homework, notes, tests and lessons, and charts, paths and timelines where they explain more than a list. Study notes are new. It also finished parts of steps 3 to 11, ticked there. The online database needs the `study_notes` migration before the new API runs there.
 - **1 Jan 2027:** step 2. New look in six colours, light and dark, with a new menu, search, sign-in, public page and profile. Sessions renew quietly and each role opens only its own pages. Older screens have the new colours; their layouts are redone in their own steps.
 - **1 Jan 2027:** step 1. Payments, access, accounts, files and the live connection made safe, with tests for two schools and every role. Also fixed: the attendance screen now shows the real class instead of made-up names. Messages shows "not ready yet" until step 9.
 - **1 Jan 2027:** one plan, product and design documents. Thirteen outdated documents removed.

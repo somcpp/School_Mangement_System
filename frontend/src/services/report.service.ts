@@ -10,25 +10,31 @@ export interface AttendanceReportStudent {
   id: string;
   admissionNo: string;
   name: string;
+  section: string;
+  rollNumber: string | null;
   totalDays: number;
+  /** In school, late or on time. */
   presentDays: number;
+  lateDays: number;
+  halfDays: number;
   absentDays: number;
-  percentage: number;
+  /** Null when nothing was recorded. */
+  percentage: number | null;
 }
 
 /** GET /reports/attendance */
 export interface AttendanceReportData {
   dateRange: { startDate: string; endDate: string };
   classId: string;
-  overallAttendanceRate: number;
+  overallAttendanceRate: number | null;
+  days: { date: string; rate: number; absent: number }[];
+  /** Every class over the same days. */
+  classes: { id: string; name: string; rate: number | null }[];
   studentsCount: number;
   students: AttendanceReportStudent[];
 }
 
-export interface FeeStructureSummary {
-  id: string;
-  name: string;
-  class: string;
+interface FeeFigures {
   invoicesCount: number;
   totalBilled: number;
   totalCollected: number;
@@ -36,8 +42,15 @@ export interface FeeStructureSummary {
   collectionPercentage: number;
 }
 
+export interface FeeStructureSummary extends FeeFigures {
+  id: string;
+  name: string;
+  class: string;
+}
+
 /** GET /reports/fees */
 export interface FeeReportData {
+  totals: FeeFigures & { overdue: number; overdueInvoices: number; notYetDue: number };
   feeStructures: FeeStructureSummary[];
 }
 
@@ -62,6 +75,6 @@ export const reportService = {
 
   async getFeeReport(params: { academicYearId?: string; schoolId?: string } = {}): Promise<FeeReportData> {
     const response = await api.get<{ data: FeeReportData }>('/reports/fees', { params: withoutEmpty(params) });
-    return response.data.data ?? { feeStructures: [] };
+    return response.data.data;
   },
 };

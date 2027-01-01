@@ -13,6 +13,8 @@ export interface ParentChild {
   lastName?: string | null;
   dateOfBirth?: string;
   status?: string;
+  /** The class the child is in now. */
+  enrollment?: { classId: string; sectionId: string; class: { id: string; name: string }; section: { name: string } } | null;
 }
 
 const unwrap = <T>(payload: any): T => (payload?.data ?? payload) as T;
@@ -27,11 +29,6 @@ export const parentService = {
   /** Typed by the consuming view (shapes are view-specific). */
   getDashboard: async <T>(studentId: string): Promise<T> => {
     const res = await api.get(`/parent/dashboard?studentId=${encodeURIComponent(studentId)}`);
-    return unwrap<T>(res.data);
-  },
-
-  getChildAttendance: async <T>(studentId: string): Promise<T> => {
-    const res = await api.get(`/parent/children/${encodeURIComponent(studentId)}/attendance`);
     return unwrap<T>(res.data);
   },
 

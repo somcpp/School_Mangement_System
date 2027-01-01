@@ -5,6 +5,7 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
+import { SchoolDay } from '../components/features/login/SchoolDay';
 import { Button, Logo, TextField } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../lib/api';
@@ -42,15 +43,26 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-8">
-      <div className="w-full max-w-sm">
-        <Link to="/" className="mb-6 flex justify-center rounded-lg">
+    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <section aria-label="About SchoolHub" className="on-deep flex flex-col justify-between gap-10 bg-deep p-10 text-on-deep max-lg:hidden xl:p-14">
+        <Link to="/" className="w-fit rounded-lg">
+          <Logo onDeep />
+        </Link>
+        <div>
+          <h2 className="max-w-md text-[34px] leading-tight font-bold tracking-[-0.03em]">See what your school needs today</h2>
+          <p className="mt-3 max-w-md text-base text-deep-quiet">Attendance, timetable, homework, exams, fees and notices in one place.</p>
+        </div>
+        <SchoolDay />
+      </section>
+
+      <div className="mx-auto flex w-full max-w-sm flex-col justify-center px-4 py-8">
+        <Link to="/" className="mb-6 w-fit rounded-lg lg:hidden">
           <Logo />
         </Link>
 
-        <div className="rounded-3xl bg-surface p-6">
-          <h1 className="text-xl font-bold">Sign in</h1>
-          <p className="mt-0.5 text-xs text-muted">Use the email and password your school gave you.</p>
+        <div>
+          <h1 className="text-[27px] font-bold tracking-[-0.02em]">Sign in</h1>
+          <p className="mt-0.5 text-sm text-muted">Use the email and password your school gave you.</p>
 
           {(error || sessionEnded) && (
             <p role="alert" className={`mt-4 rounded-xl px-3.5 py-2.5 ${error ? 'bg-risk-soft text-risk' : 'bg-second text-on-second'}`}>
@@ -92,16 +104,17 @@ export const LoginPage: React.FC = () => {
           </form>
         </div>
 
-        <section aria-labelledby="demo" className="mt-6 text-center">
+        <section aria-labelledby="demo" className="mt-7 rounded-3xl bg-second-soft p-4.5">
           <h2 id="demo" className="text-sm font-bold">
             Just looking around?
           </h2>
           <p className="mt-0.5 mb-3 text-xs text-muted">Fill in a demo account. The school and everyone in it are made up.</p>
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-wrap gap-2">
             {DEMO_ACCOUNTS.map((d) => (
               <Button
                 key={d.as}
-                variant="second"
+                variant={d.email === email ? 'primary' : 'second'}
+                aria-pressed={d.email === email}
                 size="sm"
                 onClick={() => {
                   setEmail(d.email);
@@ -113,13 +126,13 @@ export const LoginPage: React.FC = () => {
               </Button>
             ))}
           </div>
-          <p className="mt-6 text-xs text-muted">
-            New school?{' '}
-            <Link to="/?register=1" className="font-bold text-link hover:underline">
-              Register it
-            </Link>
-          </p>
         </section>
+        <p className="mt-5 text-sm text-muted">
+          New school?{' '}
+          <Link to="/?register=1" className="font-bold text-link hover:underline">
+            Register it
+          </Link>
+        </p>
       </div>
     </main>
   );

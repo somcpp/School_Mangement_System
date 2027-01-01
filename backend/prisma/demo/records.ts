@@ -50,6 +50,9 @@ export const buildAttendance = (people: People, { schoolId, yearId, year, today,
   return { registers, records };
 };
 
+/** Some subjects go better than others, and not the same way in every class. */
+const EASE: Record<string, number> = { MATH101: -0.09, SCI101: 0.01, ENG101: 0.06, SST101: -0.03, HIN101: 0.08, CS101: 0.12 };
+
 /** Same scale as ExamsService.calculateGrade. */
 const gradeFor = (percent: number) =>
   percent >= 90 ? 'A+' : percent >= 80 ? 'A' : percent >= 70 ? 'B+' : percent >= 60 ? 'B' : percent >= 50 ? 'C' : percent >= 40 ? 'D' : 'F';
@@ -59,6 +62,7 @@ export const buildExams = (people: People, { schoolId, yearId, year, today, rand
     { name: 'Periodic Test 1', term: 'Term 1', start: year.on(7, 13), max: 40 },
     { name: 'Half-Yearly Examination', term: 'Term 1', start: year.on(9, 21), max: 80 },
     { name: 'Periodic Test 2', term: 'Term 2', start: year.on(12, 7), max: 40 },
+    { name: 'Periodic Test 3', term: 'Term 2', start: year.on(1, 18), max: 40 },
     { name: 'Annual Examination', term: 'Term 2', start: year.on(2, 22), max: 80 },
   ];
   const exams: Prisma.ExamCreateManyInput[] = [];
@@ -71,8 +75,8 @@ export const buildExams = (people: People, { schoolId, yearId, year, today, rand
     for (let d = item.start; dates.length < people.subjects.length; d = addDays(d, 1)) if (isSchoolDay(d)) dates.push(d);
     const end = dates[dates.length - 1];
     const done = end < today;
-    // Periodic Test 2 is still being marked; earlier exams are published.
-    const published = done && (item.name !== 'Periodic Test 2' || addDays(end, 45) < today);
+    // An exam stays open for marking for a while, so there is something to do.
+    const published = done && addDays(end, 45) < today;
     exams.push({
       id: examId, schoolId, academicYearId: yearId, name: item.name, term: item.term, startDate: item.start, endDate: end,
       status: published ? ExamStatus.PUBLISHED : done ? ExamStatus.COMPLETED : item.start <= today ? ExamStatus.ONGOING : ExamStatus.UPCOMING,
@@ -89,7 +93,7 @@ export const buildExams = (people: People, { schoolId, yearId, year, today, rand
         const waiting = !published && (s + people.classes.length - c - 1) % 3 === 0;
         if (!done || waiting) return;
         for (const student of people.roster.filter((r) => r.classId === cls.id)) {
-          const share = Math.min(0.99, Math.max(0.16, student.ability + (random.next() - 0.5) * 0.24));
+          const share = Math.min(0.99, Math.max(0.16, student.ability + EASE[subject.code] * (1 + ((c + s) % 3) / 2) + (random.next() - 0.5) * 0.24));
           results.push({
             examSubjectId: id, studentId: student.id, marksObtained: Math.round(share * item.max),
             grade: gradeFor((Math.round(share * item.max) / item.max) * 100),

@@ -55,6 +55,33 @@ export interface ClassItem {
   };
 }
 
+/** GET /academics/sections/:id/overview */
+export interface SectionOverview {
+  id: string;
+  name: string;
+  classId: string;
+  className: string;
+  roomNumber: string | null;
+  capacity: number;
+  attendance: { needed: number; rate: number | null; days: { date: string; rate: number | null }[] };
+  exam: { name: string; average: number | null } | null;
+  subjects: {
+    id: string;
+    name: string;
+    teacher: { id: string; name: string } | null;
+    lessons: number;
+    average: number | null;
+  }[];
+  students: {
+    id: string;
+    name: string;
+    avatarUrl: string | null;
+    rollNumber: string | null;
+    attendance: number | null;
+    average: number | null;
+  }[];
+}
+
 /** GET /academics/my-subjects — the signed-in student's own section and subjects */
 export interface MySubject {
   id: string;

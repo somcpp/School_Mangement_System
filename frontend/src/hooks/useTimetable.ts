@@ -6,7 +6,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { timetableService } from '../services';
 import type { CreateTimetableEntryDto, TimetableFilters } from '../services';
-import { useParentChildren, useParentDashboard } from './useParent';
 
 export const TIMETABLE_KEYS = {
   all: ['timetable'] as const,
@@ -27,56 +26,6 @@ export const useTimetable = (filters: TimetableFilters, enabled = true) => {
   });
 };
 
-export interface ClassScope {
-  classId: string;
-  sectionId: string;
-  className?: string;
-  sectionName?: string;
-  rollNumber?: string | null;
-  studentName?: string;
-}
-
-/**
- * For parents: resolve the first child's active class/section from the (shared, cached)
- * parent children + dashboard queries.
- */
-export const useParentClassScope = (enabled: boolean) => {
-  const childrenQuery = useParentChildren(enabled);
-  const child = childrenQuery.data?.[0];
-  const dashboardQuery = useParentDashboard<{
-    enrollment?: {
-      classId: string;
-      sectionId: string;
-      rollNumber?: string | null;
-      class?: { name: string };
-      section?: { name: string };
-    } | null;
-  }>(enabled && child ? child.id : '');
-
-  const enrollment = dashboardQuery.data?.enrollment;
-  const data: ClassScope | null =
-    child && enrollment
-      ? {
-          classId: enrollment.classId,
-          sectionId: enrollment.sectionId,
-          className: enrollment.class?.name,
-          sectionName: enrollment.section?.name,
-          rollNumber: enrollment.rollNumber,
-          studentName: [child.firstName, child.lastName].filter(Boolean).join(' '),
-        }
-      : null;
-
-  return {
-    data,
-    isLoading: childrenQuery.isLoading || dashboardQuery.isLoading,
-    error: childrenQuery.error || dashboardQuery.error,
-    refetch: () => {
-      void childrenQuery.refetch();
-      if (child) void dashboardQuery.refetch();
-    },
-  };
-};
-
 export const useCreateTimetableEntry = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -84,5 +33,13 @@ export const useCreateTimetableEntry = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: TIMETABLE_KEYS.all });
     },
+  });
+};
+
+export const useDeleteTimetableEntry = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => timetableService.deleteEntry(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: TIMETABLE_KEYS.all }),
   });
 };

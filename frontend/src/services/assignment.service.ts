@@ -6,6 +6,8 @@
 import { api } from '../lib/api';
 import type {
   Assignment,
+  AssignmentFilters,
+  AssignmentSubmission,
   CreateAssignmentPayload,
   SubmitAssignmentPayload,
   GradeSubmissionPayload,
@@ -15,11 +17,7 @@ export const assignmentService = {
   /**
    * List assignments with optional class, section, or subject filters
    */
-  getAssignments: async (filters?: {
-    classId?: string;
-    sectionId?: string;
-    subjectId?: string;
-  }): Promise<Assignment[]> => {
+  getAssignments: async (filters?: AssignmentFilters): Promise<Assignment[]> => {
     const res = await api.get('/assignments', { params: filters });
     return Array.isArray(res.data?.data) ? res.data.data : [];
   },
@@ -33,7 +31,7 @@ export const assignmentService = {
   },
 
   /**
-   * Broadcast / Create a new assignment (Teachers & Admins)
+   * Set a new assignment (Teachers & Admins)
    */
   createAssignment: async (payload: CreateAssignmentPayload): Promise<Assignment> => {
     const res = await api.post('/assignments', payload);
@@ -46,7 +44,7 @@ export const assignmentService = {
   submitAssignment: async (
     assignmentId: string,
     payload: SubmitAssignmentPayload
-  ): Promise<any> => {
+  ): Promise<AssignmentSubmission> => {
     const res = await api.post(`/assignments/${assignmentId}/submit`, payload);
     return res.data?.data;
   },
@@ -57,7 +55,7 @@ export const assignmentService = {
   gradeSubmission: async (
     submissionId: string,
     payload: GradeSubmissionPayload
-  ): Promise<any> => {
+  ): Promise<AssignmentSubmission> => {
     const res = await api.post(`/assignments/submissions/${submissionId}/grade`, payload);
     return res.data?.data;
   },

@@ -143,6 +143,7 @@ model School {
   attendances     Attendance[]
   timetables      Timetable[]
   assignments     Assignment[]
+  studyNotes      StudyNote[]
   exams           Exam[]
   feeStructures   FeeStructure[]
   feeInvoices     FeeInvoice[]
@@ -317,6 +318,7 @@ model Class {
   attendances  Attendance[]
   timetables   Timetable[]
   assignments  Assignment[]
+  studyNotes   StudyNote[]
   examSubjects ExamSubject[]
   feeStructures FeeStructure[]
 
@@ -341,6 +343,7 @@ model Section {
   attendances Attendance[]
   timetables  Timetable[]
   assignments Assignment[]
+  studyNotes  StudyNote[]
 
   @@unique([classId, name])
   @@index([schoolId])
@@ -361,6 +364,7 @@ model Subject {
   classSubjects ClassSubject[]
   timetables   Timetable[]
   assignments  Assignment[]
+  studyNotes   StudyNote[]
   examSubjects ExamSubject[]
 
   @@unique([schoolId, code])
@@ -411,6 +415,7 @@ model Teacher {
   classSubjects ClassSubject[]
   timetables    Timetable[]
   assignments   Assignment[]
+  studyNotes    StudyNote[]
 
   @@unique([schoolId, employeeId])
   @@index([schoolId])
@@ -593,6 +598,31 @@ model Assignment {
   submissions    AssignmentSubmission[]
 
   @@index([schoolId, classId, sectionId])
+  @@index([teacherId])
+}
+
+/// Notes a teacher shares for a subject in a class. Without a section, the whole class sees them.
+model StudyNote {
+  id             String   @id @default(uuid())
+  schoolId       String
+  classId        String
+  sectionId      String?
+  subjectId      String
+  teacherId      String
+  title          String
+  content        String
+  attachmentUrl  String? // one of our files, or a web address
+  attachmentName String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  class   Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  section Section? @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  subject Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacher Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, classId, subjectId, createdAt])
   @@index([teacherId])
 }
 

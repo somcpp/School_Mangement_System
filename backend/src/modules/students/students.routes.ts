@@ -29,6 +29,12 @@ router.get(
 );
 
 router.get(
+  '/summary',
+  requireRoles(UserRole.SCHOOL_ADMIN, UserRole.TEACHER, UserRole.SUPER_ADMIN),
+  StudentsController.getSummary
+);
+
+router.get(
   '/:id',
   requireRoles(UserRole.SCHOOL_ADMIN, UserRole.TEACHER, UserRole.PARENT, UserRole.STUDENT, UserRole.SUPER_ADMIN),
   StudentsController.getStudentById

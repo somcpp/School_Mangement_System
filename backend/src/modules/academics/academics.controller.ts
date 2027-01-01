@@ -5,6 +5,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import { AcademicsService } from './academics.service.js';
+import { sectionOverview } from './section-overview.js';
 import { ApiResponse } from '../../utils/apiResponse.js';
 
 export class AcademicsController {
@@ -59,6 +60,14 @@ export class AcademicsController {
     try {
       const cls = await AcademicsService.getClassById(req.schoolId!, req.params.id, req.user);
       return ApiResponse.success(res, cls);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async getSectionOverview(req: Request, res: Response, next: NextFunction) {
+    try {
+      return ApiResponse.success(res, await sectionOverview(req.schoolId!, req.params.id, req.user));
     } catch (error) {
       next(error);
     }

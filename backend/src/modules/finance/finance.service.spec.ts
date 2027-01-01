@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { UserRole } from '@prisma/client';
+import { Prisma, UserRole } from '@prisma/client';
 
 const { ordersFetch, ordersCreate, verifySignature } = vi.hoisted(() => ({
   ordersFetch: vi.fn(),
@@ -17,7 +17,8 @@ vi.mock('../../config/env.js', () => ({ env: { RAZORPAY_KEY_ID: 'rzp_test_key' }
 vi.mock('../../db/prisma.js', () => ({
   prisma: {
     student: { findFirst: vi.fn(), findMany: vi.fn() },
-    feeInvoice: { findFirst: vi.fn(), findMany: vi.fn(), count: vi.fn() },
+    feeInvoice: { findFirst: vi.fn(), findMany: vi.fn(), count: vi.fn(), groupBy: vi.fn() },
+    feeStructure: { findMany: vi.fn() },
     feePayment: { findFirst: vi.fn(), count: vi.fn() },
     $transaction: vi.fn(),
   },
@@ -116,5 +117,53 @@ describe('PaymentsService.verifyOnlinePayment', () => {
     await expect(
       PaymentsService.verifyOnlinePayment('school-1', verifyInput, 'u', student)
     ).rejects.toMatchObject({ statusCode: 404 });
+  });
+});
+
+describe('FinanceService.listInvoices filters', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    db.feeInvoice.count.mockResolvedValue(0 as never);
+    db.feeInvoice.findMany.mockResolvedValue([] as never);
+  });
+
+  it('finds a full name, one word at a time', async () => {
+    await FinanceService.listInvoices('school-1', { skip: 0, take: 20 } as never, { search: ' Rahul  Sharma ' }, admin);
+    const { AND } = db.feeInvoice.findMany.mock.calls[0][0]!.where as { AND: { OR: unknown[] }[] };
+    expect(AND).toHaveLength(2);
+    expect(AND[1].OR).toContainEqual({ student: { lastName: { contains: 'Sharma', mode: 'insensitive' } } });
+  });
+
+  it('treats money left after the due date as overdue, whatever the saved status says', async () => {
+    await FinanceService.listInvoices('school-1', { skip: 0, take: 20 } as never, { state: 'OVERDUE' }, admin);
+    const { AND } = db.feeInvoice.findMany.mock.calls[0][0]!.where as { AND: Record<string, unknown>[] };
+    expect(AND[0]).toMatchObject({ balanceAmount: { gt: 0 }, dueDate: { lt: expect.any(Date) } });
+  });
+});
+
+describe('FinanceService.getFeeOverview', () => {
+  it('adds exact amounts for each class and never reads another school', async () => {
+    vi.resetAllMocks();
+    const d = (v: string) => new Prisma.Decimal(v);
+    db.feeStructure.findMany.mockResolvedValue([
+      { id: 'q1', class: { id: 'c10', name: 'Class 10', numericOrder: 10 } },
+      { id: 'q2', class: { id: 'c10', name: 'Class 10', numericOrder: 10 } },
+      { id: 'n1', class: { id: 'c9', name: 'Class 9', numericOrder: 9 } },
+    ] as never);
+    (db.feeInvoice.groupBy as unknown as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce([
+        { feeStructureId: 'q1', _count: { _all: 2 }, _sum: { totalAmount: d('100.10'), paidAmount: d('50.10'), balanceAmount: d('50') } },
+        { feeStructureId: 'q2', _count: { _all: 1 }, _sum: { totalAmount: d('0.20'), paidAmount: d('0.20'), balanceAmount: d('0') } },
+        { feeStructureId: 'n1', _count: { _all: 1 }, _sum: { totalAmount: d('30'), paidAmount: d('0'), balanceAmount: d('30') } },
+      ])
+      .mockResolvedValueOnce([{ feeStructureId: 'q1', _count: { _all: 1 }, _sum: { balanceAmount: d('20') } }])
+      .mockResolvedValueOnce([{ studentId: 's1' }]);
+
+    const res = await FinanceService.getFeeOverview('school-1');
+    expect(res).toMatchObject({ billed: 130.3, collected: 50.3, notDue: 60, overdue: 20, overdueStudents: 1, invoices: 4 });
+    expect(res.byClass.map((c) => [c.name, c.collected, c.overdue])).toEqual([['Class 9', 0, 0], ['Class 10', 50.3, 20]]);
+    for (const [args] of (db.feeInvoice.groupBy as unknown as ReturnType<typeof vi.fn>).mock.calls) {
+      expect(args.where.schoolId).toBe('school-1');
+    }
   });
 });

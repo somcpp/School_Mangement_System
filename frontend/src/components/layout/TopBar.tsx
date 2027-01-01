@@ -43,7 +43,10 @@ export const TopBar: React.FC<{ onMenu: () => void }> = ({ onMenu }) => {
       <button type="button" aria-label="Open menu" onClick={onMenu} className={`${squareButton} max-sm:hidden lg:hidden`}>
         <Menu className="size-4.5" aria-hidden />
       </button>
-      <h1 className="mr-auto min-w-0 truncate text-2xl font-bold tracking-[-0.02em]">{title}</h1>
+      <div className="mr-auto min-w-0">
+        <h1 className="truncate text-2xl font-bold tracking-[-0.02em]">{title}</h1>
+        <p className="truncate text-xs text-muted">{user.school?.name ?? 'All schools on SchoolHub'}</p>
+      </div>
 
       <button
         type="button"

@@ -8,7 +8,8 @@ import { useEffect, useState } from 'react';
 import { studentService, teacherService } from '../services';
 import type { UserRole } from '../context/AuthContext';
 
-const useSettled = (value: string, ms = 250) => {
+/** The value once typing has stopped for a moment. */
+export const useSettled = (value: string, ms = 250) => {
   const [settled, setSettled] = useState(value);
   useEffect(() => {
     const timer = setTimeout(() => setSettled(value), ms);

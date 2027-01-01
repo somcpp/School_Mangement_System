@@ -4,7 +4,7 @@
  */
 
 import { z } from 'zod';
-import { PaymentMethod } from '@prisma/client';
+import { InvoiceStatus, PaymentMethod } from '@prisma/client';
 import { amountSchema } from '../../utils/money.js';
 
 export const createFeeStructureSchema = z.object({
@@ -22,6 +22,19 @@ export const createFeeStructureSchema = z.object({
         })
       )
       .min(1, 'At least one fee breakdown item is required'),
+  }),
+});
+
+export const listInvoicesSchema = z.object({
+  query: z.object({
+    page: z.string().optional(),
+    pageSize: z.string().optional(),
+    studentId: z.string().uuid().optional(),
+    academicYearId: z.string().uuid().optional(),
+    status: z.nativeEnum(InvoiceStatus).optional(),
+    /** PAID in full, OVERDUE (past its date with money left), or OPEN (money left, not late yet). */
+    state: z.enum(['PAID', 'OPEN', 'OVERDUE']).optional(),
+    search: z.string().max(100).optional(),
   }),
 });
 
@@ -63,6 +76,7 @@ export const verifyFeePaymentSchema = z.object({
 });
 
 export type CreateFeeStructureInput = z.infer<typeof createFeeStructureSchema>['body'];
+export type InvoiceFilters = Omit<z.infer<typeof listInvoicesSchema>['query'], 'page' | 'pageSize'>;
 export type GenerateInvoicesInput = z.infer<typeof generateInvoicesSchema>['body'];
 export type CollectPaymentInput = z.infer<typeof collectPaymentSchema>['body'];
 export type CreateFeeOrderInput = z.infer<typeof createFeeOrderSchema>['body'];

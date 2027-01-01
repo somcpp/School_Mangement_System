@@ -1,35 +1,25 @@
 /**
  * @file exams.service.ts
  * @description Examination and Results domain service.
- * Handles exam scheduling, batch marks entry, grade calculations, and student report card generation.
+ * Creating exams, their date sheets, entering marks and publishing. Reading results is in
+ * results.service.ts.
  */
 
 import { prisma } from '../../db/prisma.js';
-import { assertCanAccessStudent, type Requester } from '../students/student-access.js';
+import type { Requester } from '../students/student-access.js';
 import { assertTeaches } from '../teachers/teacher-access.js';
 import { assertEnrolled, assertInSchool } from '../../utils/school-refs.js';
 import { AppError } from '../../utils/apiError.js';
+import { todayInIndia } from '../../utils/dates.js';
+import { gradeFor, percentage, statusOf } from './exam-rules.js';
 import {
   CreateExamInput,
   AddExamSubjectInput,
   SubmitExamMarksInput,
 } from './exams.schema.js';
-import { ExamStatus } from '@prisma/client';
+import { ExamStatus, UserRole } from '@prisma/client';
 
 export class ExamsService {
-  /**
-   * Helper to compute Grade letter from percentage score
-   */
-  private static calculateGrade(percentage: number): string {
-    if (percentage >= 90) return 'A+';
-    if (percentage >= 80) return 'A';
-    if (percentage >= 70) return 'B+';
-    if (percentage >= 60) return 'B';
-    if (percentage >= 50) return 'C';
-    if (percentage >= 40) return 'D';
-    return 'F';
-  }
-
   /**
    * Create new Examination term
    */
@@ -55,7 +45,7 @@ export class ExamsService {
    * List all exams in the school
    */
   static async listExams(schoolId: string, academicYearId?: string) {
-    return prisma.exam.findMany({
+    const exams = await prisma.exam.findMany({
       where: {
         schoolId,
         ...(academicYearId && { academicYearId }),
@@ -66,6 +56,7 @@ export class ExamsService {
       },
       orderBy: { startDate: 'desc' },
     });
+    return exams.map((exam) => ({ ...exam, status: statusOf(exam) }));
   }
 
   /**
@@ -79,6 +70,11 @@ export class ExamsService {
     const exam = await prisma.exam.findFirst({ where: { id: examId, schoolId } });
     if (!exam) throw AppError.notFound('Exam not found');
     await assertInSchool(schoolId, { classId: input.classId, subjectId: input.subjectId });
+
+    const day = new Date(input.examDate);
+    if (day < exam.startDate || day > exam.endDate) {
+      throw AppError.badRequest('The paper must be within the exam dates');
+    }
 
     const existing = await prisma.examSubject.findUnique({
       where: {
@@ -132,7 +128,7 @@ export class ExamsService {
     });
 
     if (!exam) throw AppError.notFound('Exam not found');
-    return exam;
+    return { ...exam, status: statusOf(exam) };
   }
 
   /**
@@ -155,6 +151,10 @@ export class ExamsService {
 
     const { classId, subjectId } = examSubject;
     await assertTeaches(schoolId, requester, { classId, subjectId });
+    if (examSubject.examDate > todayInIndia()) throw AppError.badRequest('Marks can be entered from the day of the paper');
+    if (requester?.role === UserRole.TEACHER && examSubject.exam.status === ExamStatus.PUBLISHED) {
+      throw AppError.conflict('These results are published. Ask the school office to correct a mark');
+    }
     await assertEnrolled(
       schoolId,
       { classId, academicYearId: examSubject.exam.academicYearId },
@@ -171,8 +171,7 @@ export class ExamsService {
           );
         }
 
-        const percentage = (entry.marksObtained / maxMarks) * 100;
-        const grade = ExamsService.calculateGrade(percentage);
+        const grade = gradeFor(percentage(entry.marksObtained, maxMarks));
 
         await tx.examResult.upsert({
           where: {
@@ -191,7 +190,8 @@ export class ExamsService {
           update: {
             marksObtained: entry.marksObtained,
             grade,
-            remarks: entry.remarks || null,
+            // Left alone when not sent, so correcting a mark keeps the remark.
+            ...(entry.remarks !== undefined && { remarks: entry.remarks || null }),
           },
         });
       }
@@ -211,101 +211,28 @@ export class ExamsService {
     });
   }
 
-  /**
-   * Generate comprehensive Student Report Card for an Exam
-   */
-  static async getStudentReportCard(
-    schoolId: string,
-    examId: string,
-    studentId: string,
-    requester?: Requester
-  ) {
-    // Students may only open their own report card, parents only their children's
-    await assertCanAccessStudent(schoolId, requester, studentId);
-
-    const student = await prisma.student.findFirst({
-      where: { id: studentId, schoolId },
-      include: {
-        enrollments: {
-          where: { status: 'ACTIVE' },
-          include: { class: true, section: true },
+  /** Show an exam's results to families, or take them back. */
+  static async setPublished(schoolId: string, examId: string, published: boolean, actorUserId: string) {
+    return prisma.$transaction(async (tx) => {
+      const exam = await tx.exam.findFirst({ where: { id: examId, schoolId } });
+      if (!exam) throw AppError.notFound('Exam not found');
+      if (published) {
+        if (exam.endDate >= todayInIndia()) throw AppError.badRequest('Results can be published after the last exam day');
+        const marks = await tx.examResult.count({ where: { examSubject: { examId, exam: { schoolId } } } });
+        if (!marks) throw AppError.badRequest('Enter marks before publishing the results');
+      }
+      const status = published ? ExamStatus.PUBLISHED : ExamStatus.COMPLETED;
+      await tx.exam.updateMany({ where: { id: examId, schoolId }, data: { status } });
+      await tx.auditLog.create({
+        data: {
+          schoolId,
+          userId: actorUserId,
+          action: published ? 'EXAM_RESULTS_PUBLISHED' : 'EXAM_RESULTS_WITHDRAWN',
+          entity: 'Exam',
+          entityId: examId,
         },
-      },
+      });
+      return { id: examId, status };
     });
-
-    if (!student) throw AppError.notFound('Student not found');
-
-    const exam = await prisma.exam.findFirst({
-      where: { id: examId, schoolId },
-      include: { academicYear: true },
-    });
-
-    if (!exam) throw AppError.notFound('Exam not found');
-
-    // Fetch all results for this student in this exam
-    const results = await prisma.examResult.findMany({
-      where: {
-        studentId,
-        examSubject: { examId },
-      },
-      include: {
-        examSubject: {
-          include: { subject: true },
-        },
-      },
-    });
-
-    let totalMaxMarks = 0;
-    let totalMarksObtained = 0;
-    let hasFailed = false;
-
-    const subjectBreakdown = results.map((r) => {
-      const maxMarks = Number(r.examSubject.maxMarks);
-      const passMarks = Number(r.examSubject.passMarks);
-      const obtained = Number(r.marksObtained);
-
-      totalMaxMarks += maxMarks;
-      totalMarksObtained += obtained;
-      if (obtained < passMarks) hasFailed = true;
-
-      return {
-        subjectName: r.examSubject.subject.name,
-        subjectCode: r.examSubject.subject.code,
-        maxMarks,
-        passMarks,
-        marksObtained: obtained,
-        grade: r.grade,
-        isPassed: obtained >= passMarks,
-        remarks: r.remarks,
-      };
-    });
-
-    const percentage =
-      totalMaxMarks > 0 ? Math.round((totalMarksObtained / totalMaxMarks) * 100 * 10) / 10 : 0;
-    const overallGrade = ExamsService.calculateGrade(percentage);
-
-    return {
-      exam: {
-        id: exam.id,
-        name: exam.name,
-        term: exam.term,
-        academicYear: exam.academicYear.name,
-      },
-      student: {
-        id: student.id,
-        admissionNo: student.admissionNo,
-        fullName: `${student.firstName} ${student.lastName}`,
-        class: student.enrollments[0]?.class?.name || '-',
-        section: student.enrollments[0]?.section?.name || '-',
-      },
-      subjects: subjectBreakdown,
-      summary: {
-        totalMaxMarks,
-        totalMarksObtained,
-        percentage,
-        overallGrade,
-        resultStatus: hasFailed ? 'FAIL' : 'PASS',
-      },
-    };
   }
 }

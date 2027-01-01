@@ -1,110 +1,58 @@
 /**
  * @file TeacherCard.tsx
- * @description Faculty profile card displaying photo, designation, department, subjects, and actions.
+ * @description One teacher in the directory, in the colour of their subject. The whole card opens their page.
  */
-
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Award, Mail, Phone } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { subjectLook } from '../../../lib/tones';
 import type { Teacher } from '../../../types';
+import { Avatar, Pill } from '../../ui';
 
-interface TeacherCardProps {
-  teacher: Teacher;
-  index: number;
-  onSelect: (teacher: Teacher) => void;
-}
+const short = (name: string) => name.replace(/^Class /, '');
 
-export const TeacherCard: React.FC<TeacherCardProps> = ({ teacher, index, onSelect }) => {
+export const TeacherCard: React.FC<{ teacher: Teacher }> = ({ teacher: t }) => {
+  const subjects = [...new Set(t.assigned.map((a) => a.subject))];
+  const classes = [...new Set(t.assigned.map((a) => short(a.class)))];
+  const { tone, icon: Icon } = subjectLook(subjects[0]);
+  const contact = 'relative z-10 flex min-w-0 items-center gap-2 hover:underline';
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1], delay: Math.min(index, 8) * 0.03 }}
-      className="bg-surface rounded-3xl p-6 transition relative flex flex-col justify-between"
+    <li
+      data-tone={subjects.length ? tone : 'second'}
+      className="relative flex flex-col overflow-hidden rounded-3xl bg-surface transition duration-200 focus-within:ring-2 focus-within:ring-strong hover:-translate-y-0.5"
     >
-      <div>
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-3">
-{teacher.avatarUrl ? (
-            <img
-              src={teacher.avatarUrl}
-              alt={teacher.name}
-              className="w-14 h-14 rounded-2xl object-cover border-2 border-border"
-            />
-          ) : (
-            <div className="w-14 h-14 rounded-2xl bg-accent-soft text-heading flex items-center justify-center text-lg font-bold shrink-0" aria-hidden="true">
-              {teacher.name.charAt(0)}
-            </div>
-          )}
-            <div>
-              <h3 className="text-base font-bold text-primary">{teacher.name}</h3>
-              <p className="text-xs text-link font-medium">{teacher.designation}</p>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-xs text-muted font-bold bg-surface-raised px-2 py-0.5 rounded-md">
-                  {teacher.employeeId}
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                    teacher.status === 'ACTIVE'
-                      ? 'bg-ok-soft text-ok'
-                      : 'bg-second-soft text-on-second'
-                  }`}
-                >
-                  {teacher.status === 'ACTIVE' ? 'Active' : 'On Leave'}
-                </span>
-              </div>
-            </div>
-          </div>
+      <div className="flex items-center gap-3 bg-tone-soft px-4 py-3.5">
+        <Avatar name={t.name} src={t.avatarUrl} size={44} />
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-sm font-bold">
+            <Link to={`/teachers/${t.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+              {t.name}
+            </Link>
+          </h3>
+          <p className="truncate text-xs text-tone-ink">{subjects.join(', ') || 'No subject yet'}</p>
         </div>
-
-        {/* Department & Qualification */}
-        <div className="space-y-2 py-3 border-y border-border/50 text-xs text-secondary">
-          {teacher.qualification && (
-            <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-on-second shrink-0" />
-              <span className="font-medium">{teacher.qualification}</span>
-            </div>
-          )}
-          <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-muted shrink-0" />
-            <span className="truncate">{teacher.email}</span>
-          </div>
-          {teacher.phone && (
-            <div className="flex items-center gap-2">
-              <Phone className="w-4 h-4 text-muted shrink-0" />
-              <span>{teacher.phone}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Assigned Subjects */}
-        <div className="mt-3">
-          <p className="text-xs font-bold text-muted mb-2">
-            Subjects Assigned
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {teacher.subjects.map((sub, i) => (
-              <span
-                key={i}
-                className="px-2.5 py-1 rounded-xl bg-surface-raised border border-border text-xs font-medium text-secondary"
-              >
-                {sub}
-              </span>
-            ))}
-          </div>
-        </div>
+        <Icon className="size-5 shrink-0 text-tone-ink" aria-hidden />
       </div>
-
-      <div className="mt-6 pt-4 border-t border-border/50 flex items-center justify-between">
-        <span className="text-xs text-muted font-medium">{teacher.joiningDate ? `Joined ${teacher.joiningDate}` : ''}</span>
-        <button
-          type="button"
-          onClick={() => onSelect(teacher)}
-          className="px-4 py-1.5 rounded-full bg-surface-raised hover:bg-surface-raised/80 text-secondary text-xs font-bold transition cursor-pointer"
-        >
-          View Profile
-        </button>
+      <div className="grid flex-1 content-start gap-1.5 px-4 py-3.5 text-xs">
+        {t.phone && (
+          <a href={`tel:${t.phone}`} className={contact}>
+            <Phone className="size-3.5 shrink-0 text-muted" aria-hidden />
+            {t.phone}
+          </a>
+        )}
+        <a href={`mailto:${t.email}`} className={contact}>
+          <Mail className="size-3.5 shrink-0 text-muted" aria-hidden />
+          <span className="truncate">{t.email}</span>
+        </a>
       </div>
-    </motion.div>
+      <p className="flex items-center justify-between gap-2 border-t border-border px-4 py-2.5 text-xs">
+        {t.status !== 'ACTIVE' ? (
+          <Pill tone="risk">{t.status === 'SUSPENDED' ? 'Suspended' : 'Inactive'}</Pill>
+        ) : (
+          <span className="truncate text-muted">{classes.length ? `Class ${classes.join(', ')}` : 'No class yet'}</span>
+        )}
+        <b className="shrink-0 text-heading">{t.lessonsAWeek} {t.lessonsAWeek === 1 ? 'lesson' : 'lessons'}</b>
+      </p>
+    </li>
   );
 };

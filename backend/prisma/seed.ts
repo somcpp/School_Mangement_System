@@ -13,6 +13,7 @@ import { env } from '../src/config/env.js';
 import { prisma } from '../src/db/prisma.js';
 import { PASSWORDS, SCHOOLS, type DemoSchool } from './demo/config.js';
 import { addDays, createRandom, schoolYear, todayInIndia } from './demo/dates.js';
+import { addNotes } from './demo/notes.js';
 import { buildPeople, type PasswordHashes } from './demo/people.js';
 import { buildAttendance, buildExams, buildFees, buildHomework, buildNotices } from './demo/records.js';
 
@@ -81,6 +82,8 @@ const createSchool = async (school: DemoSchool, hashes: PasswordHashes, seed: nu
       await tx.assignment.createMany({ data: homework.assignments });
       await tx.assignmentSubmission.createMany({ data: homework.submissions });
 
+      await addNotes(tx, schoolId, today);
+
       const fees = buildFees(school, people, ctx);
       await tx.feeStructure.createMany({ data: fees.structures });
       await tx.feeItem.createMany({ data: fees.items });
@@ -118,8 +121,10 @@ const main = async () => {
   );
 
   for (const [i, school] of SCHOOLS.entries()) {
-    if (await prisma.school.findUnique({ where: { code: school.code }, select: { id: true } })) {
-      console.log(`${school.name}: already there, left as it is`);
+    const existing = await prisma.school.findUnique({ where: { code: school.code }, select: { id: true } });
+    if (existing) {
+      const notes = await prisma.$transaction((tx) => addNotes(tx, existing.id, todayInIndia()));
+      console.log(`${school.name}: already there, ${notes ? `added ${notes} notes` : 'left as it is'}`);
       continue;
     }
     await createSchool(school, { admin, teacher, student, parent }, 2026 + i);

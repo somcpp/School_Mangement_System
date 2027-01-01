@@ -21,6 +21,8 @@ const tones = {
   second: 'bg-second text-on-second',
   accent: 'bg-accent text-on-accent',
   quiet: 'bg-surface-raised text-primary',
+  deep: 'bg-deep text-on-deep',
+  tone: 'bg-tone-soft text-tone-ink',
   ok: 'bg-ok-soft text-ok',
   risk: 'bg-risk-soft text-risk',
 };
@@ -62,13 +64,19 @@ export const Avatar: React.FC<{ name: string; src?: string | null; size?: number
   );
 };
 
-export const Logo: React.FC<{ className?: string }> = ({ className }) => (
-  <span className={cn('inline-flex items-center gap-2.5 text-[19px] font-bold tracking-[-0.03em] text-heading', className)}>
+export const Logo: React.FC<{ className?: string; onDeep?: boolean }> = ({ className, onDeep = false }) => (
+  <span
+    className={cn(
+      'inline-flex items-center gap-2.5 text-[19px] font-bold tracking-[-0.03em]',
+      onDeep ? 'text-on-deep' : 'text-heading',
+      className
+    )}
+  >
     <svg viewBox="0 0 32 32" className="size-7 shrink-0" aria-hidden>
       <path d="M3 13L16 5l13 8v3H3z" fill="var(--accent)" />
       <path d="M6 18h20v9H6z" fill="var(--second)" />
-      <path d="M13 27v-6a3 3 0 0 1 6 0v6z" fill="var(--strong)" />
-      <circle cx="16" cy="11.5" r="1.9" fill="var(--strong)" />
+      <path d="M13 27v-6a3 3 0 0 1 6 0v6z" fill={onDeep ? 'var(--deep)' : 'var(--strong)'} />
+      <circle cx="16" cy="11.5" r="1.9" fill={onDeep ? 'var(--deep)' : 'var(--strong)'} />
     </svg>
     SchoolHub
   </span>

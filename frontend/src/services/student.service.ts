@@ -1,53 +1,48 @@
 /**
  * @file student.service.ts
- * @description API service for Students and Admissions.
+ * @description API calls for students and admissions.
  */
-
 import { api } from '../lib/api';
 import { uploadService } from './upload.service';
-import type { Student, AdmitStudentInput } from '../types';
+import type { AdmitStudentInput, Student, StudentDetail, StudentListParams, StudentsSummary } from '../types';
+
+/** One row as the API sends it. */
+interface StudentRow extends Omit<Student, 'name' | 'rollNo' | 'attendancePercentage'> {
+  fullName: string;
+  rollNumber: string | null;
+  attendancePercentage: number | null;
+}
+
+const toStudent = ({ fullName, rollNumber, attendancePercentage, ...s }: StudentRow): Student => ({
+  ...s,
+  name: fullName,
+  rollNo: rollNumber ?? '',
+  class: s.class || 'Unassigned',
+  section: s.sectionId ? `Section ${s.section}` : '—',
+  attendancePercentage: attendancePercentage ?? undefined,
+  feeBalance: s.feeBalance ?? null,
+  avatarUrl: uploadService.getFileUrl(s.avatarUrl) || undefined,
+  parentName: s.parentName || undefined,
+  parentPhone: s.parentPhone || undefined,
+  bloodGroup: s.bloodGroup || undefined,
+});
 
 export const studentService = {
-  /** List students with optional search and filters */
-  getStudents: async (params?: { search?: string; classId?: string; sectionId?: string; pageSize?: number }): Promise<Student[]> => {
-    const res = await api.get('/students', { params: { pageSize: 100, ...params } });
-    const raw = Array.isArray(res.data?.data) ? res.data.data : [];
-    // Map only fields the list API actually returns — never invent values
-    return raw.map((s: any) => {
-      const sectionName = s.section && s.section !== 'Unassigned' ? s.section : null;
-      return {
-        id: s.id,
-        admissionNo: s.admissionNo,
-        rollNo: s.rollNumber ? String(s.rollNumber) : '',
-        firstName: s.firstName,
-        lastName: s.lastName,
-        name: s.fullName || [s.firstName, s.lastName].filter(Boolean).join(' '),
-        email: s.email,
-        gender: s.gender,
-        dateOfBirth: s.dateOfBirth,
-        bloodGroup: s.bloodGroup || undefined,
-        status: s.status,
-        class: s.class || 'Unassigned',
-        section: sectionName ? `Section ${sectionName}` : '—',
-        attendancePercentage: typeof s.attendancePercentage === 'number' ? s.attendancePercentage : undefined,
-        // Not sent to teachers
-        feeBalance: s.feeBalance == null ? null : Number(s.feeBalance),
-        avatarUrl: uploadService.getFileUrl(s.avatarUrl) || undefined,
-        parentName: s.parentName || undefined,
-        parentPhone: s.parentPhone || undefined,
-      };
-    });
+  /** One page of students, and how many there are in all. */
+  getPage: async (params: StudentListParams): Promise<{ rows: Student[]; total: number }> => {
+    const res = await api.get<{ data: StudentRow[]; meta?: { total: number } }>('/students', { params });
+    const rows = res.data.data.map(toStudent);
+    return { rows, total: res.data.meta?.total ?? rows.length };
   },
 
-  /** Get student profile details by ID */
-  getStudentById: async (studentId: string): Promise<Student> => {
-    const res = await api.get(`/students/${studentId}`);
-    return res.data.data;
-  },
+  /** Up to 100 students, for pickers and search. */
+  getStudents: async (params?: StudentListParams): Promise<Student[]> =>
+    (await studentService.getPage({ pageSize: 100, ...params })).rows,
 
-  /** Admit a new student */
-  admitStudent: async (data: AdmitStudentInput): Promise<any> => {
-    const res = await api.post('/students', data);
-    return res.data.data;
-  },
+  getSummary: async (): Promise<StudentsSummary> => (await api.get('/students/summary')).data.data,
+
+  getStudentById: async (studentId: string): Promise<StudentDetail> => (await api.get(`/students/${studentId}`)).data.data,
+
+  admitStudent: async (data: AdmitStudentInput): Promise<{ id: string; admissionNo: string }> =>
+    (await api.post('/students', data)).data.data,
 };

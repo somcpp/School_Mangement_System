@@ -9,12 +9,22 @@ import { assertTeaches } from '../teachers/teacher-access.js';
 import { assertEnrolled, assertInSchool } from '../../utils/school-refs.js';
 import { AppError } from '../../utils/apiError.js';
 import { SubmitAttendanceInput } from './attendance.schema.js';
-import { AttendanceStatus } from '@prisma/client';
+import { attendanceDays, attendanceRate, type StatusCount } from '../../utils/attendance.js';
+import { todayInIndia } from '../../utils/dates.js';
+import { AttendanceStatus, Prisma } from '@prisma/client';
+
+/** How often each status appears in a list of records. */
+const countStatuses = (records: { status: AttendanceStatus }[]): StatusCount[] => {
+  const counts = new Map<AttendanceStatus, number>();
+  for (const { status } of records) counts.set(status, (counts.get(status) ?? 0) + 1);
+  return [...counts].map(([status, count]) => ({ status, count }));
+};
 
 export class AttendanceService {
   /**
    * Get class attendance sheet for a given date.
-   * Returns list of all enrolled students in the section with their marked status (or null if not taken yet).
+   * Returns list of all enrolled students in the section with their marked status, or null for
+   * anyone not marked yet.
    */
   static async getAttendanceSheet(
     schoolId: string,
@@ -45,12 +55,7 @@ export class AttendanceService {
           },
         },
       },
-      orderBy: { rollNumber: 'asc' },
     });
-
-    if (enrollments.length === 0) {
-      throw AppError.notFound('No active students found in this class and section');
-    }
 
     // 2. Fetch existing attendance record for this date if already taken
     const existingAttendance = await prisma.attendance.findUnique({
@@ -72,28 +77,21 @@ export class AttendanceService {
       });
     }
 
-    // 3. Map students with their status
-    let presentCount = 0;
-    let absentCount = 0;
-    let lateCount = 0;
-
     const roster = enrollments.map((en) => {
       const recorded = statusMap.get(en.student.id);
-      const status: AttendanceStatus = recorded?.status || AttendanceStatus.PRESENT;
-
-      if (status === 'PRESENT') presentCount++;
-      if (status === 'ABSENT') absentCount++;
-      if (status === 'LATE') lateCount++;
-
       return {
         studentId: en.student.id,
         admissionNo: en.student.admissionNo,
         name: `${en.student.firstName} ${en.student.lastName}`,
         rollNumber: en.rollNumber,
-        status,
+        status: recorded?.status ?? null,
         reason: recorded?.reason || null,
       };
     });
+    // Roll numbers are saved as text, so 2 has to be put before 10 here
+    roster.sort((a, b) => (a.rollNumber ?? '~').localeCompare(b.rollNumber ?? '~', 'en', { numeric: true }) || a.name.localeCompare(b.name));
+    const counts = countStatuses(roster.flatMap((r) => (r.status ? [{ status: r.status }] : [])));
+    const countOf = (status: AttendanceStatus) => counts.find((c) => c.status === status)?.count ?? 0;
 
     return {
       attendanceId: existingAttendance?.id || null,
@@ -101,11 +99,10 @@ export class AttendanceService {
       isMarked: !!existingAttendance,
       summary: {
         totalStudents: roster.length,
-        present: presentCount,
-        absent: absentCount,
-        late: lateCount,
-        percentage:
-          roster.length > 0 ? Math.round((presentCount / roster.length) * 100 * 10) / 10 : 100,
+        present: countOf('PRESENT'),
+        absent: countOf('ABSENT'),
+        late: countOf('LATE'),
+        percentage: attendanceRate(counts),
       },
       students: roster,
     };
@@ -130,6 +127,7 @@ export class AttendanceService {
       input.records.map((r) => r.studentId)
     );
     const targetDate = new Date(input.date);
+    if (targetDate > todayInIndia()) throw AppError.badRequest('A register can only be taken for today or an earlier day');
 
     return prisma.$transaction(async (tx) => {
       // 1. Upsert the Attendance Header
@@ -155,27 +153,18 @@ export class AttendanceService {
         },
       });
 
-      // 2. Upsert each student record
-      for (const record of input.records) {
-        await tx.attendanceRecord.upsert({
-          where: {
-            attendanceId_studentId: {
-              attendanceId: attendance.id,
-              studentId: record.studentId,
-            },
-          },
-          create: {
-            attendanceId: attendance.id,
-            studentId: record.studentId,
-            status: record.status,
-            reason: record.reason || null,
-          },
-          update: {
-            status: record.status,
-            reason: record.reason || null,
-          },
-        });
-      }
+      // 2. Replace the marks of the students sent, and leave anyone else as they were
+      await tx.attendanceRecord.deleteMany({
+        where: { attendanceId: attendance.id, studentId: { in: input.records.map((r) => r.studentId) } },
+      });
+      await tx.attendanceRecord.createMany({
+        data: input.records.map((r) => ({
+          attendanceId: attendance.id,
+          studentId: r.studentId,
+          status: r.status,
+          reason: r.reason || null,
+        })),
+      });
 
       // 3. Create Audit Log
       await tx.auditLog.create({
@@ -215,19 +204,22 @@ export class AttendanceService {
       throw AppError.notFound('Student not found');
     }
 
-    const whereClause: { studentId: string; attendance?: { schoolId: string; date?: { gte?: Date; lte?: Date } } } = {
+    // This school year unless a range is asked for
+    const range = query.startDate || query.endDate;
+    const whereClause: Prisma.AttendanceRecordWhereInput = {
       studentId,
       attendance: {
         schoolId,
+        ...(range
+          ? {
+              date: {
+                ...(query.startDate && { gte: new Date(query.startDate) }),
+                ...(query.endDate && { lte: new Date(query.endDate) }),
+              },
+            }
+          : { academicYear: { isCurrent: true } }),
       },
     };
-
-    if (query.startDate || query.endDate) {
-      whereClause.attendance!.date = {
-        ...(query.startDate && { gte: new Date(query.startDate) }),
-        ...(query.endDate && { lte: new Date(query.endDate) }),
-      };
-    }
 
     const records = await prisma.attendanceRecord.findMany({
       where: whereClause,
@@ -239,19 +231,26 @@ export class AttendanceService {
       },
     });
 
-    const totalDays = records.length;
-    const presentDays = records.filter((r) => r.status === 'PRESENT').length;
-    const percentage = totalDays > 0 ? Math.round((presentDays / totalDays) * 100 * 10) / 10 : 100;
+    const counts = countStatuses(records);
+    const months = new Map<string, typeof records>();
+    for (const record of records) {
+      const month = record.attendance.date.toISOString().slice(0, 7);
+      months.set(month, [...(months.get(month) ?? []), record]);
+    }
+    const { days, attended } = attendanceDays(counts);
+    const countOf = (status: AttendanceStatus) => counts.find((c) => c.status === status)?.count ?? 0;
 
     return {
       studentId,
       summary: {
-        totalDays,
-        presentDays,
-        absentDays: records.filter((r) => r.status === 'ABSENT').length,
-        lateDays: records.filter((r) => r.status === 'LATE').length,
-        percentage,
+        /** Excused days are not school days. Late counts as in school, and half a day as half. */
+        totalDays: days,
+        presentDays: attended,
+        absentDays: countOf('ABSENT'),
+        lateDays: countOf('LATE'),
+        percentage: attendanceRate(counts),
       },
+      months: [...months].map(([month, list]) => ({ month, rate: attendanceRate(countStatuses(list)) })).reverse(),
       records: records.map((r) => ({
         id: r.id,
         date: r.attendance.date,

@@ -114,7 +114,7 @@ export class AcademicsService {
           orderBy: { name: 'asc' },
           include: {
             _count: {
-              select: { enrollments: true },
+              select: { enrollments: { where: { status: 'ACTIVE' } } },
             },
           },
         },
@@ -129,7 +129,7 @@ export class AcademicsService {
           },
         },
         _count: {
-          select: { enrollments: true },
+          select: { enrollments: { where: { status: 'ACTIVE' } } },
         },
       },
     });

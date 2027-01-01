@@ -101,9 +101,10 @@ export class TeachersService {
         where,
         skip: params.skip,
         take: params.take,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { user: { name: 'asc' } },
         include: {
           user: { select: { id: true, name: true, email: true, status: true, avatarUrl: true } },
+          _count: { select: { timetables: { where: { academicYear: { isCurrent: true } } } } },
           classSubjects: {
             include: {
               class: { select: { id: true, name: true } },
@@ -129,52 +130,12 @@ export class TeachersService {
         class: cs.class.name,
         subject: cs.subject.name,
       })),
+      lessonsAWeek: t._count.timetables,
       joiningDate: t.joiningDate,
       createdAt: t.createdAt,
     }));
 
     return { total, teachers: formatted };
-  }
-
-  /**
-   * Get teacher detail with full schedule and assigned subjects
-   */
-  static async getTeacherById(schoolId: string, teacherId: string) {
-    const teacher = await prisma.teacher.findFirst({
-      where: { id: teacherId, schoolId },
-      include: {
-        user: { select: { id: true, name: true, email: true, status: true, avatarUrl: true, lastLoginAt: true } },
-        classSubjects: {
-          include: {
-            class: true,
-            subject: true,
-          },
-        },
-        timetables: {
-          include: {
-            class: true,
-            section: true,
-            subject: true,
-          },
-        },
-        assignments: {
-          take: 10,
-          orderBy: { createdAt: 'desc' },
-          include: {
-            class: true,
-            section: true,
-            subject: true,
-            _count: { select: { submissions: true } },
-          },
-        },
-      },
-    });
-
-    if (!teacher) {
-      throw AppError.notFound('Teacher not found');
-    }
-
-    return teacher;
   }
 
   /**
