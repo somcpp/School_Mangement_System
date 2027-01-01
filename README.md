@@ -87,7 +87,7 @@ Created by the seed command, for local use only.
 ## Tests
 
 ```bash
-cd backend && npm test && npm run build
+cd backend && npm test && npm run test:api && npm run build
 cd frontend && npm test && npm run build
 ```
 

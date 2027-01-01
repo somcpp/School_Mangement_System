@@ -16,7 +16,7 @@ Short on purpose. What to build is in [docs/PLAN.md](docs/PLAN.md), who it is fo
 5. Delete the branch after merging.
 
 ```bash
-cd backend && npm test && npm run build
+cd backend && npm test && npm run test:api && npm run build
 cd frontend && npm test && npm run build
 ```
 
@@ -52,6 +52,6 @@ cd frontend && npm test && npm run build
 
 ## Tests
 
-- Tests sit beside the code as `*.spec.ts` or `*.spec.tsx`. API tests live in `backend/tests/`.
+- Tests sit beside the code as `*.spec.ts` or `*.spec.tsx`. API tests live in `backend/tests/`, and those in `tests/integration/` use a real local database (`npm run test:api`).
 - Unit tests mock the database and every outside service. Tests never use the real `.env`.
 - Anything about money, marks, attendance or who can see what needs a test, including one where access is refused.
