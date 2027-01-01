@@ -15,7 +15,7 @@ export const TEACHER_KEYS = {
 export const useTeachers = () => {
   return useQuery({
     queryKey: TEACHER_KEYS.lists(),
-    queryFn: teacherService.getTeachers,
+    queryFn: () => teacherService.getTeachers(),
     staleTime: 1000 * 60 * 5,
   });
 };

@@ -6,6 +6,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
+import { session } from '../lib/session';
 
 interface SocketContextType {
   isConnected: boolean;
@@ -27,7 +28,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     const socket = io(SOCKET_URL, {
       // Read again on every attempt, so a renewed token is used
-      auth: (send) => send({ token: localStorage.getItem('schoolhub_token') ?? undefined }),
+      auth: (send) => send({ token: session.token ?? undefined }),
       withCredentials: true,
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 10,
