@@ -34,3 +34,9 @@ Thumbs.db
 # Coverage / Scratch
 coverage/
 scratch/
+
+# Personal notes and design experiments, kept on this machine only
+research/
+interview-prep.html
+docs/nodejs-backend-interview-prep.md
+/*.pdf
