@@ -15,12 +15,15 @@ interface ThemeContextValue {
   setColour: (colour: Colour) => void;
   mode: Mode;
   setMode: (mode: Mode) => void;
+  /** What is on screen now, whichever way it was chosen. */
+  isDark: boolean;
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 const COLOUR_KEY = 'schoolhub-colour';
 const MODE_KEY = 'schoolhub-theme';
+const DARK = '(prefers-color-scheme: dark)';
 
 const read = <T extends string>(key: string, allowed: readonly T[], fallback: T): T => {
   const saved = localStorage.getItem(key) as T | null;
@@ -30,19 +33,23 @@ const read = <T extends string>(key: string, allowed: readonly T[], fallback: T)
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [colour, setColourState] = useState(() => read(COLOUR_KEY, COLOURS, 'pink'));
   const [mode, setModeState] = useState(() => read<Mode>(MODE_KEY, ['light', 'dark', 'system'], 'light'));
+  const [deviceDark, setDeviceDark] = useState(() => window.matchMedia(DARK).matches);
+  const isDark = mode === 'dark' || (mode === 'system' && deviceDark);
 
   useEffect(() => {
     document.documentElement.dataset.theme = colour;
   }, [colour]);
 
   useEffect(() => {
-    const device = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = () =>
-      document.documentElement.classList.toggle('dark', mode === 'dark' || (mode === 'system' && device.matches));
-    apply();
-    device.addEventListener('change', apply);
-    return () => device.removeEventListener('change', apply);
-  }, [mode]);
+    document.documentElement.classList.toggle('dark', isDark);
+  }, [isDark]);
+
+  useEffect(() => {
+    const device = window.matchMedia(DARK);
+    const onChange = () => setDeviceDark(device.matches);
+    device.addEventListener('change', onChange);
+    return () => device.removeEventListener('change', onChange);
+  }, []);
 
   const setColour = useCallback((next: Colour) => {
     setColourState(next);
@@ -53,7 +60,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.setItem(MODE_KEY, next);
   }, []);
 
-  return <ThemeContext.Provider value={{ colour, setColour, mode, setMode }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ colour, setColour, mode, setMode, isDark }}>{children}</ThemeContext.Provider>;
 };
 
 export function useTheme(): ThemeContextValue {

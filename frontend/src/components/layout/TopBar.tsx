@@ -12,7 +12,7 @@ import { NotificationDropdown } from '../notifications/NotificationDropdown';
 import { Avatar } from '../ui';
 import { Popover, squareButton } from './Popover';
 import { Search } from './Search';
-import { ThemePicker } from './ThemePicker';
+import { ColourChoices, DarkButton, ThemePicker } from './ThemePicker';
 
 const row = 'flex h-10 w-full items-center gap-2.5 rounded-lg px-3 font-semibold hover:bg-surface-raised [&_svg]:size-4.5';
 
@@ -61,7 +61,10 @@ export const TopBar: React.FC<{ onMenu: () => void }> = ({ onMenu }) => {
         <SearchIcon className="size-4.5" aria-hidden />
       </button>
 
-      <ThemePicker />
+      <DarkButton />
+      <div className="max-sm:hidden">
+        <ThemePicker />
+      </div>
       <NotificationDropdown />
 
       <Popover
@@ -87,6 +90,9 @@ export const TopBar: React.FC<{ onMenu: () => void }> = ({ onMenu }) => {
             <Link to="/profile" className={row}>
               <CircleUser aria-hidden /> Profile
             </Link>
+            <div className="border-y border-border px-1.5 py-2.5 sm:hidden">
+              <ColourChoices />
+            </div>
             <button type="button" onClick={logout} className={row}>
               <LogOut aria-hidden /> Sign out
             </button>
