@@ -1,10 +1,10 @@
-# Docker Deployment Guide — SchoolHub SaaS
+# Deployment
 
-This guide explains how to build, run, and manage the containerized multi-tenant School Management System using Docker and Docker Compose.
+Run everything in Docker on one machine, or host the parts online (last section).
 
 ---
 
-## 🏛️ Architecture Overview
+## Architecture Overview
 
 The system is configured as a multi-container stack connected via an internal bridge network (`schoolhub_network`):
 
@@ -16,7 +16,7 @@ The system is configured as a multi-container stack connected via an internal br
 
 ---
 
-## 🚀 Quick Start (Single Command)
+## Quick Start (Single Command)
 
 ### 1. Ensure Docker Desktop is Running
 Make sure Docker Desktop is launched on your machine.
@@ -40,7 +40,7 @@ Docker Compose will:
 
 ---
 
-## 🌐 Access Endpoints
+## Access Endpoints
 
 Once the containers are up, access the services:
 
@@ -60,7 +60,7 @@ Once the containers are up, access the services:
 
 ---
 
-## 🌱 Seeding Initial Demo Data
+## Seeding Initial Demo Data
 
 The backend seeds the Platform Super Admin, Demo School Tenant (Delhi Public Academy), classes, teachers, students, and sample timetable/attendance data **automatically on every start**. The seeder uses upserts, so restarting never duplicates data.
 
@@ -79,7 +79,7 @@ docker compose exec backend node dist/seed.js
 
 ---
 
-## 🛠️ Useful Management Commands
+## Useful Management Commands
 
 ### View Live Container Logs
 ```bash
@@ -117,9 +117,33 @@ docker compose down -v
 
 ---
 
-## 💡 Troubleshooting
+## Troubleshooting
 
 * **Docker daemon not running:**
   * If you see `failed to connect to the docker API at npipe`, start **Docker Desktop** from the Windows Start menu and wait for the engine to initialize.
 * **Port conflicts:**
   * If port `5432` or `5000` is already in use by a local service, modify `POSTGRES_PORT` or `BACKEND_PORT` in your `.env` file.
+
+---
+
+## Hosting online
+
+**Backend on Render (web service)**
+
+| Setting | Value |
+|---|---|
+| Root directory | `backend` |
+| Build command | `npm install && npm run build` |
+| Start command | `npm start` |
+| Environment | `NODE_ENV=production`, `DATABASE_URL`, `CORS_ORIGIN` (the frontend address), both JWT secrets, storage and Razorpay keys |
+
+**Frontend on Cloudflare Pages**
+
+| Setting | Value |
+|---|---|
+| Root directory | `frontend` |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Environment | `VITE_API_BASE_URL` = the backend address followed by `/api/v1` |
+
+Before going live, use new JWT secrets and a new super admin password. The values in this repository are public.
