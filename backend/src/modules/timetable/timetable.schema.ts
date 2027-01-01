@@ -18,7 +18,7 @@ export const createTimetableEntrySchema = z.object({
     startTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'e.g. 09:00'),
     endTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'e.g. 09:45'),
     roomNumber: z.string().optional(),
-  }),
+  }).refine((l) => l.startTime.padStart(5, '0') < l.endTime.padStart(5, '0'), { message: 'The lesson must end after it starts', path: ['endTime'] }),
 });
 
 export const getTimetableQuerySchema = z.object({

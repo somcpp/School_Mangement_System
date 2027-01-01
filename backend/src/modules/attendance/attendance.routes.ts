@@ -9,7 +9,7 @@ import { authenticate } from '../../middleware/auth.middleware.js';
 import { requireTenant } from '../../middleware/tenant.middleware.js';
 import { requireRoles } from '../../middleware/rbac.middleware.js';
 import { validate } from '../../middleware/validate.middleware.js';
-import { getAttendanceSheetSchema, submitAttendanceSchema } from './attendance.schema.js';
+import { attendanceOverviewSchema, getAttendanceSheetSchema, sectionDaysSchema, submitAttendanceSchema } from './attendance.schema.js';
 import { UserRole } from '@prisma/client';
 
 const router = Router();
@@ -22,6 +22,22 @@ router.get(
   requireRoles(UserRole.SCHOOL_ADMIN, UserRole.TEACHER, UserRole.SUPER_ADMIN),
   validate(getAttendanceSheetSchema),
   AttendanceController.getAttendanceSheet
+);
+
+// Every class on one day. Teachers get only the classes they take.
+router.get(
+  '/overview',
+  requireRoles(UserRole.SCHOOL_ADMIN, UserRole.TEACHER, UserRole.SUPER_ADMIN),
+  validate(attendanceOverviewSchema),
+  AttendanceController.getOverview
+);
+
+// One class over the school year, day by day
+router.get(
+  '/sections/:sectionId/days',
+  requireRoles(UserRole.SCHOOL_ADMIN, UserRole.TEACHER, UserRole.SUPER_ADMIN),
+  validate(sectionDaysSchema),
+  AttendanceController.getSectionDays
 );
 
 // Submit / update attendance (Teachers and Admins)

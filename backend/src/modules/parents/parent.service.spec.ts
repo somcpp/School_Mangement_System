@@ -48,6 +48,7 @@ describe('ParentService', () => {
 
   describe('getChildren', () => {
     it('returns children linked to the authenticated parent', async () => {
+      const enrollment = { classId: 'c1', sectionId: 's1', class: { name: 'Class 6' }, section: { name: 'A' } };
       const children = [
         {
           id: 'student-1',
@@ -61,7 +62,7 @@ describe('ParentService', () => {
 
       vi.mocked(db.parent.findFirst).mockResolvedValue({
         id: 'parent-1',
-        students: children,
+        students: children.map((child) => ({ ...child, enrollments: [enrollment] })),
       } as never);
 
       const result = await ParentService.getChildren(
@@ -69,7 +70,7 @@ describe('ParentService', () => {
         'user-1',
       );
 
-      expect(result).toEqual(children);
+      expect(result).toEqual([{ ...children[0], enrollment }]);
       expect(db.parent.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
@@ -81,12 +82,12 @@ describe('ParentService', () => {
     });
   });
 
-  describe('getAttendance', () => {
+  describe('getDashboard', () => {
     it('rejects access to a student not linked to the parent', async () => {
       vi.mocked(db.student.findFirst).mockResolvedValue(null);
 
       await expect(
-        ParentService.getAttendance(
+        ParentService.getDashboard(
           'school-1',
           'parent-user-1',
           'unlinked-student',

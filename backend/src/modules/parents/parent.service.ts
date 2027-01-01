@@ -1,5 +1,7 @@
 import { sumMoney } from '../../utils/money.js';
-import { AttendanceStatus, Prisma } from '@prisma/client';
+import { attendanceDays, attendanceRate } from '../../utils/attendance.js';
+import { todayInIndia } from '../../utils/dates.js';
+import { AudienceType, ExamStatus } from '@prisma/client';
 import { prisma } from '../../db/prisma.js';
 import { AppError } from '../../utils/apiError.js';
 
@@ -25,6 +27,17 @@ export class ParentService {
             lastName: true,
             dateOfBirth: true,
             status: true,
+            enrollments: {
+              where: { status: 'ACTIVE' },
+              orderBy: { enrollmentDate: 'desc' },
+              take: 1,
+              select: {
+                classId: true,
+                sectionId: true,
+                class: { select: { id: true, name: true } },
+                section: { select: { name: true } },
+              },
+            },
           },
           orderBy: { firstName: 'asc' },
         },
@@ -35,7 +48,7 @@ export class ParentService {
       throw AppError.notFound('Parent profile not found');
     }
 
-    return parent.students;
+    return parent.students.map(({ enrollments, ...child }) => ({ ...child, enrollment: enrollments[0] ?? null }));
   }
 
   /**
@@ -71,115 +84,6 @@ export class ParentService {
     }
 
     return student;
-  }
-
-  /**
-   * Returns attendance history and monthly breakdown.
-   */
-  static async getAttendance(
-    schoolId: string,
-    userId: string,
-    studentId: string,
-  ) {
-    await this.getAuthorizedStudent(schoolId, userId, studentId);
-
-    const records = await prisma.attendanceRecord.findMany({
-      where: {
-        studentId,
-        attendance: {
-          is: { schoolId },
-        },
-      },
-      select: {
-        id: true,
-        status: true,
-        reason: true,
-        attendance: {
-          select: {
-            date: true,
-            remarks: true,
-          },
-        },
-      },
-      orderBy: {
-        attendance: { date: 'desc' },
-      },
-      take: 100,
-    });
-
-    const isCountedStatus = (status: AttendanceStatus) =>
-      status === AttendanceStatus.PRESENT ||
-      status === AttendanceStatus.ABSENT ||
-      status === AttendanceStatus.LATE ||
-      status === AttendanceStatus.HALF_DAY;
-
-    const presentDays = records.filter(
-      (record) => record.status === AttendanceStatus.PRESENT,
-    ).length;
-
-    const countedDays = records.filter(
-      (record) => isCountedStatus(record.status),
-    ).length;
-
-    const monthlyBreakdown = new Map<
-      string,
-      { total: number; present: number; absent: number; late: number }
-    >();
-
-    for (const record of records) {
-      const month = record.attendance.date.toISOString().slice(0, 7);
-
-      const entry = monthlyBreakdown.get(month) ?? {
-        total: 0,
-        present: 0,
-        absent: 0,
-        late: 0,
-      };
-
-      if (isCountedStatus(record.status)) {
-        entry.total++;
-      }
-
-      if (record.status === AttendanceStatus.PRESENT) {
-        entry.present++;
-      }
-
-      if (record.status === AttendanceStatus.ABSENT) {
-        entry.absent++;
-      }
-
-      if (record.status === AttendanceStatus.LATE) {
-        entry.late++;
-      }
-
-      monthlyBreakdown.set(month, entry);
-    }
-
-    return {
-      studentId,
-      summary: {
-        recordsReturned: records.length,
-        presentDays,
-        attendancePercentage:
-          countedDays === 0
-            ? 0
-            : Math.round((presentDays / countedDays) * 1000) / 10,
-      },
-      monthlyBreakdown: Array.from(
-        monthlyBreakdown,
-        ([month, values]) => ({
-          month,
-          ...values,
-        }),
-      ),
-      records: records.map((record) => ({
-        id: record.id,
-        date: record.attendance.date,
-        status: record.status,
-        reason: record.reason,
-        remarks: record.attendance.remarks,
-      })),
-    };
   }
 
   /**
@@ -271,12 +175,7 @@ export class ParentService {
       studentId,
     );
 
-    const now = new Date();
-    const startOfToday = new Date(now);
-    startOfToday.setHours(0, 0, 0, 0);
-
-    const startOfTomorrow = new Date(startOfToday);
-    startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
+    const today = todayInIndia();
 
     // Find the student's current class and section.
     const enrollment = await prisma.enrollment.findFirst({
@@ -303,10 +202,7 @@ export class ParentService {
         attendance: {
           is: {
             schoolId,
-            date: {
-              gte: startOfToday,
-              lt: startOfTomorrow,
-            },
+            date: today,
           },
         },
       },
@@ -316,33 +212,14 @@ export class ParentService {
       },
     });
 
-    // Count all eligible attendance records.
-    const attendanceFilter: Prisma.AttendanceRecordWhereInput = {
-      studentId,
-      attendance: {
-        is: { schoolId },
-      },
-      status: {
-        in: [
-          AttendanceStatus.PRESENT,
-          AttendanceStatus.ABSENT,
-          AttendanceStatus.LATE,
-          AttendanceStatus.HALF_DAY,
-        ],
-      },
-    };
-
-    const [totalAttendance, presentAttendance] = await Promise.all([
-      prisma.attendanceRecord.count({
-        where: attendanceFilter,
-      }),
-      prisma.attendanceRecord.count({
-        where: {
-          ...attendanceFilter,
-          status: AttendanceStatus.PRESENT,
-        },
-      }),
-    ]);
+    const statuses = await prisma.attendanceRecord.groupBy({
+      by: ['status'],
+      where: { studentId, attendance: { schoolId, academicYear: { isCurrent: true } } },
+      _count: { _all: true },
+    });
+    const counts = statuses.map((s) => ({ status: s.status, count: s._count._all }));
+    const { days, attended } = attendanceDays(counts);
+    const rate = attendanceRate(counts);
 
     // Outstanding fee invoices.
     const invoices = await prisma.feeInvoice.findMany({
@@ -369,13 +246,8 @@ export class ParentService {
       ? await prisma.examSubject.findMany({
           where: {
             classId: enrollment.classId,
-            examDate: { gte: startOfToday },
-            exam: {
-              is: {
-                schoolId,
-                status: 'UPCOMING',
-              },
-            },
+            examDate: { gte: today },
+            exam: { schoolId },
           },
           select: {
             id: true,
@@ -396,14 +268,13 @@ export class ParentService {
         })
       : [];
 
-    // Latest results for this student, scoped to the school.
+    // Results the school has published. Newest exam first.
     const latestResults = await prisma.examResult.findMany({
       where: {
         studentId,
         examSubject: {
           is: {
-            ...(enrollment ? { classId: enrollment.classId } : {}),
-            exam: { is: { schoolId } },
+            exam: { is: { schoolId, status: ExamStatus.PUBLISHED } },
           },
         },
       },
@@ -425,8 +296,8 @@ export class ParentService {
           },
         },
       },
-      orderBy: { updatedAt: 'desc' },
-      take: 5,
+      orderBy: [{ examSubject: { exam: { startDate: 'desc' } } }, { examSubject: { subject: { name: 'asc' } } }],
+      take: 12,
     });
 
     // Recent published circulars for the school and child's class.
@@ -434,6 +305,7 @@ export class ParentService {
       where: {
         schoolId,
         isPublished: true,
+        targetAudience: { in: [AudienceType.ALL, AudienceType.PARENTS, AudienceType.CLASS] },
         OR: [
           { targetClassId: null },
           ...(enrollment ? [{ targetClassId: enrollment.classId }] : []),
@@ -450,7 +322,9 @@ export class ParentService {
       take: 5,
     });
 
-    // Recent homework and submission status.
+    // Homework from the last week onwards, so missed work still shows.
+    const weekAgo = new Date(today);
+    weekAgo.setUTCDate(weekAgo.getUTCDate() - 7);
     const assignments = enrollment
       ? await prisma.assignment.findMany({
           where: {
@@ -458,6 +332,7 @@ export class ParentService {
             classId: enrollment.classId,
             sectionId: enrollment.sectionId,
             status: 'PUBLISHED',
+            dueDate: { gte: weekAgo },
           },
           select: {
             id: true,
@@ -474,7 +349,7 @@ export class ParentService {
             },
           },
           orderBy: { dueDate: 'asc' },
-          take: 3,
+          take: 8,
         })
       : [];
 
@@ -499,17 +374,10 @@ export class ParentService {
       attendance: {
         todayStatus: todayRecord?.status ?? null,
         todayReason: todayRecord?.reason ?? null,
-        presentDays: presentAttendance,
-        totalDays: totalAttendance,
-        percentage:
-          totalAttendance > 0
-            ? Math.round(
-                (presentAttendance / totalAttendance) * 1000,
-              ) / 10
-            : 0,
-        meets75PercentThreshold:
-          totalAttendance > 0 &&
-          (presentAttendance / totalAttendance) * 100 >= 75,
+        presentDays: attended,
+        totalDays: days,
+        percentage: rate,
+        meets75PercentThreshold: rate === null ? null : rate >= 75,
       },
       fees: {
         outstandingDues,

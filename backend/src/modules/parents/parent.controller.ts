@@ -25,28 +25,6 @@ export class ParentController {
     }
   }
   
-  static async getAttendance(
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) {
-    try {
-      const data = await ParentService.getAttendance(
-        req.schoolId!,
-        req.user!.userId,
-        req.params.studentId
-      );
-
-      return ApiResponse.success(
-        res,
-        data,
-        'Attendance retrieved successfully'
-      );
-    } catch (error) {
-      next(error);
-    }
-  }
-
   static async getFees(
     req: Request,
     res: Response,
