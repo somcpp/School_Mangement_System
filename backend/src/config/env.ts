@@ -4,12 +4,10 @@
  * Ensures the application fails fast on startup if any critical environment variable is missing or invalid.
  */
 
-import dotenv from 'dotenv';
-import path from 'path';
 import { z } from 'zod';
+import { loadEnv } from './load-env.js';
 
-// Load environment variables from .env
-dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+loadEnv();
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -78,7 +76,7 @@ const parseEnv = () => {
   const result = envSchema.safeParse(process.env);
   if (!result.success) {
     console.error('❌ Invalid environment variables in .env:');
-    console.error(JSON.stringify(result.error.format(), null, 2));
+    console.error(JSON.stringify(z.treeifyError(result.error), null, 2));
     process.exit(1);
   }
   return result.data;
