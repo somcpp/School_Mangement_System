@@ -2,10 +2,10 @@
  * @file DashboardPage.tsx
  * @description Role-Aware Operational Dashboard Orchestrator.
  * Dynamically routes to dedicated, domain-isolated dashboard views for:
- * - 🎓 Student (CBSE roll metrics, timetable, performance bar chart, and tasks)
- * - 👨‍🏫 Teacher (Period agenda, homework publisher, attendance quick links)
- * - 🏫 School Admin (Institutional metrics, ₹ INR fee collections, campus attendance)
- * - 👨‍👩‍👧 Parent (Child progress, instant UPI fee payment, digital almanac)
+ * - Student (CBSE roll metrics, timetable, performance bar chart, and tasks)
+ * - ‍Teacher (Period agenda, homework publisher, attendance quick links)
+ * - School Admin (Institutional metrics, ₹ INR fee collections, campus attendance)
+ * - ‍‍Parent (Child progress, instant UPI fee payment, digital almanac)
  */
 
 import React from 'react';

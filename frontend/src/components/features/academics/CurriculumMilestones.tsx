@@ -13,18 +13,18 @@ const milestones = [
 
 export const CurriculumMilestones: React.FC = () => {
   return (
-    <div className="bg-surface rounded-3xl p-6 border border-border shadow-card">
+    <div className="bg-surface rounded-3xl p-6">
       <h3 className="text-lg font-bold text-primary mb-2">Term 1 Curriculum &amp; Milestones</h3>
       <p className="text-xs text-secondary mb-6">Track chapter completion rates and quarterly assessments.</p>
       <div className="space-y-3">
         {milestones.map((item, idx) => (
           <div key={idx} className="p-4 rounded-2xl bg-surface-raised border border-border flex items-center justify-between">
             <div>
-              <p className="text-xs font-bold text-accent-blue">{item.subject}</p>
+              <p className="text-xs font-bold text-link">{item.subject}</p>
               <p className="text-sm font-semibold text-primary">{item.chapter}</p>
             </div>
             <div className="text-right">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-accent-green-subtle text-accent-green">
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-ok-soft text-ok">
                 {item.status} ({item.progress}%)
               </span>
             </div>

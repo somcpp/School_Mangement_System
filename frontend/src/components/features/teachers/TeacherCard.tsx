@@ -20,7 +20,7 @@ export const TeacherCard: React.FC<TeacherCardProps> = ({ teacher, index, onSele
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1], delay: Math.min(index, 8) * 0.03 }}
-      className="bg-surface rounded-3xl p-6 border border-border shadow-card hover:shadow-card transition-all relative flex flex-col justify-between"
+      className="bg-surface rounded-3xl p-6 transition relative flex flex-col justify-between"
     >
       <div>
         <div className="flex items-start justify-between mb-4">
@@ -29,25 +29,25 @@ export const TeacherCard: React.FC<TeacherCardProps> = ({ teacher, index, onSele
             <img
               src={teacher.avatarUrl}
               alt={teacher.name}
-              className="w-14 h-14 rounded-2xl object-cover border-2 border-brand-sky-light shadow-sm"
+              className="w-14 h-14 rounded-2xl object-cover border-2 border-border"
             />
           ) : (
-            <div className="w-14 h-14 rounded-2xl bg-accent-blue-subtle text-accent-blue flex items-center justify-center text-lg font-extrabold shrink-0" aria-hidden="true">
+            <div className="w-14 h-14 rounded-2xl bg-accent-soft text-heading flex items-center justify-center text-lg font-bold shrink-0" aria-hidden="true">
               {teacher.name.charAt(0)}
             </div>
           )}
             <div>
               <h3 className="text-base font-bold text-primary">{teacher.name}</h3>
-              <p className="text-xs text-accent-blue font-medium">{teacher.designation}</p>
+              <p className="text-xs text-link font-medium">{teacher.designation}</p>
               <div className="flex items-center gap-2 mt-1">
-                <span className="font-mono text-[10px] text-muted font-bold bg-surface-raised px-2 py-0.5 rounded-md">
+                <span className="text-xs text-muted font-bold bg-surface-raised px-2 py-0.5 rounded-md">
                   {teacher.employeeId}
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                     teacher.status === 'ACTIVE'
-                      ? 'bg-accent-green-subtle text-accent-green'
-                      : 'bg-accent-amber-subtle text-accent-amber'
+                      ? 'bg-ok-soft text-ok'
+                      : 'bg-second-soft text-on-second'
                   }`}
                 >
                   {teacher.status === 'ACTIVE' ? 'Active' : 'On Leave'}
@@ -61,7 +61,7 @@ export const TeacherCard: React.FC<TeacherCardProps> = ({ teacher, index, onSele
         <div className="space-y-2 py-3 border-y border-border/50 text-xs text-secondary">
           {teacher.qualification && (
             <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-accent-violet shrink-0" />
+              <Award className="w-4 h-4 text-on-second shrink-0" />
               <span className="font-medium">{teacher.qualification}</span>
             </div>
           )}
@@ -79,14 +79,14 @@ export const TeacherCard: React.FC<TeacherCardProps> = ({ teacher, index, onSele
 
         {/* Assigned Subjects */}
         <div className="mt-3">
-          <p className="text-[11px] font-bold uppercase text-muted tracking-wider mb-2">
+          <p className="text-xs font-bold text-muted mb-2">
             Subjects Assigned
           </p>
           <div className="flex flex-wrap gap-1.5">
             {teacher.subjects.map((sub, i) => (
               <span
                 key={i}
-                className="px-2.5 py-1 rounded-xl bg-surface-raised border border-border text-[11px] font-medium text-secondary"
+                className="px-2.5 py-1 rounded-xl bg-surface-raised border border-border text-xs font-medium text-secondary"
               >
                 {sub}
               </span>
@@ -100,7 +100,7 @@ export const TeacherCard: React.FC<TeacherCardProps> = ({ teacher, index, onSele
         <button
           type="button"
           onClick={() => onSelect(teacher)}
-          className="px-4 py-1.5 rounded-full bg-surface-raised hover:bg-surface-raised/80 text-secondary text-xs font-bold transition-all cursor-pointer"
+          className="px-4 py-1.5 rounded-full bg-surface-raised hover:bg-surface-raised/80 text-secondary text-xs font-bold transition cursor-pointer"
         >
           View Profile
         </button>

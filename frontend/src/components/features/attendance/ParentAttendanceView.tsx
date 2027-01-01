@@ -75,25 +75,25 @@ const getStatusStyle = (status: string) => {
     case 'PRESENT':
       return {
         label: 'Present',
-        className: 'bg-accent-green-subtle text-accent-green border border-emerald-500/20',
+        className: 'bg-ok-soft text-ok border border-ok/30',
         icon: CheckCircle2,
       };
     case 'ABSENT':
       return {
         label: 'Absent',
-        className: 'bg-rose-500/10 text-rose-500 border border-rose-500/20',
+        className: 'bg-risk-soft text-risk border border-risk/30',
         icon: XCircle,
       };
     case 'LATE':
       return {
         label: 'Late',
-        className: 'bg-accent-amber-subtle text-accent-amber border border-amber-500/20',
+        className: 'bg-second-soft text-on-second border border-border',
         icon: Clock,
       };
     case 'HALF_DAY':
       return {
         label: 'Half day',
-        className: 'bg-orange-500/10 text-orange-600 border border-orange-500/20',
+        className: 'bg-second-soft text-on-second border border-border',
         icon: Clock,
       };
     default:
@@ -127,7 +127,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
   if (loadingChildren) {
     return (
       <div className="flex min-h-64 items-center justify-center gap-3 text-secondary font-medium">
-        <RefreshCw className="animate-spin text-accent-blue" size={20} />
+        <RefreshCw className="animate-spin text-link" size={20} />
         <span>Loading your children&apos;s information...</span>
       </div>
     );
@@ -137,21 +137,16 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
     <div className="space-y-6 pb-8">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-primary tracking-tight">Attendance</h1>
-          <p className="mt-0.5 text-xs text-muted font-medium">
-            Welcome{user.name ? `, ${user.name}` : ''}. Review your child&apos;s attendance history and compliance.
-          </p>
-        </div>
+        <p className="text-sm text-muted">Every school day, as the class teacher recorded it.</p>
 
         <div className="flex items-center gap-3">
           {children.length > 1 && (
-            <div className="inline-flex rounded-2xl border border-border bg-surface p-1 shadow-sm">
+            <div className="inline-flex rounded-3xl bg-surface p-1">
               <select
                 id="parent-attendance-child"
                 value={selectedChildId}
                 onChange={(e) => setSelectedChildId(e.target.value)}
-                className="bg-transparent px-3 py-1.5 text-xs font-bold text-primary focus:outline-none cursor-pointer"
+                className="bg-transparent px-3 py-1.5 text-xs font-bold text-primary cursor-pointer"
               >
                 {children.map((child) => (
                   <option key={child.id} value={child.id} className="bg-surface text-primary">
@@ -165,7 +160,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
           <button
             type="button"
             onClick={() => retry()}
-            className="inline-flex items-center gap-2 rounded-2xl border border-border bg-surface px-4 py-2 text-xs font-bold text-primary shadow-sm hover:bg-canvas transition-all cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-2 rounded-3xl bg-surface px-4 py-2 text-xs font-bold text-primary hover:bg-canvas transition cursor-pointer active:scale-[0.98]"
           >
             <RefreshCw size={14} />
             <span>Refresh</span>
@@ -176,7 +171,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
       {error && (
         <div
           role="alert"
-          className="flex items-center gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 text-xs font-medium text-rose-600 dark:text-rose-400"
+          className="flex items-center gap-3 rounded-2xl border border-risk/30 bg-risk-soft p-4 text-xs font-medium text-risk"
         >
           <AlertCircle size={18} />
           <span className="flex-1">{error}</span>
@@ -191,7 +186,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
       )}
 
       {children.length === 0 && !error && (
-        <div className="rounded-3xl border border-border bg-surface p-10 text-center shadow-card">
+        <div className="rounded-3xl bg-surface p-10 text-center">
           <UserRound className="mx-auto mb-3 text-muted" size={40} />
           <h2 className="text-xl font-bold text-primary">No linked children found</h2>
           <p className="mt-2 text-sm text-secondary max-w-md mx-auto">
@@ -203,8 +198,8 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
       {children.length > 0 && (
         <>
           {selectedChild && (
-            <div className="flex items-center gap-4 rounded-3xl border border-border bg-surface p-5 shadow-card">
-              <div className="rounded-2xl bg-accent-blue-subtle p-3 text-accent-blue">
+            <div className="flex items-center gap-4 rounded-3xl bg-surface p-5">
+              <div className="rounded-2xl bg-accent-soft p-3 text-heading">
                 <UserRound size={26} />
               </div>
               <div>
@@ -221,8 +216,8 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
           )}
 
           {loadingAttendance ? (
-            <div className="flex min-h-48 items-center justify-center gap-3 rounded-3xl border border-border bg-surface text-secondary shadow-card font-medium">
-              <RefreshCw className="animate-spin text-accent-blue" size={20} />
+            <div className="flex min-h-48 items-center justify-center gap-3 rounded-3xl bg-surface text-secondary font-medium">
+              <RefreshCw className="animate-spin text-link" size={20} />
               <span>Loading attendance history...</span>
             </div>
           ) : attendance ? (
@@ -232,32 +227,32 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-3xl border border-border bg-surface p-6 shadow-card flex flex-col justify-between"
+                  className="rounded-3xl bg-surface p-6 flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-muted uppercase tracking-wider">
+                    <span className="text-xs font-bold text-muted">
                       Attendance Percentage
                     </span>
                     <span
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                         attendance.summary.attendancePercentage >= 75
-                          ? 'bg-accent-green-subtle text-accent-green'
-                          : 'bg-rose-500/10 text-rose-500'
+                          ? 'bg-ok-soft text-ok'
+                          : 'bg-risk-soft text-risk'
                       }`}
                     >
                       {attendance.summary.attendancePercentage >= 75 ? 'Safe >75%' : 'Below 75%'}
                     </span>
                   </div>
                   <div className="mt-3">
-                    <span className="text-3xl font-extrabold text-primary">
+                    <span className="text-2xl font-bold text-primary">
                       {attendance.summary.attendancePercentage.toFixed(1)}%
                     </span>
                     <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-border">
                       <div
-                        className={`h-full rounded-full transition-all duration-500 ${
+                        className={`h-full rounded-full transition duration-500 ${
                           attendance.summary.attendancePercentage >= 75
-                            ? 'bg-gradient-to-r from-emerald-500 to-green-400'
-                            : 'bg-gradient-to-r from-rose-500 to-amber-500'
+                            ? 'bg-second'
+                            : 'bg-second'
                         }`}
                         style={{
                           width: `${Math.min(100, Math.max(0, attendance.summary.attendancePercentage))}%`,
@@ -275,18 +270,18 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-3xl border border-border bg-surface p-6 shadow-card flex flex-col justify-between"
+                  className="rounded-3xl bg-surface p-6 flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-muted uppercase tracking-wider">
+                    <span className="text-xs font-bold text-muted">
                       Days Marked Present
                     </span>
-                    <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-accent-blue-subtle text-accent-blue">
+                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-accent-soft text-heading">
                       Active
                     </span>
                   </div>
                   <div className="mt-3">
-                    <span className="text-3xl font-extrabold text-primary">
+                    <span className="text-2xl font-bold text-primary">
                       {attendance.summary.presentDays}
                     </span>
                     <p className="mt-2 text-xs text-secondary font-medium">
@@ -297,7 +292,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
               </div>
 
               {/* Monthly Breakdown */}
-              <section className="rounded-3xl border border-border bg-surface p-6 shadow-card">
+              <section className="rounded-3xl bg-surface p-6">
                 <h2 className="mb-4 text-base font-bold text-primary">Monthly Breakdown</h2>
 
                 {attendance.monthlyBreakdown.length === 0 ? (
@@ -321,17 +316,17 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
                           {month.total > 0 && (
                             <>
                               <div
-                                className="bg-emerald-500"
+                                className="bg-ok"
                                 style={{ width: `${(month.present / month.total) * 100}%` }}
                                 title={`${month.present} present`}
                               />
                               <div
-                                className="bg-rose-500"
+                                className="bg-risk"
                                 style={{ width: `${(month.absent / month.total) * 100}%` }}
                                 title={`${month.absent} absent`}
                               />
                               <div
-                                className="bg-amber-400"
+                                className="bg-second"
                                 style={{ width: `${(month.late / month.total) * 100}%` }}
                                 title={`${month.late} late`}
                               />
@@ -339,7 +334,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
                           )}
                         </div>
 
-                        <p className="mt-2 text-[11px] text-muted font-medium">
+                        <p className="mt-2 text-xs text-muted font-medium">
                           Present: {month.present} · Absent: {month.absent} · Late: {month.late}
                         </p>
                       </div>
@@ -349,7 +344,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
               </section>
 
               {/* Attendance Table */}
-              <section className="overflow-hidden rounded-3xl border border-border bg-surface shadow-card">
+              <section className="overflow-hidden rounded-3xl bg-surface">
                 <div className="border-b border-border p-5">
                   <h2 className="text-base font-bold text-primary">Recent Attendance Records</h2>
                   <p className="mt-0.5 text-xs text-muted font-medium">
@@ -364,7 +359,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[600px] text-left text-xs">
-                      <thead className="bg-canvas border-b border-border text-muted uppercase tracking-wider font-bold text-[10px]">
+                      <thead className="bg-canvas border-b border-border text-muted font-bold text-xs">
                         <tr>
                           <th className="px-5 py-3">Date</th>
                           <th className="px-5 py-3">Status</th>
@@ -384,7 +379,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
                               </td>
                               <td className="px-5 py-3.5">
                                 <span
-                                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${style.className}`}
+                                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${style.className}`}
                                 >
                                   <StatusIcon size={13} />
                                   {style.label}
@@ -407,7 +402,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ user
             </>
           ) : (
             !error && (
-              <div className="rounded-3xl border border-border bg-surface p-6 text-xs text-muted font-medium shadow-card text-center">
+              <div className="rounded-3xl bg-surface p-6 text-xs text-muted font-medium text-center">
                 Attendance details are not available.
               </div>
             )

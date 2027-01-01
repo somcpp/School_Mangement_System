@@ -9,19 +9,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, CalendarCheck, CheckCircle2, Download, RefreshCw, Users } from 'lucide-react';
 import { useAttendanceReport, useReportClasses } from '../../../hooks';
 import { AttendanceChart, ATTENDANCE_MINIMUM } from './AttendanceChart';
-import { downloadCsv, type ChartTheme } from './chartTheme';
+import { downloadCsv } from './chartTheme';
 
 const isoDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 const selectClass =
-  'w-full px-3 py-2 bg-surface border border-border rounded-xl text-xs font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30';
+  'w-full px-3 py-2 bg-surface border border-border rounded-xl text-xs font-semibold text-primary';
 
-export const AttendanceReportSection: React.FC<{ schoolId?: string; enabled: boolean; theme: ChartTheme }> = ({
+export const AttendanceReportSection: React.FC<{ schoolId?: string; enabled: boolean }> = ({
   schoolId,
-  enabled,
-  theme,
-}) => {
+  enabled}) => {
   const classesQuery = useReportClasses(schoolId, enabled);
   const classes = classesQuery.data ?? [];
 
@@ -65,10 +63,10 @@ export const AttendanceReportSection: React.FC<{ schoolId?: string; enabled: boo
     ]);
 
   return (
-    <section className="bg-surface rounded-3xl p-6 border border-border shadow-card space-y-5">
+    <section className="bg-surface rounded-3xl p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-accent-green-subtle text-accent-green flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-ok-soft text-ok flex items-center justify-center">
             <CalendarCheck className="w-5 h-5" />
           </div>
           <div>
@@ -80,7 +78,7 @@ export const AttendanceReportSection: React.FC<{ schoolId?: string; enabled: boo
           type="button"
           onClick={exportCsv}
           disabled={!students.length}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent-blue text-white text-xs font-bold shadow-card hover:bg-brand-sky-dark transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-95"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-on-accent text-xs font-bold hover:brightness-95 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]"
         >
           <Download className="w-3.5 h-3.5" /> Export CSV
         </button>
@@ -89,7 +87,7 @@ export const AttendanceReportSection: React.FC<{ schoolId?: string; enabled: boo
       {/* Filters — one row above the chart */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-2xl bg-surface-raised border border-border">
         <label className="space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Class</span>
+          <span className="text-xs font-bold text-muted">Class</span>
           <select
             value={classId}
             onChange={(e) => {
@@ -108,7 +106,7 @@ export const AttendanceReportSection: React.FC<{ schoolId?: string; enabled: boo
           </select>
         </label>
         <label className="space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Section</span>
+          <span className="text-xs font-bold text-muted">Section</span>
           <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} className={selectClass}>
             <option value="">All sections</option>
             {sections.map((s) => (
@@ -119,11 +117,11 @@ export const AttendanceReportSection: React.FC<{ schoolId?: string; enabled: boo
           </select>
         </label>
         <label className="space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted">From</span>
+          <span className="text-xs font-bold text-muted">From</span>
           <input type="date" value={startDate} max={endDate} onChange={(e) => e.target.value && setStartDate(e.target.value)} className={selectClass} />
         </label>
         <label className="space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted">To</span>
+          <span className="text-xs font-bold text-muted">To</span>
           <input type="date" value={endDate} min={startDate} onChange={(e) => e.target.value && setEndDate(e.target.value)} className={selectClass} />
         </label>
       </div>
@@ -139,7 +137,7 @@ export const AttendanceReportSection: React.FC<{ schoolId?: string; enabled: boo
         </div>
       ) : classesQuery.isError || query.isError ? (
         <div className="p-6 rounded-2xl bg-surface-raised border border-border text-center">
-          <AlertCircle className="w-8 h-8 mx-auto mb-2 text-rose-500" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-2 text-risk" />
           <p className="text-sm font-bold text-primary">Could not load the attendance report</p>
           <button
             type="button"
@@ -168,31 +166,31 @@ export const AttendanceReportSection: React.FC<{ schoolId?: string; enabled: boo
         <>
           <div className="grid grid-cols-3 gap-3">
             <div className="p-4 rounded-2xl bg-surface-raised border border-border">
-              <span className="text-[11px] font-bold text-muted uppercase tracking-wider">Overall Rate</span>
-              <p className="text-xl font-extrabold text-primary mt-1">{query.data?.overallAttendanceRate}%</p>
+              <span className="text-xs font-bold text-muted">Overall Rate</span>
+              <p className="text-xl font-bold text-primary mt-1">{query.data?.overallAttendanceRate}%</p>
             </div>
             <div className="p-4 rounded-2xl bg-surface-raised border border-border">
-              <span className="text-[11px] font-bold text-muted uppercase tracking-wider">Students</span>
-              <p className="text-xl font-extrabold text-primary mt-1">{recorded.length}</p>
-              <span className="text-[11px] text-secondary">with attendance recorded</span>
+              <span className="text-xs font-bold text-muted">Students</span>
+              <p className="text-xl font-bold text-primary mt-1">{recorded.length}</p>
+              <span className="text-xs text-secondary">with attendance recorded</span>
             </div>
             <div className="p-4 rounded-2xl bg-surface-raised border border-border">
-              <span className="text-[11px] font-bold text-muted uppercase tracking-wider">Below {ATTENDANCE_MINIMUM}%</span>
-              <p className="text-xl font-extrabold text-primary mt-1">{defaulters.length}</p>
+              <span className="text-xs font-bold text-muted">Below {ATTENDANCE_MINIMUM}%</span>
+              <p className="text-xl font-bold text-primary mt-1">{defaulters.length}</p>
             </div>
           </div>
 
-          <AttendanceChart students={recorded} theme={theme} />
+          <AttendanceChart students={recorded} />
 
           {defaulters.length === 0 ? (
-            <p className="flex items-center gap-2 text-xs font-semibold text-accent-green">
+            <p className="flex items-center gap-2 text-xs font-semibold text-ok">
               <CheckCircle2 className="w-4 h-4" /> Every student is at or above the {ATTENDANCE_MINIMUM}% minimum.
             </p>
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-border">
               <table className="w-full text-xs">
                 <caption className="sr-only">Students below the attendance minimum</caption>
-                <thead className="bg-surface-raised text-muted uppercase tracking-wider text-[10px]">
+                <thead className="bg-surface-raised text-muted text-xs">
                   <tr>
                     <th className="text-left px-4 py-2.5">Student</th>
                     <th className="text-left px-4 py-2.5">Admission No</th>
@@ -204,12 +202,12 @@ export const AttendanceReportSection: React.FC<{ schoolId?: string; enabled: boo
                   {defaulters.map((s) => (
                     <tr key={s.id}>
                       <td className="px-4 py-2.5 font-bold text-primary">{s.name}</td>
-                      <td className="px-4 py-2.5 font-mono text-secondary">{s.admissionNo}</td>
+                      <td className="px-4 py-2.5 text-secondary">{s.admissionNo}</td>
                       <td className="px-4 py-2.5 text-right text-secondary">
                         {s.presentDays} / {s.totalDays}
                       </td>
                       <td className="px-4 py-2.5 text-right">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-accent-rose-subtle text-accent-rose font-bold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-risk-soft text-risk font-bold">
                           <AlertTriangle className="w-3 h-3" /> {s.percentage}% · Below minimum
                         </span>
                       </td>

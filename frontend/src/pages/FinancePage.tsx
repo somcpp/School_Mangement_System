@@ -31,9 +31,9 @@ export const FinancePage: React.FC = () => {
   // Fee data is restricted to school admins on the backend; don't render an empty admin console
   if (user?.role === 'TEACHER') {
     return (
-      <div className="max-w-xl mx-auto mt-12 bg-surface rounded-3xl p-10 border border-border shadow-card text-center">
+      <div className="max-w-xl mx-auto mt-12 bg-surface rounded-3xl p-10 text-center">
         <Lock className="w-10 h-10 mx-auto mb-3 text-muted" />
-        <h1 className="text-lg font-bold text-primary">Finance is managed by the school office</h1>
+        <h2 className="text-lg font-bold text-primary">Finance is managed by the school office</h2>
         <p className="text-sm text-secondary mt-1">
           Fee structures, invoices and payments are only available to school administrators.
         </p>
@@ -43,3 +43,5 @@ export const FinancePage: React.FC = () => {
 
   return <SchoolAdminFinanceView user={user} />;
 };
+
+export default FinancePage;

@@ -1,44 +1,36 @@
 /**
  * @file chartTheme.ts
- * @description Chart colours for reports. Series colours are the validated reference palette
- * slots 1–2 (blue, orange), checked against this app's surfaces (#FFFFFF light, #1E293B dark):
- * CVD ΔE ≥ 24, normal-vision ΔE ≥ 31, ≥ 3:1 contrast in both modes. Text/axes use ink tokens,
- * never series colours. Update only via `dataviz/scripts/validate_palette.js`.
+ * @description Chart colours and small helpers for reports. The colours are the theme's own, so
+ * charts follow the chosen theme and light or dark mode. All six themes passed a colour-blind
+ * check in both modes (docs/DESIGN.md); check again if one changes.
  */
 
-export interface ChartTheme {
-  series1: string; // collected / attendance
-  series2: string; // pending
-  surface: string; // used for the 2px gap between adjacent fills
-  axis: string;
-  grid: string;
-  reference: string;
-  tooltipBg: string;
-  tooltipText: string;
-}
+export const CHART = {
+  first: 'var(--accent)',
+  second: 'var(--chart-2)',
+  strong: 'var(--strong)',
+  gap: 'var(--surface)',
+};
 
-export const getChartTheme = (mode: 'light' | 'dark'): ChartTheme =>
-  mode === 'dark'
-    ? {
-        series1: '#3987e5',
-        series2: '#d95926',
-        surface: '#1E293B',
-        axis: '#94A3B8',
-        grid: '#334155',
-        reference: '#CBD5E1',
-        tooltipBg: '#0F172A',
-        tooltipText: '#F1F5F9',
-      }
-    : {
-        series1: '#2a78d6',
-        series2: '#eb6834',
-        surface: '#FFFFFF',
-        axis: '#64748B',
-        grid: '#E2E8F0',
-        reference: '#475569',
-        tooltipBg: '#0F172A',
-        tooltipText: '#F8FAFC',
-      };
+/** Axis labels and grid lines stay quiet. */
+export const axis = {
+  axisLine: false,
+  tickLine: false,
+  tick: { fontSize: 12, fill: 'var(--quiet)' },
+} as const;
+export const grid = { stroke: 'var(--line)' } as const;
+export const tooltip = {
+  cursor: { fill: 'var(--inset)' },
+  contentStyle: {
+    background: 'var(--surface)',
+    border: '1px solid var(--line)',
+    borderRadius: 9,
+    boxShadow: 'var(--float)',
+    fontSize: 12.5,
+  },
+  itemStyle: { color: 'var(--ink)' },
+  labelStyle: { color: 'var(--heading)', fontWeight: 700, marginBottom: 2 },
+} as const;
 
 export const formatInr = (value: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value || 0);

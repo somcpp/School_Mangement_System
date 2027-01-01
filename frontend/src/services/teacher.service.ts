@@ -9,8 +9,8 @@ import type { Teacher, CreateTeacherInput } from '../types';
 
 export const teacherService = {
   /** List teachers with assigned subjects */
-  getTeachers: async (): Promise<Teacher[]> => {
-    const res = await api.get('/teachers');
+  getTeachers: async (params?: { search?: string; pageSize?: number }): Promise<Teacher[]> => {
+    const res = await api.get('/teachers', { params: { pageSize: 100, ...params } });
     const raw = Array.isArray(res.data?.data) ? res.data.data : [];
     return raw.map((t: any) => ({
       id: t.id,

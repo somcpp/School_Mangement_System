@@ -5,7 +5,6 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import confetti from 'canvas-confetti';
 import {
   Download,
   CreditCard,
@@ -135,7 +134,6 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
     // Reload invoices/receipts from the server instead of faking a PAID state
     await queryClient.invalidateQueries({ queryKey: FINANCE_KEYS.all });
     setPaymentSuccess(true);
-    confetti({ particleCount: 70, spread: 80, origin: { y: 0.6 } });
 
     setTimeout(() => {
       setPaymentSuccess(false);
@@ -144,7 +142,6 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
   };
 
   const handleDownloadLedger = () => {
-    confetti({ particleCount: 40, spread: 60 });
     alert(`Downloading Official Annual Fee Clearance Certificate for ${user?.name || 'Student'}...`);
   };
 
@@ -152,24 +149,13 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
     <div className="space-y-6 max-w-7xl mx-auto pb-16">
       {/* Header */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl font-bold text-primary">My School Fee &amp; Receipts</h1>
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-accent-blue-subtle text-accent-blue">
-              Academic Session {new Date().getFullYear()} – {new Date().getFullYear() + 1}
-            </span>
-          </div>
-          <p className="text-xs text-secondary mt-1">
-            Official fee payment ledger, quarterly installments, and verified tax receipts for{' '}
-            <strong className="text-secondary">{user?.name || 'Student'}</strong>.
-          </p>
-        </div>
+        <p className="text-sm text-muted">What is due, what is paid, and receipts.</p>
 
         <div className="flex items-center gap-3 flex-wrap">
           <button
             type="button"
             onClick={handleDownloadLedger}
-            className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-surface border border-border text-secondary hover:text-accent-blue hover:border-accent-blue text-xs font-bold transition-all shadow-sm cursor-pointer active:scale-95"
+            className="flex items-center gap-2 px-4 py-2 rounded-3xl bg-surface text-secondary hover:text-link hover:border-link text-xs font-bold transition cursor-pointer active:scale-[0.98]"
           >
             <Download className="w-4 h-4 text-muted" />
             <span>Download Fee Ledger (PDF)</span>
@@ -182,7 +168,7 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
                 const pending = installments.find((i) => i.balanceAmount > 0);
                 if (pending) setPayingInstallment(pending);
               }}
-              className="flex items-center gap-2 px-5 py-2 rounded-2xl bg-accent-blue text-white text-xs font-bold transition-all shadow-glow-sky hover:bg-brand-sky-dark cursor-pointer active:scale-95"
+              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-accent text-on-accent text-xs font-bold transition hover:brightness-95 cursor-pointer active:scale-[0.98]"
             >
               <CreditCard className="w-4 h-4" />
               <span>Pay Outstanding Dues (₹{totalBalance.toLocaleString('en-IN')})</span>
@@ -193,40 +179,40 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
 
       {/* Hero Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-surface rounded-3xl p-5 border border-border shadow-card">
-          <span className="text-[11px] font-bold text-muted uppercase tracking-wider">Total Annual Fee</span>
-          <h3 className="text-2xl font-black text-primary mt-2">₹{totalBilled.toLocaleString('en-IN')}</h3>
-          <p className="text-[11px] text-muted mt-1">Prescribed CBSE Class 10 Dues</p>
+        <div className="bg-surface rounded-3xl p-5">
+          <span className="text-xs font-bold text-muted">Total Annual Fee</span>
+          <h3 className="text-2xl font-bold text-primary mt-2">₹{totalBilled.toLocaleString('en-IN')}</h3>
+          <p className="text-xs text-muted mt-1">Prescribed CBSE Class 10 Dues</p>
         </div>
 
-        <div className="bg-surface rounded-3xl p-5 border border-border shadow-card">
-          <span className="text-[11px] font-bold text-muted uppercase tracking-wider">Amount Paid</span>
-          <h3 className="text-2xl font-black text-accent-green mt-2">₹{totalPaid.toLocaleString('en-IN')}</h3>
-          <p className="text-[11px] text-accent-green font-medium mt-1">{percentCleared}% Cleared</p>
+        <div className="bg-surface rounded-3xl p-5">
+          <span className="text-xs font-bold text-muted">Amount Paid</span>
+          <h3 className="text-2xl font-bold text-ok mt-2">₹{totalPaid.toLocaleString('en-IN')}</h3>
+          <p className="text-xs text-ok font-medium mt-1">{percentCleared}% Cleared</p>
         </div>
 
-        <div className="bg-surface rounded-3xl p-5 border border-border shadow-card">
-          <span className="text-[11px] font-bold text-muted uppercase tracking-wider">Outstanding Dues</span>
-          <h3 className="text-2xl font-black text-accent-amber mt-2">₹{totalBalance.toLocaleString('en-IN')}</h3>
-          <p className="text-[11px] text-muted mt-1">{totalBalance === 0 ? 'No Dues Pending' : 'Due by 15 Oct 2026'}</p>
+        <div className="bg-surface rounded-3xl p-5">
+          <span className="text-xs font-bold text-muted">Outstanding Dues</span>
+          <h3 className="text-2xl font-bold text-on-second mt-2">₹{totalBalance.toLocaleString('en-IN')}</h3>
+          <p className="text-xs text-muted mt-1">{totalBalance === 0 ? 'No Dues Pending' : 'Due by 15 Oct 2026'}</p>
         </div>
 
-        <div className="bg-surface rounded-3xl p-5 border border-border shadow-card">
-          <span className="text-[11px] font-bold text-muted uppercase tracking-wider">Clearance Status</span>
-          <h3 className="text-2xl font-black text-accent-blue mt-2">
+        <div className="bg-surface rounded-3xl p-5">
+          <span className="text-xs font-bold text-muted">Clearance Status</span>
+          <h3 className="text-2xl font-bold text-link mt-2">
             {totalBalance === 0 ? 'Verified Safe' : 'Payment Due'}
           </h3>
-          <p className="text-[11px] text-muted mt-1">Eligible for Pre-Board Hall Ticket</p>
+          <p className="text-xs text-muted mt-1">Eligible for Pre-Board Hall Ticket</p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 bg-surface p-1.5 rounded-2xl border border-border shadow-card w-fit">
+      <div className="flex items-center gap-2 bg-surface p-1.5 rounded-3xl w-fit">
         <button
           type="button"
           onClick={() => setActiveTab('INSTALLMENTS')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            activeTab === 'INSTALLMENTS' ? 'bg-accent-blue text-white shadow-card' : 'text-secondary hover:text-primary'
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+            activeTab === 'INSTALLMENTS' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'
           }`}
         >
           Quarterly Installment Schedule
@@ -234,8 +220,8 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
         <button
           type="button"
           onClick={() => setActiveTab('STRUCTURE')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            activeTab === 'STRUCTURE' ? 'bg-accent-blue text-white shadow-card' : 'text-secondary hover:text-primary'
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+            activeTab === 'STRUCTURE' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'
           }`}
         >
           Official Fee Breakdown
@@ -243,8 +229,8 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
         <button
           type="button"
           onClick={() => setActiveTab('BANK_INFO')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            activeTab === 'BANK_INFO' ? 'bg-accent-blue text-white shadow-card' : 'text-secondary hover:text-primary'
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+            activeTab === 'BANK_INFO' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'
           }`}
         >
           School Bank &amp; NEFT Info
@@ -255,8 +241,8 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
       {activeTab === 'INSTALLMENTS' && (
         <div className="space-y-4">
           {installments.length === 0 ? (
-            <div className="p-12 text-center bg-surface rounded-3xl border border-border space-y-2">
-              <CheckCircle2 className="w-10 h-10 text-accent-green mx-auto" />
+            <div className="p-12 text-center bg-surface rounded-3xl space-y-2">
+              <CheckCircle2 className="w-10 h-10 text-ok mx-auto" />
               <h4 className="text-sm font-bold text-primary">No Outstanding Fee Invoices</h4>
               <p className="text-xs text-muted max-w-md mx-auto">
                 All academic dues are current or pending generation by your school finance office.
@@ -268,30 +254,30 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
             return (
               <div
                 key={inst.id}
-                className="bg-surface rounded-3xl p-6 border border-border shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                className="bg-surface rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="font-bold text-primary text-base">{inst.installmentName}</h3>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                        isPaid ? 'bg-accent-green-subtle text-accent-green' : 'bg-accent-amber-subtle text-accent-amber'
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                        isPaid ? 'bg-ok-soft text-ok' : 'bg-second-soft text-on-second'
                       }`}
                     >
                       {inst.status}
                     </span>
                   </div>
                   <p className="text-xs text-secondary">{inst.quarter} • Invoice: {inst.invoiceNo}</p>
-                  <span className="text-[11px] text-muted block">Due: {inst.dueDate}</span>
+                  <span className="text-xs text-muted block">Due: {inst.dueDate}</span>
                 </div>
 
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <span className="text-lg font-black text-primary">₹{inst.totalAmount.toLocaleString('en-IN')}</span>
+                    <span className="text-lg font-bold text-primary">₹{inst.totalAmount.toLocaleString('en-IN')}</span>
                     {isPaid ? (
-                      <span className="text-[11px] text-accent-green block font-bold">Cleared in Full</span>
+                      <span className="text-xs text-ok block font-bold">Cleared in Full</span>
                     ) : (
-                      <span className="text-[11px] text-accent-amber block font-bold">
+                      <span className="text-xs text-on-second block font-bold">
                         Pending: ₹{inst.balanceAmount.toLocaleString('en-IN')}
                       </span>
                     )}
@@ -301,7 +287,7 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
                     <button
                       type="button"
                       onClick={() => setSelectedReceipt(inst)}
-                      className="px-4 py-2 rounded-xl bg-surface-raised hover:bg-accent-blue-subtle hover:text-accent-blue text-xs font-bold transition-all border border-border cursor-pointer flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-surface-raised hover:bg-accent-soft hover:text-link text-xs font-bold transition border border-border cursor-pointer flex items-center gap-1.5"
                     >
                       <Printer className="w-3.5 h-3.5" />
                       <span>View Receipt</span>
@@ -310,7 +296,7 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
                     <button
                       type="button"
                       onClick={() => setPayingInstallment(inst)}
-                      className="px-5 py-2 rounded-xl bg-accent-blue text-white text-xs font-bold transition-all shadow-glow-sky hover:bg-brand-sky-dark cursor-pointer flex items-center gap-1.5"
+                      className="px-5 py-2 rounded-lg bg-accent text-on-accent text-xs font-bold transition hover:brightness-95 cursor-pointer flex items-center gap-1.5"
                     >
                       <CreditCard className="w-3.5 h-3.5" />
                       <span>Pay Now</span>
@@ -325,18 +311,18 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
 
       {/* Tab B: Official Fee Breakdown */}
       {activeTab === 'STRUCTURE' && (
-        <div className="bg-surface rounded-3xl p-6 border border-border shadow-card space-y-4">
+        <div className="bg-surface rounded-3xl p-6 space-y-4">
           <h3 className="text-base font-bold text-primary">Itemized CBSE Class 10 Fee Schedule</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-surface-raised border-b border-border text-[11px] font-bold text-secondary uppercase">
+              <thead className="bg-surface-raised border-b border-border text-xs font-bold text-secondary">
                 <tr>
                   <th className="py-3 px-4">Fee Component</th>
                   <th className="py-3 px-4">Description</th>
                   <th className="py-3 px-4 text-right">Amount (Annual)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-medium text-secondary">
+              <tbody className="divide-y divide-border font-medium text-secondary">
                 <tr>
                   <td className="py-3 px-4 font-bold text-primary">Tuition Fee</td>
                   <td className="py-3 px-4">Regular academic instruction across 6 CBSE subjects</td>
@@ -370,7 +356,7 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
 
       {/* Tab C: School Bank Details */}
       {activeTab === 'BANK_INFO' && (
-        <div className="bg-surface rounded-3xl p-6 sm:p-8 border border-border shadow-card space-y-6 max-w-3xl">
+        <div className="bg-surface rounded-3xl p-6 sm:p-8 space-y-6 max-w-3xl">
           <div>
             <h3 className="text-lg font-bold text-primary">Direct Bank Transfer Details</h3>
             <p className="text-xs text-muted mt-0.5">For NEFT / RTGS / IMPS deposits.</p>
@@ -386,11 +372,11 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
             </div>
             <div className="p-4 rounded-2xl bg-surface-raised border border-border space-y-1">
               <span className="text-muted font-semibold block">Account Number</span>
-              <p className="font-mono font-bold text-primary text-sm">0349104000192842</p>
+              <p className="font-bold text-primary text-sm">0349104000192842</p>
             </div>
             <div className="p-4 rounded-2xl bg-surface-raised border border-border space-y-1">
               <span className="text-muted font-semibold block">IFSC Code</span>
-              <p className="font-mono font-bold text-primary text-sm">SBIN0001234</p>
+              <p className="font-bold text-primary text-sm">SBIN0001234</p>
             </div>
           </div>
         </div>
@@ -399,20 +385,20 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
       {/* Online Payment Modal */}
       <AnimatePresence>
         {payingInstallment && (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-backdrop flex items-center justify-center p-4">
             <motion.div
               initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.98, opacity: 0 }}
-              className="bg-surface rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-border space-y-5"
+              className="bg-surface rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-float space-y-5"
             >
               <div className="flex items-center justify-between pb-3 border-b border-border">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-accent-blue-subtle text-accent-blue flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-2xl bg-accent-soft text-heading flex items-center justify-center font-bold">
                     <CreditCard className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-muted uppercase tracking-wider">
+                    <span className="text-xs font-bold text-muted">
                       Online Fee Payment Portal
                     </span>
                     <h3 className="text-base font-bold text-primary">{payingInstallment.installmentName}</h3>
@@ -429,7 +415,7 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
 
               {paymentSuccess ? (
                 <div className="py-8 text-center space-y-2">
-                  <div className="w-14 h-14 rounded-full bg-accent-green-subtle text-accent-green flex items-center justify-center mx-auto">
+                  <div className="w-14 h-14 rounded-full bg-ok-soft text-ok flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                   <h4 className="text-base font-bold text-primary">Fee Payment Successful!</h4>
@@ -446,11 +432,11 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
                     </div>
                     <div className="flex justify-between text-secondary">
                       <span>Invoice Number:</span>
-                      <strong className="text-primary font-mono">{payingInstallment.invoiceNo}</strong>
+                      <strong className="text-primary">{payingInstallment.invoiceNo}</strong>
                     </div>
                     <div className="flex justify-between pt-2 border-t border-border text-primary text-sm font-bold">
                       <span>Total Payable:</span>
-                      <span className="text-lg font-black text-accent-blue">
+                      <span className="text-lg font-bold text-link">
                         ₹{payingInstallment.balanceAmount.toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -462,40 +448,40 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
                       <button
                         type="button"
                         onClick={() => setPaymentMethod('UPI')}
-                        className={`p-3 rounded-2xl border text-center transition-all cursor-pointer ${
+                        className={`p-3 rounded-2xl border text-center transition cursor-pointer ${
                           paymentMethod === 'UPI'
-                            ? 'border-brand-sky bg-sky-50 text-accent-blue font-bold'
+                            ? 'border-link bg-accent-soft text-heading font-bold'
                             : 'border-border hover:bg-surface-raised text-secondary'
                         }`}
                       >
-                        <Smartphone className="w-4 h-4 mx-auto mb-1 text-accent-blue" />
-                        <span className="text-[11px] block">UPI / QR</span>
+                        <Smartphone className="w-4 h-4 mx-auto mb-1 text-link" />
+                        <span className="text-xs block">UPI / QR</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setPaymentMethod('CARD')}
-                        className={`p-3 rounded-2xl border text-center transition-all cursor-pointer ${
+                        className={`p-3 rounded-2xl border text-center transition cursor-pointer ${
                           paymentMethod === 'CARD'
-                            ? 'border-brand-sky bg-sky-50 text-accent-blue font-bold'
+                            ? 'border-link bg-accent-soft text-heading font-bold'
                             : 'border-border hover:bg-surface-raised text-secondary'
                         }`}
                       >
-                        <CreditCard className="w-4 h-4 mx-auto mb-1 text-accent-blue" />
-                        <span className="text-[11px] block">Debit / Credit</span>
+                        <CreditCard className="w-4 h-4 mx-auto mb-1 text-link" />
+                        <span className="text-xs block">Debit / Credit</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setPaymentMethod('NETBANKING')}
-                        className={`p-3 rounded-2xl border text-center transition-all cursor-pointer ${
+                        className={`p-3 rounded-2xl border text-center transition cursor-pointer ${
                           paymentMethod === 'NETBANKING'
-                            ? 'border-brand-sky bg-sky-50 text-accent-blue font-bold'
+                            ? 'border-link bg-accent-soft text-heading font-bold'
                             : 'border-border hover:bg-surface-raised text-secondary'
                         }`}
                       >
-                        <Landmark className="w-4 h-4 mx-auto mb-1 text-accent-blue" />
-                        <span className="text-[11px] block">NetBanking</span>
+                        <Landmark className="w-4 h-4 mx-auto mb-1 text-link" />
+                        <span className="text-xs block">NetBanking</span>
                       </button>
                     </div>
                   </div>
@@ -508,13 +494,13 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
                         value={upiId}
                         onChange={(e) => setUpiId(e.target.value)}
                         placeholder="e.g. parent@okhdfcbank"
-                        className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs focus:outline-none"
+                        className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs"
                       />
                     </div>
                   )}
 
                   {paymentError && (
-                    <p role="alert" className="p-3 rounded-xl bg-accent-rose-subtle text-accent-rose text-xs font-semibold">
+                    <p role="alert" className="p-3 rounded-xl bg-risk-soft text-risk text-xs font-semibold">
                       {paymentError}
                     </p>
                   )}
@@ -533,7 +519,7 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
                     <button
                       type="submit"
                       disabled={isProcessingPayment}
-                      className="px-6 py-2.5 rounded-full bg-accent-blue text-white font-bold text-xs shadow-glow-sky hover:bg-brand-sky-dark transition-all cursor-pointer flex items-center gap-1.5"
+                      className="px-6 py-2.5 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 transition cursor-pointer flex items-center gap-1.5"
                     >
                       {isProcessingPayment ? 'Processing...' : `Authorize ₹${payingInstallment.balanceAmount.toLocaleString('en-IN')}`}
                     </button>
@@ -548,43 +534,43 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
       {/* Authentic Printable Receipt Modal */}
       <AnimatePresence>
         {selectedReceipt && (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-backdrop flex items-center justify-center p-4">
             <motion.div
               initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.98, opacity: 0 }}
-              className="bg-surface rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-2xl border border-border space-y-6 text-primary"
+              className="bg-surface rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-float space-y-6 text-primary"
             >
               <div className="flex items-start justify-between pb-4 border-b-2 border-border">
                 <div>
-                  <h2 className="text-base font-extrabold text-primary">DELHI PUBLIC ACADEMY</h2>
-                  <span className="text-[10px] text-secondary block">CBSE Affiliation No: 2130842</span>
+                  <h2 className="text-base font-bold text-primary">DELHI PUBLIC ACADEMY</h2>
+                  <span className="text-xs text-secondary block">CBSE Affiliation No: 2130842</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] font-extrabold text-accent-green bg-accent-green-subtle px-2.5 py-0.5 rounded-full uppercase">
+                  <span className="text-xs font-bold text-ok bg-ok-soft px-2.5 py-0.5 rounded-full">
                     Official Fee Receipt
                   </span>
-                  <p className="font-mono text-xs font-bold text-secondary mt-1">{selectedReceipt.receiptNo}</p>
-                  <span className="text-[10px] text-muted">Date: {selectedReceipt.paidOn}</span>
+                  <p className="text-xs font-bold text-secondary mt-1">{selectedReceipt.receiptNo}</p>
+                  <span className="text-xs text-muted">Date: {selectedReceipt.paidOn}</span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs bg-surface-raised p-4 rounded-2xl border border-border">
                 <div>
-                  <span className="text-[10px] text-muted block">Student Name:</span>
+                  <span className="text-xs text-muted block">Student Name:</span>
                   <strong className="text-primary">{user?.name || 'Rahul Sharma'}</strong>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted block">Class &amp; Section:</span>
+                  <span className="text-xs text-muted block">Class &amp; Section:</span>
                   <strong className="text-primary">Class 10 - Section A</strong>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted block">Payment Mode:</span>
+                  <span className="text-xs text-muted block">Payment Mode:</span>
                   <strong className="text-primary">{selectedReceipt.paymentMode || 'Online UPI'}</strong>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted block">Amount Paid:</span>
-                  <strong className="text-accent-green">₹{selectedReceipt.totalAmount.toLocaleString('en-IN')}</strong>
+                  <span className="text-xs text-muted block">Amount Paid:</span>
+                  <strong className="text-ok">₹{selectedReceipt.totalAmount.toLocaleString('en-IN')}</strong>
                 </div>
               </div>
 
@@ -599,11 +585,10 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
                 <button
                   type="button"
                   onClick={() => {
-                    confetti({ particleCount: 30, spread: 50 });
                     alert(`Printing receipt ${selectedReceipt.receiptNo}...`);
                     setSelectedReceipt(null);
                   }}
-                  className="px-6 py-2.5 rounded-full bg-accent-blue text-white font-bold text-xs shadow-glow-sky hover:bg-brand-sky-dark flex items-center gap-2 cursor-pointer"
+                  className="px-6 py-2.5 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 flex items-center gap-2 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>Print Receipt</span>

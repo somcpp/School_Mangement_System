@@ -20,13 +20,13 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ notice, index }) => {
   const getPriorityBadge = () => {
     switch (notice.priority) {
       case 'URGENT':
-        return 'bg-accent-rose-subtle text-accent-rose border border-rose-200';
+        return 'bg-risk-soft text-risk border border-risk/30';
       case 'HIGH':
-        return 'bg-accent-amber-subtle text-accent-amber border border-amber-200';
+        return 'bg-second-soft text-on-second border border-border';
       case 'LOW':
-        return 'bg-slate-100 text-slate-700';
+        return 'bg-surface-raised text-primary';
       default:
-        return 'bg-accent-blue-subtle text-accent-blue';
+        return 'bg-accent-soft text-heading';
     }
   };
 
@@ -56,10 +56,10 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ notice, index }) => {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1], delay: Math.min(index, 8) * 0.03 }}
-      className={`bg-surface rounded-3xl p-6 border transition-all ${
+      className={`bg-surface rounded-3xl p-6 transition ${
         isUrgent
-          ? 'border-accent-rose/30 bg-rose-50/10 shadow-sm'
-          : 'border-border shadow-card hover:shadow-card'
+          ? 'border-risk/30 bg-risk-soft'
+          : 'border-border'
       }`}
     >
       <div className="flex items-start justify-between gap-4">
@@ -67,8 +67,8 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ notice, index }) => {
           <div
             className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
               isUrgent
-                ? 'bg-accent-rose-subtle text-accent-rose'
-                : 'bg-accent-blue-subtle text-accent-blue'
+                ? 'bg-risk-soft text-risk'
+                : 'bg-accent-soft text-heading'
             }`}
           >
             {isUrgent ? <AlertTriangle className="w-5 h-5" /> : <Bell className="w-5 h-5" />}
@@ -76,7 +76,7 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ notice, index }) => {
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${getPriorityBadge()}`}>
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${getPriorityBadge()}`}>
                 {notice.priority}
               </span>
               <span className="text-xs font-semibold text-muted">• {getAudienceLabel()}</span>
@@ -90,7 +90,7 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ notice, index }) => {
             {/* Attached Circular / PDF badge */}
             {notice.attachmentUrl && (
               <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-surface-raised border border-border text-xs">
-                <FileText className="w-4 h-4 text-accent-blue" />
+                <FileText className="w-4 h-4 text-link" />
                 <span className="font-semibold text-primary truncate max-w-xs">
                   {notice.attachmentName || 'Official Circular Attachment'}
                 </span>
@@ -98,7 +98,7 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ notice, index }) => {
                   href={uploadService.getFileUrl(notice.attachmentUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ml-2 text-accent-blue hover:text-brand-sky-dark flex items-center gap-1 font-bold text-[11px]"
+                  className="ml-2 text-link hover:text-link flex items-center gap-1 font-bold text-xs"
                 >
                   <Download className="w-3 h-3" />
                   <span>Download</span>
@@ -112,7 +112,7 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ notice, index }) => {
               </span>
               {notice.author && (
                 <span>
-                  By: <strong className="text-secondary">{notice.author.name}</strong> ({notice.author.role})
+                  By: <strong className="text-secondary">{notice.author.name}</strong>
                 </span>
               )}
             </div>

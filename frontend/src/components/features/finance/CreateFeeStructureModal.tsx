@@ -6,8 +6,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { useClasses, useAcademicYears, useCreateFeeStructure } from '../../../hooks';
+import { toast } from '../../ui';
 
 interface CreateFeeStructureModalProps {
   isOpen: boolean;
@@ -45,7 +45,7 @@ export const CreateFeeStructureModal: React.FC<CreateFeeStructureModalProps> = (
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!structureName.trim() || !structureClassId || !structureYearId) {
-      alert('Please select class, academic year, and structure name.');
+      toast.error('Please select class, academic year, and structure name.');
       return;
     }
 
@@ -63,12 +63,11 @@ export const CreateFeeStructureModal: React.FC<CreateFeeStructureModalProps> = (
       },
       {
         onSuccess: () => {
-          confetti({ particleCount: 60, spread: 70 });
           setStructureName('');
           onClose();
         },
         onError: (err: any) => {
-          alert(err.response?.data?.error?.message || 'Failed to create fee structure.');
+          toast.error(err, 'Failed to create fee structure.');
         },
       }
     );
@@ -76,12 +75,12 @@ export const CreateFeeStructureModal: React.FC<CreateFeeStructureModalProps> = (
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-50 bg-backdrop flex items-center justify-center p-4">
         <motion.div
           initial={{ scale: 0.98, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.98, opacity: 0 }}
-          className="bg-surface rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-border space-y-4"
+          className="bg-surface rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-float space-y-4"
         >
           <div className="flex items-center justify-between pb-3 border-b border-border">
             <div>
@@ -106,7 +105,7 @@ export const CreateFeeStructureModal: React.FC<CreateFeeStructureModalProps> = (
                 placeholder="e.g. Annual Tuition & Lab Fee 2026"
                 value={structureName}
                 onChange={(e) => setStructureName(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs focus:outline-none"
+                className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs"
               />
             </div>
 
@@ -116,7 +115,7 @@ export const CreateFeeStructureModal: React.FC<CreateFeeStructureModalProps> = (
                 <select
                   value={structureClassId}
                   onChange={(e) => setStructureClassId(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs font-semibold focus:outline-none"
+                  className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs font-semibold"
                 >
                   {classList.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
@@ -129,7 +128,7 @@ export const CreateFeeStructureModal: React.FC<CreateFeeStructureModalProps> = (
                 <select
                   value={structureYearId}
                   onChange={(e) => setStructureYearId(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs font-semibold focus:outline-none"
+                  className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs font-semibold"
                 >
                   {academicYears.map((y) => (
                     <option key={y.id} value={y.id}>{y.name}</option>
@@ -147,7 +146,7 @@ export const CreateFeeStructureModal: React.FC<CreateFeeStructureModalProps> = (
                   min={100}
                   value={structureAmount}
                   onChange={(e) => setStructureAmount(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs focus:outline-none font-bold"
+                  className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs font-bold"
                 />
               </div>
 
@@ -158,7 +157,7 @@ export const CreateFeeStructureModal: React.FC<CreateFeeStructureModalProps> = (
                   required
                   value={structureDueDate}
                   onChange={(e) => setStructureDueDate(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs focus:outline-none"
+                  className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs"
                 />
               </div>
             </div>
@@ -174,7 +173,7 @@ export const CreateFeeStructureModal: React.FC<CreateFeeStructureModalProps> = (
               <button
                 type="submit"
                 disabled={isPending}
-                className="px-5 py-2 rounded-full bg-accent-blue text-white font-bold text-xs shadow-glow-sky hover:bg-brand-sky-dark cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 cursor-pointer flex items-center gap-1.5"
               >
                 {isPending ? 'Generating Invoices...' : 'Save & Generate Invoices'}
               </button>

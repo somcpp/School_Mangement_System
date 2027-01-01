@@ -8,21 +8,19 @@ import React from 'react';
 import { AlertCircle, Download, IndianRupee, RefreshCw, Wallet } from 'lucide-react';
 import { useFeeReport } from '../../../hooks';
 import { FeeCollectionChart } from './FeeCollectionChart';
-import { downloadCsv, formatInr, type ChartTheme } from './chartTheme';
+import { downloadCsv, formatInr } from './chartTheme';
 
 const Tile: React.FC<{ label: string; value: string; hint?: string }> = ({ label, value, hint }) => (
   <div className="p-4 rounded-2xl bg-surface-raised border border-border">
-    <span className="text-[11px] font-bold text-muted uppercase tracking-wider">{label}</span>
-    <p className="text-xl font-extrabold text-primary mt-1">{value}</p>
-    {hint && <span className="text-[11px] text-secondary">{hint}</span>}
+    <span className="text-xs font-bold text-muted">{label}</span>
+    <p className="text-xl font-bold text-primary mt-1">{value}</p>
+    {hint && <span className="text-xs text-secondary">{hint}</span>}
   </div>
 );
 
-export const FeeReportSection: React.FC<{ schoolId?: string; enabled: boolean; theme: ChartTheme }> = ({
+export const FeeReportSection: React.FC<{ schoolId?: string; enabled: boolean }> = ({
   schoolId,
-  enabled,
-  theme,
-}) => {
+  enabled}) => {
   const query = useFeeReport(schoolId, enabled);
   const structures = query.data?.feeStructures ?? [];
   const billed = structures.reduce((a, s) => a + s.totalBilled, 0);
@@ -39,10 +37,10 @@ export const FeeReportSection: React.FC<{ schoolId?: string; enabled: boolean; t
     ]);
 
   return (
-    <section className="bg-surface rounded-3xl p-6 border border-border shadow-card space-y-5">
+    <section className="bg-surface rounded-3xl p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-accent-blue-subtle text-accent-blue flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-accent-soft text-heading flex items-center justify-center">
             <Wallet className="w-5 h-5" />
           </div>
           <div>
@@ -54,7 +52,7 @@ export const FeeReportSection: React.FC<{ schoolId?: string; enabled: boolean; t
           type="button"
           onClick={exportCsv}
           disabled={!structures.length}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent-blue text-white text-xs font-bold shadow-card hover:bg-brand-sky-dark transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-95"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-on-accent text-xs font-bold hover:brightness-95 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]"
         >
           <Download className="w-3.5 h-3.5" /> Export CSV
         </button>
@@ -71,7 +69,7 @@ export const FeeReportSection: React.FC<{ schoolId?: string; enabled: boolean; t
         </div>
       ) : query.isError ? (
         <div className="p-6 rounded-2xl bg-surface-raised border border-border text-center">
-          <AlertCircle className="w-8 h-8 mx-auto mb-2 text-rose-500" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-2 text-risk" />
           <p className="text-sm font-bold text-primary">Could not load the fee report</p>
           <button
             type="button"
@@ -96,12 +94,12 @@ export const FeeReportSection: React.FC<{ schoolId?: string; enabled: boolean; t
             <Tile label="Collection Rate" value={`${rate}%`} />
           </div>
 
-          <FeeCollectionChart structures={structures} theme={theme} />
+          <FeeCollectionChart structures={structures} />
 
           <div className="overflow-x-auto rounded-2xl border border-border">
             <table className="w-full text-xs">
               <caption className="sr-only">Fee collection by fee structure</caption>
-              <thead className="bg-surface-raised text-muted uppercase tracking-wider text-[10px]">
+              <thead className="bg-surface-raised text-muted text-xs">
                 <tr>
                   <th className="text-left px-4 py-2.5">Fee Structure</th>
                   <th className="text-left px-4 py-2.5">Class</th>

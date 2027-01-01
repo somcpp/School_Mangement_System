@@ -27,7 +27,7 @@ export const financeService = {
 
   /** List fee invoices with filters */
   getInvoices: async (params?: { studentId?: string; status?: string; search?: string; limit?: number }): Promise<FeeInvoice[]> => {
-    const res = await api.get('/finance/invoices', { params: { limit: 50, ...params } });
+    const res = await api.get('/finance/invoices', { params: { pageSize: 100, ...params } });
     const raw = Array.isArray(res.data?.data) ? res.data.data : [];
     return raw.map((inv: any) => ({
       id: inv.id,

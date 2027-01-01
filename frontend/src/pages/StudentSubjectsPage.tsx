@@ -19,11 +19,11 @@ const StatChip: React.FC<{ label: string; value: string; hint: string; icon: Rea
   icon,
   tone,
 }) => (
-  <div className="bg-surface rounded-3xl p-5 border border-border shadow-card flex items-center justify-between gap-3">
+  <div className="bg-surface rounded-3xl p-5 flex items-center justify-between gap-3">
     <div className="min-w-0">
-      <span className="text-[11px] font-bold text-muted uppercase tracking-wider">{label}</span>
-      <h4 className={`text-2xl font-extrabold mt-1 ${tone}`}>{value}</h4>
-      <span className="text-[11px] text-secondary block truncate">{hint}</span>
+      <span className="text-xs font-bold text-muted">{label}</span>
+      <h4 className={`text-2xl font-bold mt-1 ${tone}`}>{value}</h4>
+      <span className="text-xs text-secondary block truncate">{hint}</span>
     </div>
     <div className="w-12 h-12 rounded-2xl bg-surface-raised flex items-center justify-center shrink-0">{icon}</div>
   </div>
@@ -59,9 +59,9 @@ export const StudentSubjectsPage: React.FC = () => {
 
   if (!isStudent) {
     return (
-      <div className="max-w-xl mx-auto mt-12 bg-surface rounded-3xl p-10 border border-border shadow-card text-center">
+      <div className="max-w-xl mx-auto mt-12 bg-surface rounded-3xl p-10 text-center">
         <GraduationCap className="w-10 h-10 mx-auto mb-3 text-muted" />
-        <h1 className="text-lg font-bold text-primary">My Subjects is for students</h1>
+        <h2 className="text-lg font-bold text-primary">My Subjects is for students</h2>
         <p className="text-sm text-secondary mt-1">Use Academics to manage subjects and homework for classes.</p>
       </div>
     );
@@ -71,22 +71,10 @@ export const StudentSubjectsPage: React.FC = () => {
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary flex items-center gap-2 flex-wrap">
-            <span>My Enrolled Subjects</span>
-            {sectionLabel && (
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-accent-blue-subtle text-accent-blue">
-                {sectionLabel}
-              </span>
-            )}
-          </h1>
-          <p className="text-xs text-secondary mt-1">
-            Submit homework, track deadlines and review your test scores for each subject.
-          </p>
-        </div>
+        <p className="text-sm text-muted">{sectionLabel ? `${sectionLabel}. ` : ''}Open a subject for its homework and test scores.</p>
         {open.length > 0 && (
-          <span className="px-3.5 py-1.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 dark:bg-amber-950/40 dark:border-amber-900 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5 shadow-sm">
-            <Clock className="w-4 h-4 text-amber-600" />
+          <span className="px-3.5 py-1.5 rounded-2xl bg-second-soft border border-border text-on-second text-xs font-bold flex items-center gap-1.5">
+            <Clock className="w-4 h-4 text-on-second" />
             <span>
               {open.length} Homework Deadline{open.length === 1 ? '' : 's'} Pending
             </span>
@@ -95,8 +83,8 @@ export const StudentSubjectsPage: React.FC = () => {
       </div>
 
       {subjectsQuery.isError ? (
-        <div className="bg-surface rounded-3xl p-10 border border-border shadow-card text-center">
-          <AlertCircle className="w-10 h-10 mx-auto mb-3 text-rose-500" />
+        <div className="bg-surface rounded-3xl p-10 text-center">
+          <AlertCircle className="w-10 h-10 mx-auto mb-3 text-risk" />
           <h3 className="text-base font-bold text-primary">Could not load your subjects</h3>
           <p className="text-sm text-secondary mt-1">Please check your connection and try again.</p>
           <button
@@ -105,7 +93,7 @@ export const StudentSubjectsPage: React.FC = () => {
               subjectsQuery.refetch();
               assignmentsQuery.refetch();
             }}
-            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-accent-blue text-white font-bold text-xs shadow-md hover:bg-brand-sky-dark transition-all cursor-pointer active:scale-95"
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 transition cursor-pointer active:scale-[0.98]"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Retry
           </button>
@@ -124,7 +112,7 @@ export const StudentSubjectsPage: React.FC = () => {
           </div>
         </div>
       ) : !data?.enrollment || subjects.length === 0 ? (
-        <div className="bg-surface rounded-3xl p-10 border border-border shadow-card text-center">
+        <div className="bg-surface rounded-3xl p-10 text-center">
           <BookOpen className="w-10 h-10 mx-auto mb-3 text-muted" />
           <h3 className="text-base font-bold text-primary">
             {data?.enrollment ? 'No subjects assigned to your class yet' : 'You are not enrolled in a section yet'}
@@ -141,33 +129,33 @@ export const StudentSubjectsPage: React.FC = () => {
               value={`${subjects.length} Subjects`}
               hint={sectionLabel ?? ''}
               tone="text-primary"
-              icon={<BookOpen className="w-6 h-6 text-accent-blue" />}
+              icon={<BookOpen className="w-6 h-6 text-link" />}
             />
             <StatChip
               label="Homework Pending"
               value={assignmentsQuery.isLoading ? '…' : `${open.length} Active`}
               hint={open[0] ? `Next: ${dueLabel(open[0])}` : 'Nothing due'}
-              tone="text-accent-amber"
-              icon={<Clock className="w-6 h-6 text-accent-amber" />}
+              tone="text-on-second"
+              icon={<Clock className="w-6 h-6 text-on-second" />}
             />
             <StatChip
               label="Homework Average"
               value={avgScore !== null ? `${avgScore}%` : '—'}
               hint={graded.length ? `Across ${graded.length} graded task${graded.length === 1 ? '' : 's'}` : 'No graded work yet'}
-              tone="text-accent-green"
-              icon={<Award className="w-6 h-6 text-accent-green" />}
+              tone="text-ok"
+              icon={<Award className="w-6 h-6 text-ok" />}
             />
             <StatChip
               label="Weekly Lectures"
               value={`${weeklyPeriods} Periods`}
               hint="From your class timetable"
-              tone="text-accent-violet"
-              icon={<Calendar className="w-6 h-6 text-accent-violet" />}
+              tone="text-on-second"
+              icon={<Calendar className="w-6 h-6 text-on-second" />}
             />
           </div>
 
           {assignmentsQuery.isError && (
-            <div className="p-4 rounded-2xl bg-accent-rose-subtle border border-border text-accent-rose text-xs font-bold flex items-center gap-2">
+            <div className="p-4 rounded-2xl bg-risk-soft border border-border text-risk text-xs font-bold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               Homework could not be loaded — deadlines below may be incomplete.
             </div>
@@ -189,3 +177,5 @@ export const StudentSubjectsPage: React.FC = () => {
     </div>
   );
 };
+
+export default StudentSubjectsPage;

@@ -11,8 +11,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { PreviewBadge } from '../components/ui/PreviewBadge';
-import confetti from 'canvas-confetti';
+import { Pill } from '../components/ui';
 import {
   BookOpen,
   MessageSquare,
@@ -147,7 +146,6 @@ export const LibraryPage: React.FC = () => {
     showToast(`"${newBook.title}" added to the library catalog.`);
 
     try {
-      confetti({ particleCount: 40, spread: 50, origin: { y: 0.7 } });
     } catch {}
   };
 
@@ -227,7 +225,7 @@ export const LibraryPage: React.FC = () => {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="p-3.5 rounded-2xl bg-accent-green-subtle text-accent-green border border-accent-green/20 text-xs font-semibold flex items-center gap-2 shadow-sm"
+            className="p-3.5 rounded-2xl bg-ok-soft text-ok border border-ok/30 text-xs font-semibold flex items-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{toastMessage}</span>
@@ -239,15 +237,15 @@ export const LibraryPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-          <h1 className="text-2xl font-bold text-primary">Library Catalog &amp; Book Issues</h1>
-          <PreviewBadge />
+          <h2 className="text-2xl font-bold text-primary">Library Catalog &amp; Book Issues</h2>
+          <Pill>Sample data</Pill>
         </div>
           <p className="text-sm text-secondary">Search library inventory, issue books to students, and track return due dates.</p>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsAddBookModalOpen(true)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-accent-blue text-white font-bold text-xs shadow-card hover:bg-brand-sky-dark transition-all cursor-pointer active:scale-95"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 transition cursor-pointer active:scale-[0.98]"
           >
             <Plus className="w-4 h-4" />
             <span>Add New Book</span>
@@ -257,39 +255,39 @@ export const LibraryPage: React.FC = () => {
 
       {/* 4 Stat Badges */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-surface rounded-2xl p-4 border border-border shadow-card">
-          <span className="text-[10px] font-bold text-muted uppercase tracking-wider">Total Titles</span>
-          <p className="text-2xl font-extrabold text-primary mt-1">{books.length}</p>
-          <span className="text-[11px] text-muted">{totalCopies} total physical volumes</span>
+        <div className="bg-surface rounded-3xl p-4">
+          <span className="text-xs font-bold text-muted">Total Titles</span>
+          <p className="text-2xl font-bold text-primary mt-1">{books.length}</p>
+          <span className="text-xs text-muted">{totalCopies} total physical volumes</span>
         </div>
-        <div className="bg-surface rounded-2xl p-4 border border-border shadow-card">
-          <span className="text-[10px] font-bold text-muted uppercase tracking-wider">Available on Shelf</span>
-          <p className="text-2xl font-extrabold text-accent-green mt-1">{totalAvailable}</p>
-          <span className="text-[11px] text-muted">Ready for checkout</span>
+        <div className="bg-surface rounded-3xl p-4">
+          <span className="text-xs font-bold text-muted">Available on Shelf</span>
+          <p className="text-2xl font-bold text-ok mt-1">{totalAvailable}</p>
+          <span className="text-xs text-muted">Ready for checkout</span>
         </div>
-        <div className="bg-surface rounded-2xl p-4 border border-border shadow-card">
-          <span className="text-[10px] font-bold text-muted uppercase tracking-wider">Active Borrowers</span>
-          <p className="text-2xl font-extrabold text-accent-blue mt-1">{activeIssuesCount}</p>
-          <span className="text-[11px] text-muted">Issued to students</span>
+        <div className="bg-surface rounded-3xl p-4">
+          <span className="text-xs font-bold text-muted">Active Borrowers</span>
+          <p className="text-2xl font-bold text-link mt-1">{activeIssuesCount}</p>
+          <span className="text-xs text-muted">Issued to students</span>
         </div>
-        <div className="bg-surface rounded-2xl p-4 border border-border shadow-card">
-          <span className="text-[10px] font-bold text-muted uppercase tracking-wider">Overdue Notices</span>
-          <p className="text-2xl font-extrabold text-rose-500 mt-1">{overdueCount}</p>
-          <span className="text-[11px] text-muted">Pending return penalty</span>
+        <div className="bg-surface rounded-3xl p-4">
+          <span className="text-xs font-bold text-muted">Overdue Notices</span>
+          <p className="text-2xl font-bold text-risk mt-1">{overdueCount}</p>
+          <span className="text-xs text-muted">Pending return penalty</span>
         </div>
       </div>
 
       {/* Main Container with Tabs */}
-      <div className="bg-surface rounded-3xl p-6 border border-border shadow-card space-y-5">
+      <div className="bg-surface rounded-3xl p-6 space-y-5">
         {/* Controls Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Tabs */}
           <div className="flex p-1 rounded-2xl bg-surface-raised border border-border text-xs font-semibold w-fit">
             <button
               onClick={() => setActiveTab('catalog')}
-              className={`px-4 py-2 rounded-xl transition-all ${
+              className={`px-4 py-2 rounded-xl transition ${
                 activeTab === 'catalog'
-                  ? 'bg-surface text-accent-blue font-bold shadow-sm'
+                  ? 'bg-surface text-link font-bold'
                   : 'text-secondary hover:text-primary'
               }`}
             >
@@ -297,14 +295,14 @@ export const LibraryPage: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveTab('issued')}
-              className={`px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 ${
+              className={`px-4 py-2 rounded-xl transition flex items-center gap-1.5 ${
                 activeTab === 'issued'
-                  ? 'bg-surface text-accent-blue font-bold shadow-sm'
+                  ? 'bg-surface text-link font-bold'
                   : 'text-secondary hover:text-primary'
               }`}
             >
               <span>Issued Register</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-accent-blue-subtle text-accent-blue font-bold">
+              <span className="px-1.5 py-0.2 rounded-full text-xs bg-accent-soft text-heading font-bold">
                 {activeIssuesCount}
               </span>
             </button>
@@ -319,7 +317,7 @@ export const LibraryPage: React.FC = () => {
                 placeholder="Search by title, author, or ISBN..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-surface-raised border border-border rounded-xl text-xs text-primary focus:outline-none focus:ring-2 focus:ring-brand-sky/20"
+                className="w-full pl-10 pr-4 py-2 bg-surface-raised border border-border rounded-xl text-xs text-primary"
               />
             </div>
           )}
@@ -332,9 +330,9 @@ export const LibraryPage: React.FC = () => {
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-full font-bold whitespace-nowrap transition-all ${
+                className={`px-3 py-1.5 rounded-full font-bold whitespace-nowrap transition ${
                   selectedCategory === cat
-                    ? 'bg-accent-blue text-white shadow-sm'
+                    ? 'bg-accent text-on-accent'
                     : 'bg-surface-raised border border-border text-secondary hover:text-primary'
                 }`}
               >
@@ -350,11 +348,11 @@ export const LibraryPage: React.FC = () => {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-muted">Book Details</th>
-                  <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-muted">Category</th>
-                  <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-muted">ISBN Code</th>
-                  <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-muted">Stock Status</th>
-                  <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-muted text-right">Actions</th>
+                  <th className="py-3 px-4 text-xs font-bold text-muted">Book Details</th>
+                  <th className="py-3 px-4 text-xs font-bold text-muted">Category</th>
+                  <th className="py-3 px-4 text-xs font-bold text-muted">ISBN Code</th>
+                  <th className="py-3 px-4 text-xs font-bold text-muted">Stock Status</th>
+                  <th className="py-3 px-4 text-xs font-bold text-muted text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
@@ -362,7 +360,7 @@ export const LibraryPage: React.FC = () => {
                   <tr key={b.id} className="hover:bg-surface-raised/50 transition-colors">
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-accent-blue-subtle text-accent-blue flex items-center justify-center font-bold shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-accent-soft text-heading flex items-center justify-center font-bold shrink-0">
                           <BookOpen className="w-5 h-5" />
                         </div>
                         <div>
@@ -376,13 +374,13 @@ export const LibraryPage: React.FC = () => {
                         {b.category}
                       </span>
                     </td>
-                    <td className="py-4 px-4 text-xs font-mono text-muted">{b.isbn}</td>
+                    <td className="py-4 px-4 text-xs text-muted">{b.isbn}</td>
                     <td className="py-4 px-4">
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-bold ${
                           b.available > 0
-                            ? 'bg-accent-green-subtle text-accent-green'
-                            : 'bg-rose-50 text-rose-600'
+                            ? 'bg-ok-soft text-ok'
+                            : 'bg-risk-soft text-risk'
                         }`}
                       >
                         {b.available} / {b.total} Available
@@ -392,7 +390,7 @@ export const LibraryPage: React.FC = () => {
                       <button
                         onClick={() => openIssueModal(b)}
                         disabled={b.available <= 0}
-                        className="px-4 py-1.5 rounded-xl bg-accent-blue text-white text-xs font-bold hover:bg-brand-sky-dark transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="px-4 py-1.5 rounded-xl bg-accent text-on-accent text-xs font-bold hover:brightness-95 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
                         {b.available > 0 ? 'Issue Book' : 'Out of Stock'}
                       </button>
@@ -415,12 +413,12 @@ export const LibraryPage: React.FC = () => {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-muted">Student &amp; Admission</th>
-                  <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-muted">Issued Book</th>
-                  <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-muted">Issue Date</th>
-                  <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-muted">Return Due Date</th>
-                  <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-muted">Status</th>
-                  <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-muted text-right">Actions</th>
+                  <th className="py-3 px-4 text-xs font-bold text-muted">Student &amp; Admission</th>
+                  <th className="py-3 px-4 text-xs font-bold text-muted">Issued Book</th>
+                  <th className="py-3 px-4 text-xs font-bold text-muted">Issue Date</th>
+                  <th className="py-3 px-4 text-xs font-bold text-muted">Return Due Date</th>
+                  <th className="py-3 px-4 text-xs font-bold text-muted">Status</th>
+                  <th className="py-3 px-4 text-xs font-bold text-muted text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
@@ -429,7 +427,7 @@ export const LibraryPage: React.FC = () => {
                     <td className="py-4 px-4">
                       <div>
                         <p className="font-bold text-xs text-primary">{r.studentName}</p>
-                        <p className="text-[11px] text-muted font-mono">{r.admissionNo}</p>
+                        <p className="text-xs text-muted">{r.admissionNo}</p>
                       </div>
                     </td>
                     <td className="py-4 px-4 text-xs font-medium text-secondary">{r.bookTitle}</td>
@@ -437,12 +435,12 @@ export const LibraryPage: React.FC = () => {
                     <td className="py-4 px-4 text-xs font-medium text-primary">{r.dueDate}</td>
                     <td className="py-4 px-4">
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                        className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                           r.status === 'ACTIVE'
-                            ? 'bg-accent-blue-subtle text-accent-blue'
+                            ? 'bg-accent-soft text-heading'
                             : r.status === 'OVERDUE'
-                            ? 'bg-rose-100 text-rose-700 font-extrabold animate-pulse'
-                            : 'bg-slate-100 text-slate-500'
+                            ? 'bg-risk-soft text-risk font-bold animate-pulse'
+                            : 'bg-surface-raised text-muted'
                         }`}
                       >
                         {r.status}
@@ -452,14 +450,14 @@ export const LibraryPage: React.FC = () => {
                       {r.status !== 'RETURNED' ? (
                         <button
                           onClick={() => handleReturnBook(r.id, r.bookId)}
-                          className="px-3 py-1.5 rounded-xl bg-accent-green-subtle text-accent-green hover:bg-emerald-200 text-xs font-bold transition-all flex items-center gap-1.5 ml-auto cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-ok-soft text-ok hover:bg-ok text-xs font-bold transition flex items-center gap-1.5 ml-auto cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>Return Book</span>
                         </button>
                       ) : (
-                        <span className="text-[11px] text-muted flex items-center justify-end gap-1">
-                          <Check className="w-3.5 h-3.5 text-accent-green" />
+                        <span className="text-xs text-muted flex items-center justify-end gap-1">
+                          <Check className="w-3.5 h-3.5 text-ok" />
                           Returned
                         </span>
                       )}
@@ -475,16 +473,16 @@ export const LibraryPage: React.FC = () => {
       {/* MODAL 1: ADD NEW BOOK */}
       <AnimatePresence>
         {isAddBookModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-backdrop">
             <motion.div
               initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.98, opacity: 0 }}
-              className="w-full max-w-md bg-surface rounded-3xl p-6 border border-border shadow-2xl space-y-4"
+              className="w-full max-w-md bg-surface rounded-3xl p-6 shadow-float space-y-4"
             >
               <div className="flex items-center justify-between pb-2 border-b border-border">
                 <h3 className="font-bold text-base text-primary flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-accent-blue" />
+                  <BookOpen className="w-5 h-5 text-link" />
                   <span>Add New Book to Library</span>
                 </h3>
                 <button onClick={() => setIsAddBookModalOpen(false)} className="text-muted hover:text-primary">
@@ -560,13 +558,13 @@ export const LibraryPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsAddBookModalOpen(false)}
-                    className="flex-1 py-2.5 rounded-xl bg-surface-raised text-secondary font-bold hover:bg-slate-200 transition-all"
+                    className="flex-1 py-2.5 rounded-xl bg-surface-raised text-secondary font-bold hover:bg-border transition"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 py-2.5 rounded-xl bg-accent-blue text-white font-bold hover:bg-brand-sky-dark transition-all"
+                    className="flex-1 py-2.5 rounded-xl bg-accent text-on-accent font-bold hover:brightness-95 transition"
                   >
                     Add to Catalog
                   </button>
@@ -580,16 +578,16 @@ export const LibraryPage: React.FC = () => {
       {/* MODAL 2: ISSUE BOOK */}
       <AnimatePresence>
         {isIssueModalOpen && selectedBookForIssue && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-backdrop">
             <motion.div
               initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.98, opacity: 0 }}
-              className="w-full max-w-md bg-surface rounded-3xl p-6 border border-border shadow-2xl space-y-4"
+              className="w-full max-w-md bg-surface rounded-3xl p-6 shadow-float space-y-4"
             >
               <div className="flex items-center justify-between pb-2 border-b border-border">
                 <h3 className="font-bold text-base text-primary flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-accent-blue" />
+                  <BookOpen className="w-5 h-5 text-link" />
                   <span>Issue Book to Student</span>
                 </h3>
                 <button onClick={() => setIsIssueModalOpen(false)} className="text-muted hover:text-primary">
@@ -597,7 +595,7 @@ export const LibraryPage: React.FC = () => {
                 </button>
               </div>
 
-              <div className="p-3 rounded-2xl bg-accent-blue-subtle/60 border border-brand-sky/30 text-xs">
+              <div className="p-3 rounded-2xl bg-accent-soft border border-border text-xs">
                 <p className="font-bold text-primary">{selectedBookForIssue.title}</p>
                 <p className="text-muted mt-0.5">Author: {selectedBookForIssue.author} • {selectedBookForIssue.available} copies available</p>
               </div>
@@ -644,13 +642,13 @@ export const LibraryPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsIssueModalOpen(false)}
-                    className="flex-1 py-2.5 rounded-xl bg-surface-raised text-secondary font-bold hover:bg-slate-200 transition-all"
+                    className="flex-1 py-2.5 rounded-xl bg-surface-raised text-secondary font-bold hover:bg-border transition"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 py-2.5 rounded-xl bg-accent-blue text-white font-bold hover:bg-brand-sky-dark transition-all"
+                    className="flex-1 py-2.5 rounded-xl bg-accent text-on-accent font-bold hover:brightness-95 transition"
                   >
                     Confirm Issue
                   </button>
@@ -671,7 +669,7 @@ export const LibraryPage: React.FC = () => {
 export const MessagesPage: React.FC = () => (
   <div className="max-w-xl mx-auto py-24 text-center">
     <MessageSquare className="w-10 h-10 mx-auto text-muted" />
-    <h1 className="mt-4 text-2xl font-bold text-primary">Messages are not ready yet</h1>
+    <h2 className="mt-4 text-2xl font-bold text-primary">Messages are not ready yet</h2>
     <p className="mt-2 text-sm text-secondary">
       Teachers and parents will be able to write to each other here. Until then, use announcements.
     </p>
@@ -683,7 +681,8 @@ export const MessagesPage: React.FC = () => (
 /* ========================================================================= */
 
 export const SettingsPage: React.FC = () => {
-  const { resolvedTheme, toggleTheme } = useTheme();
+  const { mode, setMode } = useTheme();
+  const toggleTheme = () => setMode(mode === 'dark' ? 'light' : 'dark');
   const { user } = useAuth();
 
   // Settings State
@@ -710,7 +709,7 @@ export const SettingsPage: React.FC = () => {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="p-3.5 rounded-2xl bg-accent-green-subtle text-accent-green border border-accent-green/20 text-xs font-semibold flex items-center gap-2 shadow-sm"
+            className="p-3.5 rounded-2xl bg-ok-soft text-ok border border-ok/30 text-xs font-semibold flex items-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{toastMessage}</span>
@@ -720,44 +719,44 @@ export const SettingsPage: React.FC = () => {
 
       <div>
         <div className="flex items-center gap-2 flex-wrap">
-          <h1 className="text-2xl font-bold text-primary">Platform Settings &amp; Preferences</h1>
-          <PreviewBadge />
+          <h2 className="text-2xl font-bold text-primary">Platform Settings &amp; Preferences</h2>
+          <Pill>Sample data</Pill>
         </div>
         <p className="text-sm text-secondary">Configure institutional branding, real-time alert dispatchers, security, and daylight contrast.</p>
       </div>
 
       <form onSubmit={handleSaveSettings} className="space-y-6">
         {/* Appearance & Theme Card */}
-        <div className="bg-surface rounded-3xl p-6 border border-border shadow-card space-y-4">
-          <h2 className="text-sm font-bold text-primary uppercase tracking-wider text-muted">Appearance &amp; Daylight Modes</h2>
+        <div className="bg-surface rounded-3xl p-6 space-y-4">
+          <h2 className="text-sm font-bold text-primary text-muted">Appearance &amp; Daylight Modes</h2>
 
           <div className="flex items-center justify-between py-2">
             <div>
               <h3 className="text-sm font-bold text-primary flex items-center gap-2">
-                {resolvedTheme === 'dark' ? <Moon className="w-4 h-4 text-brand-sky" /> : <Sun className="w-4 h-4 text-accent-amber" />}
+                {mode === 'dark' ? <Moon className="w-4 h-4 text-link" /> : <Sun className="w-4 h-4 text-on-second" />}
                 <span>Dark Mode Contrast</span>
               </h3>
               <p className="text-xs text-muted mt-0.5">
-                Current mode: <strong className="text-primary">{resolvedTheme === 'dark' ? 'Night Owl (Dark)' : 'Daylight Sky (Light)'}</strong>
+                Current mode: <strong className="text-primary">{mode === 'dark' ? 'Night Owl (Dark)' : 'Daylight Sky (Light)'}</strong>
               </p>
             </div>
             <button
               type="button"
               onClick={toggleTheme}
-              className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                resolvedTheme === 'dark'
-                  ? 'bg-brand-sky text-slate-900 border-brand-sky'
-                  : 'bg-surface-raised text-primary border-border hover:bg-slate-200'
+              className={`px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                mode === 'dark'
+                  ? 'bg-accent text-on-accent border-link'
+                  : 'bg-surface-raised text-primary border-border hover:bg-border'
               }`}
             >
-              Toggle to {resolvedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+              Toggle to {mode === 'dark' ? 'Light Mode' : 'Dark Mode'}
             </button>
           </div>
         </div>
 
         {/* Notifications Dispatcher Card */}
-        <div className="bg-surface rounded-3xl p-6 border border-border shadow-card space-y-4">
-          <h2 className="text-sm font-bold text-primary uppercase tracking-wider text-muted">Notification Dispatchers</h2>
+        <div className="bg-surface rounded-3xl p-6 space-y-4">
+          <h2 className="text-sm font-bold text-primary text-muted">Notification Dispatchers</h2>
 
           <div className="flex items-center justify-between py-2 border-b border-border">
             <div>
@@ -768,7 +767,7 @@ export const SettingsPage: React.FC = () => {
               type="checkbox"
               checked={emailAlerts}
               onChange={(e) => setEmailAlerts(e.target.checked)}
-              className="w-5 h-5 accent-brand-sky rounded cursor-pointer"
+              className="w-5 h-5 rounded cursor-pointer"
             />
           </div>
 
@@ -781,7 +780,7 @@ export const SettingsPage: React.FC = () => {
               type="checkbox"
               checked={smsAttendance}
               onChange={(e) => setSmsAttendance(e.target.checked)}
-              className="w-5 h-5 accent-brand-sky rounded cursor-pointer"
+              className="w-5 h-5 rounded cursor-pointer"
             />
           </div>
 
@@ -794,14 +793,14 @@ export const SettingsPage: React.FC = () => {
               type="checkbox"
               checked={twoFactorAuth}
               onChange={(e) => setTwoFactorAuth(e.target.checked)}
-              className="w-5 h-5 accent-brand-sky rounded cursor-pointer"
+              className="w-5 h-5 rounded cursor-pointer"
             />
           </div>
         </div>
 
         {/* Institutional Profile */}
-        <div className="bg-surface rounded-3xl p-6 border border-border shadow-card space-y-4">
-          <h2 className="text-sm font-bold text-primary uppercase tracking-wider text-muted">Institutional Identity</h2>
+        <div className="bg-surface rounded-3xl p-6 space-y-4">
+          <h2 className="text-sm font-bold text-primary text-muted">Institutional Identity</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
@@ -829,7 +828,7 @@ export const SettingsPage: React.FC = () => {
         <div className="flex justify-end">
           <button
             type="submit"
-            className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-accent-blue text-white font-bold text-xs shadow-card hover:bg-brand-sky-dark transition-all cursor-pointer active:scale-95"
+            className="flex items-center gap-2 px-6 py-3 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 transition cursor-pointer active:scale-[0.98]"
           >
             <Save className="w-4 h-4" />
             <span>Save Platform Preferences</span>

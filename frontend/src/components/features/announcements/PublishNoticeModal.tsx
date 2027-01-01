@@ -6,10 +6,10 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X, Send, Upload, FileText, CheckCircle2 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { useCreateAnnouncement } from '../../../hooks';
 import { uploadService } from '../../../services';
 import type { AudienceType, AnnouncementPriority } from '../../../types';
+import { toast } from '../../ui';
 
 interface PublishNoticeModalProps {
   isOpen: boolean;
@@ -44,7 +44,7 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
           setUploadedName(uploadRes.originalName || file.name);
         }
       } catch (err: any) {
-        alert(err.response?.data?.error?.message || 'Failed to upload circular attachment.');
+        toast.error(err, 'Failed to upload circular attachment.');
         setSelectedFile(null);
       } finally {
         setUploadingFile(false);
@@ -66,7 +66,6 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
       },
       {
         onSuccess: () => {
-          confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
           onClose();
           setTitle('');
           setContent('');
@@ -75,18 +74,18 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
           setUploadedName('');
         },
         onError: (err: any) => {
-          alert(err.response?.data?.error?.message || 'Failed to publish announcement.');
+          toast.error(err, 'Failed to publish announcement.');
         },
       }
     );
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-backdrop flex items-center justify-center p-4">
       <motion.div
         initial={{ scale: 0.98, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="bg-surface rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-2xl border border-border max-h-[90vh] overflow-y-auto"
+        className="bg-surface rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-float max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between mb-4">
           <div>
@@ -113,7 +112,7 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
               placeholder="e.g. Schedule for Mid-Term Examination 2026-27"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+              className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary"
             />
           </div>
 
@@ -123,7 +122,7 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
               <select
                 value={targetAudience}
                 onChange={(e) => setTargetAudience(e.target.value as AudienceType)}
-                className="w-full px-3 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs font-semibold text-primary focus:outline-none cursor-pointer"
+                className="w-full px-3 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs font-semibold text-primary cursor-pointer"
               >
                 <option value="ALL">Entire School (All)</option>
                 <option value="STUDENTS">Students Only</option>
@@ -136,7 +135,7 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as AnnouncementPriority)}
-                className="w-full px-3 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs font-semibold text-primary focus:outline-none cursor-pointer"
+                className="w-full px-3 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs font-semibold text-primary cursor-pointer"
               >
                 <option value="NORMAL">Normal Announcement</option>
                 <option value="HIGH">High Priority</option>
@@ -154,7 +153,7 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
               placeholder="Type the full circular text or guidelines here..."
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30 resize-none"
+              className="w-full px-4 py-3 rounded-2xl bg-surface-raised border border-border text-xs text-primary resize-none"
             />
           </div>
 
@@ -162,8 +161,8 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
           <div>
             <label className="block text-xs font-bold text-secondary mb-1">Attach Circular Document (PDF / Image)</label>
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-surface-raised border border-dashed border-border hover:border-accent-blue text-xs font-bold text-secondary cursor-pointer transition-all">
-                <Upload className="w-4 h-4 text-accent-blue" />
+              <label className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-surface-raised border border-dashed border-border hover:border-link text-xs font-bold text-secondary cursor-pointer transition">
+                <Upload className="w-4 h-4 text-link" />
                 <span>{uploadingFile ? 'Uploading...' : 'Choose File (Max 10MB)'}</span>
                 <input
                   type="file"
@@ -175,7 +174,7 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
               </label>
 
               {uploadedName && (
-                <div className="flex items-center gap-1.5 text-xs text-accent-green font-semibold">
+                <div className="flex items-center gap-1.5 text-xs text-ok font-semibold">
                   <CheckCircle2 className="w-4 h-4" />
                   <span className="truncate max-w-[200px]">{uploadedName}</span>
                 </div>
@@ -187,17 +186,17 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-full border border-border text-secondary font-semibold text-xs hover:bg-surface-raised transition-all cursor-pointer"
+              className="px-5 py-2.5 rounded-full border border-border text-secondary font-semibold text-xs hover:bg-surface-raised transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || uploadingFile}
-              className="px-6 py-2.5 rounded-full bg-accent-blue text-white font-semibold text-xs shadow-card hover:bg-brand-sky-dark transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-lg bg-accent text-on-accent font-semibold text-xs hover:brightness-95 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {submitting ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-4 h-4 border-2 border-border border-t-transparent rounded-full animate-spin"></div>
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />

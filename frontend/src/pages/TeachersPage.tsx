@@ -1,10 +1,10 @@
 /**
  * @file TeachersPage.tsx
- * @description Faculty & Teaching Staff Directory Orchestrator.
- * Powered by TanStack Query, typed services, and modular feature components.
+ * @description The list of teachers, with a drawer for one and a form to add another.
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { useTeachers } from '../hooks';
 import {
@@ -13,11 +13,14 @@ import {
   AddTeacherModal,
   TeacherProfileDrawer,
 } from '../components/features/teachers';
+import { Button, ErrorNote, PageHeader } from '../components/ui';
 import type { Teacher } from '../types';
 
 
 export const TeachersPage: React.FC = () => {
-  const [search, setSearch] = useState('');
+  // Search in the top bar opens this page with ?find=<employee id>
+  const find = useSearchParams()[0].get('find') ?? '';
+  const [search, setSearch] = useState(find);
   const [selectedDept, setSelectedDept] = useState('ALL');
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
@@ -26,6 +29,12 @@ export const TeachersPage: React.FC = () => {
   const teachersQuery = useTeachers();
   const { isLoading } = teachersQuery;
   const teachers = useMemo(() => teachersQuery.data ?? [], [teachersQuery.data]);
+
+  useEffect(() => {
+    if (!find) return;
+    setSearch(find);
+    setSelectedTeacher(teachers.find((t) => t.employeeId === find) ?? null);
+  }, [find, teachers]);
 
   const filteredTeachers = useMemo(() => {
     return teachers.filter((t) => {
@@ -45,29 +54,16 @@ export const TeachersPage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary flex items-center gap-2">
-            <span>Faculty &amp; Teaching Staff</span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-blue-subtle text-accent-blue">
-              {teachers.length} Active Staff
-            </span>
-          </h1>
-          <p className="text-sm text-secondary">
-            Manage teaching staff profiles, subject allocations, and credentials.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent-blue text-white font-semibold text-sm shadow-card hover:bg-brand-sky-dark transition-all self-start sm:self-auto cursor-pointer active:scale-95"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Faculty Member</span>
-        </button>
-      </div>
+      <PageHeader
+        actions={
+          <Button onClick={() => setShowAddModal(true)}>
+            <Plus aria-hidden />
+            Add teacher
+          </Button>
+        }
+      >
+        Everyone who teaches, and what they take.
+      </PageHeader>
 
       {/* Filters & Search */}
       <TeacherFilters
@@ -78,16 +74,7 @@ export const TeachersPage: React.FC = () => {
       />
 
       {teachersQuery.isError && (
-        <div className="p-4 rounded-2xl bg-accent-rose-subtle border border-border text-accent-rose text-xs font-bold flex items-center justify-between gap-3">
-          <span>Could not load the faculty directory.</span>
-          <button
-            type="button"
-            onClick={() => teachersQuery.refetch()}
-            className="px-3 py-1.5 rounded-xl bg-surface border border-border text-primary hover:bg-surface-raised transition-all cursor-pointer active:scale-95"
-          >
-            Retry
-          </button>
-        </div>
+        <ErrorNote error={teachersQuery.error} what="teachers" onRetry={teachersQuery.refetch} />
       )}
 
       {/* Teachers Grid */}

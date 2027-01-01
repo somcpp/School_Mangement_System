@@ -82,15 +82,15 @@ const dateLabel = (value: string) => {
 const statusStyle = (status: string) => {
   switch (status.toUpperCase()) {
     case 'PAID':
-      return 'bg-accent-green-subtle text-accent-green border border-emerald-500/20';
+      return 'bg-ok-soft text-ok border border-ok/30';
     case 'PARTIAL':
-      return 'bg-accent-amber-subtle text-accent-amber border border-amber-500/20';
+      return 'bg-second-soft text-on-second border border-border';
     case 'OVERDUE':
-      return 'bg-rose-500/10 text-rose-500 border border-rose-500/20';
+      return 'bg-risk-soft text-risk border border-risk/30';
     case 'CANCELLED':
       return 'bg-canvas text-muted border border-border';
     default:
-      return 'bg-accent-blue-subtle text-accent-blue border border-sky-500/20';
+      return 'bg-accent-soft text-heading border border-border';
   }
 };
 
@@ -116,7 +116,7 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
   if (loadingChildren) {
     return (
       <div className="flex min-h-64 items-center justify-center gap-3 text-secondary font-medium">
-        <RefreshCw className="animate-spin text-accent-blue" size={20} />
+        <RefreshCw className="animate-spin text-link" size={20} />
         <span>Loading fee ledger...</span>
       </div>
     );
@@ -142,21 +142,16 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
     <div className="space-y-6 pb-8">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-primary tracking-tight">Fee Ledger</h1>
-          <p className="mt-0.5 text-xs text-muted font-medium">
-            Welcome{user.name ? `, ${user.name}` : ''}. View invoices, outstanding dues, and payment receipts.
-          </p>
-        </div>
+        <p className="text-sm text-muted">What is due, what is paid, and receipts.</p>
 
         <div className="flex items-center gap-3">
           {children.length > 1 && (
-            <div className="inline-flex rounded-2xl border border-border bg-surface p-1 shadow-sm">
+            <div className="inline-flex rounded-3xl bg-surface p-1">
               <select
                 id="parent-fee-child"
                 value={selectedChildId}
                 onChange={(e) => setSelectedChildId(e.target.value)}
-                className="bg-transparent px-3 py-1.5 text-xs font-bold text-primary focus:outline-none cursor-pointer"
+                className="bg-transparent px-3 py-1.5 text-xs font-bold text-primary cursor-pointer"
               >
                 {children.map((child) => (
                   <option key={child.id} value={child.id} className="bg-surface text-primary">
@@ -170,7 +165,7 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
           <button
             type="button"
             onClick={() => retry()}
-            className="inline-flex items-center gap-2 rounded-2xl border border-border bg-surface px-4 py-2 text-xs font-bold text-primary shadow-sm hover:bg-canvas transition-all cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-2 rounded-3xl bg-surface px-4 py-2 text-xs font-bold text-primary hover:bg-canvas transition cursor-pointer active:scale-[0.98]"
           >
             <RefreshCw size={14} />
             <span>Refresh</span>
@@ -181,7 +176,7 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
       {error && (
         <div
           role="alert"
-          className="flex items-center gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 text-xs font-medium text-rose-600 dark:text-rose-400"
+          className="flex items-center gap-3 rounded-2xl border border-risk/30 bg-risk-soft p-4 text-xs font-medium text-risk"
         >
           <AlertCircle size={18} />
           <span className="flex-1">{error}</span>
@@ -196,7 +191,7 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
       )}
 
       {children.length === 0 && !error && (
-        <div className="rounded-3xl border border-border bg-surface p-10 text-center shadow-card">
+        <div className="rounded-3xl bg-surface p-10 text-center">
           <UserRound className="mx-auto mb-3 text-muted" size={40} />
           <h2 className="text-xl font-bold text-primary">No linked children found</h2>
           <p className="mt-2 text-sm text-secondary max-w-md mx-auto">
@@ -208,8 +203,8 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
       {children.length > 0 && (
         <>
           {selectedChild && (
-            <div className="flex items-center gap-4 rounded-3xl border border-border bg-surface p-5 shadow-card">
-              <div className="rounded-2xl bg-accent-blue-subtle p-3 text-accent-blue">
+            <div className="flex items-center gap-4 rounded-3xl bg-surface p-5">
+              <div className="rounded-2xl bg-accent-soft p-3 text-heading">
                 <UserRound size={26} />
               </div>
               <div>
@@ -226,8 +221,8 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
           )}
 
           {loadingFees ? (
-            <div className="flex min-h-48 items-center justify-center gap-3 rounded-3xl border border-border bg-surface text-secondary shadow-card font-medium">
-              <RefreshCw className="animate-spin text-accent-blue" size={20} />
+            <div className="flex min-h-48 items-center justify-center gap-3 rounded-3xl bg-surface text-secondary font-medium">
+              <RefreshCw className="animate-spin text-link" size={20} />
               <span>Loading fee statements...</span>
             </div>
           ) : feeData ? (
@@ -237,15 +232,15 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-3xl border border-border bg-surface p-6 shadow-card flex flex-col justify-between"
+                  className="rounded-3xl bg-surface p-6 flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-muted uppercase tracking-wider">Total Billed</span>
-                    <div className="p-2 rounded-xl bg-accent-blue-subtle text-accent-blue">
+                    <span className="text-xs font-bold text-muted">Total Billed</span>
+                    <div className="p-2 rounded-xl bg-accent-soft text-heading">
                       <FileText size={18} />
                     </div>
                   </div>
-                  <p className="mt-4 text-3xl font-extrabold text-primary">
+                  <p className="mt-4 text-2xl font-bold text-primary">
                     {currency(totalBilled)}
                   </p>
                   <p className="mt-1 text-xs text-secondary font-medium">Annual tuition &amp; term fees</p>
@@ -254,15 +249,15 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-3xl border border-border bg-surface p-6 shadow-card flex flex-col justify-between"
+                  className="rounded-3xl bg-surface p-6 flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-muted uppercase tracking-wider">Amount Paid</span>
-                    <div className="p-2 rounded-xl bg-accent-green-subtle text-accent-green">
+                    <span className="text-xs font-bold text-muted">Amount Paid</span>
+                    <div className="p-2 rounded-xl bg-ok-soft text-ok">
                       <CheckCircle2 size={18} />
                     </div>
                   </div>
-                  <p className="mt-4 text-3xl font-extrabold text-primary">
+                  <p className="mt-4 text-2xl font-bold text-primary">
                     {currency(totalPaid)}
                   </p>
                   <p className="mt-1 text-xs text-secondary font-medium">Verified receipts collected</p>
@@ -271,15 +266,15 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-3xl border border-border bg-surface p-6 shadow-card flex flex-col justify-between"
+                  className="rounded-3xl bg-surface p-6 flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-muted uppercase tracking-wider">Outstanding Dues</span>
-                    <div className="p-2 rounded-xl bg-accent-amber-subtle text-accent-amber">
+                    <span className="text-xs font-bold text-muted">Outstanding Dues</span>
+                    <div className="p-2 rounded-xl bg-second-soft text-on-second">
                       <Wallet size={18} />
                     </div>
                   </div>
-                  <p className="mt-4 text-3xl font-extrabold text-primary">
+                  <p className="mt-4 text-2xl font-bold text-primary">
                     {currency(outstanding)}
                   </p>
                   <p className="mt-1 text-xs text-secondary font-medium">Pending balance to clear</p>
@@ -287,7 +282,7 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
               </div>
 
               {/* Invoices List */}
-              <section className="overflow-hidden rounded-3xl border border-border bg-surface shadow-card">
+              <section className="overflow-hidden rounded-3xl bg-surface">
                 <div className="border-b border-border p-5">
                   <h2 className="text-base font-bold text-primary">Itemized Invoices</h2>
                   <p className="mt-0.5 text-xs text-muted font-medium">
@@ -297,7 +292,7 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
 
                 {invoices.length === 0 ? (
                   <div className="p-8 text-center text-xs text-muted font-medium">
-                    No invoices found for this student. All dues are clear! 🎉
+                    No invoices found for this student. All dues are clear! 
                   </div>
                 ) : (
                   <div className="divide-y divide-border">
@@ -315,20 +310,20 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
 
                         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 p-4 rounded-2xl bg-canvas border border-border">
                           <div>
-                            <p className="text-[11px] font-bold text-muted uppercase tracking-wider">Total Amount</p>
+                            <p className="text-xs font-bold text-muted">Total Amount</p>
                             <p className="mt-1 text-sm font-bold text-primary">{currency(invoice.totalAmount)}</p>
                           </div>
                           <div>
-                            <p className="text-[11px] font-bold text-muted uppercase tracking-wider">Discount</p>
+                            <p className="text-xs font-bold text-muted">Discount</p>
                             <p className="mt-1 text-sm font-bold text-primary">{currency(invoice.discountAmount)}</p>
                           </div>
                           <div>
-                            <p className="text-[11px] font-bold text-muted uppercase tracking-wider">Paid Amount</p>
-                            <p className="mt-1 text-sm font-bold text-accent-green">{currency(invoice.paidAmount)}</p>
+                            <p className="text-xs font-bold text-muted">Paid Amount</p>
+                            <p className="mt-1 text-sm font-bold text-ok">{currency(invoice.paidAmount)}</p>
                           </div>
                           <div>
-                            <p className="text-[11px] font-bold text-muted uppercase tracking-wider">Remaining Balance</p>
-                            <p className="mt-1 text-sm font-bold text-accent-amber">{currency(invoice.balanceAmount)}</p>
+                            <p className="text-xs font-bold text-muted">Remaining Balance</p>
+                            <p className="mt-1 text-sm font-bold text-on-second">{currency(invoice.balanceAmount)}</p>
                           </div>
                         </div>
 
@@ -339,7 +334,7 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
 
                         {invoice.items.length > 0 && (
                           <div className="rounded-2xl bg-canvas border border-border p-4">
-                            <h4 className="mb-2.5 text-xs font-bold text-primary uppercase tracking-wider">
+                            <h4 className="mb-2.5 text-xs font-bold text-primary">
                               Fee Component Breakdown
                             </h4>
                             <div className="space-y-1.5">
@@ -358,8 +353,8 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
 
                         {invoice.receipts.length > 0 && (
                           <div className="pt-2">
-                            <h4 className="mb-2.5 flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
-                              <CreditCard size={15} className="text-accent-blue" />
+                            <h4 className="mb-2.5 flex items-center gap-2 text-xs font-bold text-primary">
+                              <CreditCard size={15} className="text-link" />
                               Payment Receipts
                             </h4>
                             <div className="space-y-2">
@@ -372,16 +367,16 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
                                     <p className="text-xs font-bold text-primary">
                                       {receipt.receiptNumber || 'Official Receipt'}
                                     </p>
-                                    <p className="mt-0.5 text-[11px] text-muted">
+                                    <p className="mt-0.5 text-xs text-muted">
                                       {receipt.paymentMethod.replaceAll('_', ' ')} · {dateLabel(receipt.paidAt)}
                                     </p>
                                     {receipt.transactionRef && (
-                                      <p className="text-[10px] text-secondary font-medium">
+                                      <p className="text-xs text-secondary font-medium">
                                         Ref: {receipt.transactionRef}
                                       </p>
                                     )}
                                   </div>
-                                  <span className="text-xs font-extrabold text-accent-green">
+                                  <span className="text-xs font-bold text-ok">
                                     {currency(receipt.amount)}
                                   </span>
                                 </div>
@@ -395,8 +390,8 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
                 )}
               </section>
 
-              <div className="flex items-start gap-3 rounded-3xl border border-border bg-surface p-4 text-xs text-secondary shadow-card">
-                <Clock size={16} className="mt-0.5 shrink-0 text-accent-blue" />
+              <div className="flex items-start gap-3 rounded-3xl bg-surface p-4 text-xs text-secondary">
+                <Clock size={16} className="mt-0.5 shrink-0 text-link" />
                 <p>
                   This ledger displays official institutional records. To make an online UPI installment or request a duplicate stamp receipt, visit Delhi Public Academy accounts counter.
                 </p>
@@ -404,7 +399,7 @@ export const ParentFeeLedgerView: React.FC<ParentFeeLedgerViewProps> = ({ user }
             </>
           ) : (
             !error && (
-              <p className="rounded-3xl border border-border bg-surface p-6 text-xs text-muted font-medium shadow-card text-center">
+              <p className="rounded-3xl bg-surface p-6 text-xs text-muted font-medium text-center">
                 Fee details are not available.
               </p>
             )

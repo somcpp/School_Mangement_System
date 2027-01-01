@@ -8,14 +8,11 @@
 import React, { useState } from 'react';
 import { Building2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { useSchools } from '../hooks';
-import { AttendanceReportSection, FeeReportSection, getChartTheme } from '../components/features/reports';
+import { AttendanceReportSection, FeeReportSection } from '../components/features/reports';
 
 export const ReportsPage: React.FC = () => {
   const { user } = useAuth();
-  const { resolvedTheme } = useTheme();
-  const theme = getChartTheme(resolvedTheme === 'dark' ? 'dark' : 'light');
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
   const canView = isSuperAdmin || user?.role === 'SCHOOL_ADMIN';
 
@@ -28,8 +25,8 @@ export const ReportsPage: React.FC = () => {
 
   if (!canView) {
     return (
-      <div className="max-w-xl mx-auto mt-12 bg-surface rounded-3xl p-10 border border-border shadow-card text-center">
-        <h1 className="text-lg font-bold text-primary">Reports are available to school administrators</h1>
+      <div className="max-w-xl mx-auto mt-12 bg-surface rounded-3xl p-10 text-center">
+        <h2 className="text-lg font-bold text-primary">Reports are available to school administrators</h2>
       </div>
     );
   }
@@ -37,19 +34,16 @@ export const ReportsPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Analytics &amp; Institutional Reports</h1>
-          <p className="text-sm text-secondary">Fee collection and attendance compliance from live school records, exportable as CSV.</p>
-        </div>
+        <p className="text-sm text-muted">Fee collection and attendance. Each report can be downloaded.</p>
         {isSuperAdmin && (
-          <label className="flex items-center gap-2 bg-surface border border-border rounded-2xl px-3 py-2 shadow-sm">
+          <label className="flex items-center gap-2 bg-surface rounded-3xl px-3 py-2">
             <Building2 className="w-4 h-4 text-muted" />
             <span className="text-xs font-bold text-muted">School:</span>
             <select
               value={schoolId}
               onChange={(e) => setPickedSchoolId(e.target.value)}
               disabled={!schools.length}
-              className="bg-transparent text-xs font-bold text-primary focus:outline-none cursor-pointer"
+              className="bg-transparent text-xs font-bold text-primary cursor-pointer"
             >
               {schoolsQuery.isLoading && <option>Loading…</option>}
               {schools.map((s) => (
@@ -63,15 +57,17 @@ export const ReportsPage: React.FC = () => {
       </div>
 
       {isSuperAdmin && !schoolsQuery.isLoading && schools.length === 0 ? (
-        <div className="bg-surface rounded-3xl p-10 border border-border shadow-card text-center text-sm text-secondary">
+        <div className="bg-surface rounded-3xl p-10 text-center text-sm text-secondary">
           {schoolsQuery.isError ? 'Could not load school tenants.' : 'No school tenants yet.'}
         </div>
       ) : (
         <>
-          <FeeReportSection schoolId={schoolId} enabled={ready} theme={theme} />
-          <AttendanceReportSection schoolId={schoolId} enabled={ready} theme={theme} />
+          <FeeReportSection schoolId={schoolId} enabled={ready} />
+          <AttendanceReportSection schoolId={schoolId} enabled={ready} />
         </>
       )}
     </div>
   );
 };
+
+export default ReportsPage;

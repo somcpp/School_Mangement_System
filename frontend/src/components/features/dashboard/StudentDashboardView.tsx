@@ -8,12 +8,11 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, BookOpen, ChevronRight, Clock, GraduationCap, MessageSquareQuote, Sparkles } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronRight, Clock, GraduationCap, MessageSquareQuote } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { useTheme } from '../../../context/ThemeContext';
 import { useExams, useMyAssignments, useReportCard, useStudentAttendance, useTimetable } from '../../../hooks';
 import { SCHOOL_DAYS } from '../../../services/timetable.service';
-import { getChartTheme } from '../reports/chartTheme';
+import { axis, CHART, grid, tooltip } from '../reports/chartTheme';
 import { dueLabel, formatDate, isOpenHomework, isUrgent, toHomework } from '../subjects/subjectHelpers';
 
 interface StudentDashboardViewProps {
@@ -43,16 +42,16 @@ const StatCard: React.FC<{
 }> = ({ label, badge, value, hint, onClick }) => (
   <div
     onClick={onClick}
-    className={`bg-surface rounded-3xl p-5 border border-border shadow-card flex flex-col justify-between ${
-      onClick ? 'cursor-pointer hover:border-accent-violet transition-all hover:shadow-md' : ''
+    className={`bg-surface rounded-3xl p-5 flex flex-col justify-between ${
+      onClick ? 'cursor-pointer hover:border-border transition' : ''
     }`}
   >
     <div className="flex items-center justify-between gap-2">
-      <span className="text-xs font-bold text-muted uppercase tracking-wider">{label}</span>
+      <span className="text-xs font-bold text-muted">{label}</span>
       {badge}
     </div>
     <div className="mt-3">
-      <span className="text-3xl font-extrabold text-primary">{value}</span>
+      <span className="text-2xl font-bold text-primary">{value}</span>
       <p className="text-xs text-secondary mt-1 truncate">{hint}</p>
     </div>
   </div>
@@ -60,8 +59,6 @@ const StatCard: React.FC<{
 
 export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user }) => {
   const navigate = useNavigate();
-  const { resolvedTheme } = useTheme();
-  const chartTheme = getChartTheme(resolvedTheme === 'dark' ? 'dark' : 'light');
 
   const studentId: string = user?.studentProfile?.id ?? '';
   const enrollment = user?.studentProfile?.enrollments?.[0];
@@ -123,24 +120,23 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-3xl bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] p-8 text-white shadow-card relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+        className="rounded-3xl bg-second p-8 text-on-second relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
       >
         <div className="relative z-10 space-y-3 max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold text-sky-50">
-            <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/60 text-xs font-semibold text-on-second">
             <span>
               {sectionLabel}
               {enrollment?.rollNumber ? ` • Roll No: ${enrollment.rollNumber}` : ''} • {user?.school?.name || 'SchoolHub'}
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
-            {getTimeGreeting()}, {user?.name || 'Student'}! 📚
+          <h2 className="text-2xl font-bold tracking-tight leading-snug">
+            {getTimeGreeting()}, {user?.name || 'Student'}! 
           </h2>
-          <p className="text-xs sm:text-sm text-sky-50 font-medium">
+          <p className="text-xs sm:text-sm text-on-second font-medium">
             Your timetable, homework deadlines and exam results in one place.
           </p>
           {user?.studentProfile?.admissionNo && (
-            <span className="inline-block bg-white/15 px-3 py-1 rounded-full border border-white/20 text-xs">
+            <span className="inline-block bg-surface/60 px-3 py-1 rounded-full border border-border text-xs">
               Admission No: {user.studentProfile.admissionNo}
             </span>
           )}
@@ -150,16 +146,16 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
           <button
             type="button"
             onClick={() => navigate('/my-subjects')}
-            className="px-5 py-3 rounded-2xl bg-white text-sky-700 font-bold text-xs shadow-md hover:bg-sky-50 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+            className="px-5 py-3 rounded-3xl bg-surface text-link font-bold text-xs hover:bg-accent-soft transition flex items-center gap-2 cursor-pointer active:scale-[0.98]"
           >
             <BookOpen className="w-4 h-4" />
             <span>My Subjects &amp; Homework</span>
           </button>
           {report && (
-            <div className="w-24 h-24 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex flex-col items-center justify-center text-center p-2">
-              <GraduationCap className="w-7 h-7 text-amber-200 mb-0.5" />
+            <div className="w-24 h-24 rounded-2xl bg-surface/60 border border-border flex flex-col items-center justify-center text-center p-2">
+              <GraduationCap className="w-7 h-7 text-on-second mb-0.5" />
               <span className="text-lg font-bold">{report.summary.overallGrade || '—'}</span>
-              <span className="text-[10px] text-sky-50 font-medium truncate max-w-full">{report.exam.name.split(' ')[0]}</span>
+              <span className="text-xs text-on-second font-medium truncate max-w-full">{report.exam.name.split(' ')[0]}</span>
             </div>
           )}
         </div>
@@ -172,8 +168,8 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
           badge={
             hasAttendance && (
               <span
-                className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                  attendance!.percentage >= 75 ? 'bg-accent-green-subtle text-accent-green' : 'bg-accent-rose-subtle text-accent-rose'
+                className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                  attendance!.percentage >= 75 ? 'bg-ok-soft text-ok' : 'bg-risk-soft text-risk'
                 }`}
               >
                 {attendance!.percentage >= 75 ? 'Safe ≥75%' : 'Below 75%'}
@@ -187,7 +183,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
           label="Homework Due"
           badge={
             dueSoon > 0 && (
-              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-accent-amber-subtle text-accent-amber">
+              <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-second-soft text-on-second">
                 {dueSoon} due soon
               </span>
             )
@@ -200,7 +196,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
           label="Upcoming Exam"
           badge={
             upcomingExam && (
-              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-accent-violet-subtle text-accent-violet flex items-center gap-1">
+              <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-second-soft text-on-second flex items-center gap-1">
                 {examDays !== null && examDays > 0 ? `In ${examDays} day${examDays === 1 ? '' : 's'}` : 'Ongoing'}
                 <ChevronRight className="w-3 h-3" />
               </span>
@@ -214,7 +210,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
           label="Latest Result"
           badge={
             report && (
-              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-accent-blue-subtle text-accent-blue">
+              <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-accent-soft text-heading">
                 Grade {report.summary.overallGrade || '—'}
               </span>
             )
@@ -228,7 +224,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Today's schedule */}
-          <div className="bg-surface rounded-3xl p-6 border border-border shadow-card">
+          <div className="bg-surface rounded-3xl p-6">
             <div className="flex items-center justify-between mb-4 gap-3">
               <div>
                 <h3 className="text-base font-bold text-primary">Today’s Period Schedule</h3>
@@ -238,14 +234,14 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
               </div>
               <div className="flex items-center gap-2">
                 {livePeriod && (
-                  <span className="text-xs font-bold text-accent-blue bg-accent-blue-subtle px-3 py-1 rounded-full">
+                  <span className="text-xs font-bold text-heading bg-accent-soft px-3 py-1 rounded-full">
                     Period {livePeriod.period} Ongoing
                   </span>
                 )}
                 <button
                   type="button"
                   onClick={() => navigate('/timetable')}
-                  className="hidden sm:flex items-center gap-1 text-xs font-bold text-accent-blue hover:underline cursor-pointer"
+                  className="hidden sm:flex items-center gap-1 text-xs font-bold text-link hover:underline cursor-pointer"
                 >
                   <span>My Timetable</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -269,18 +265,18 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
                   <div
                     key={p.id}
                     onClick={() => navigate(`/my-subjects/${p.subjectId}`)}
-                    className={`p-3.5 rounded-2xl border transition-all cursor-pointer hover:shadow-sm ${
+                    className={`p-3.5 rounded-2xl border transition cursor-pointer ${
                       p.current
-                        ? 'bg-accent-blue-subtle border-brand-sky text-accent-blue shadow-sm'
+                        ? 'bg-accent-soft border-link text-heading'
                         : 'bg-surface-raised border-border text-secondary hover:bg-surface-raised/70'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] font-bold uppercase tracking-wider">
+                      <span className="text-xs font-bold">
                         Period {p.period} • {p.time}
                       </span>
                       {p.current && (
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-accent-blue text-white">LIVE</span>
+                        <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-accent text-on-accent">LIVE</span>
                       )}
                     </div>
                     <h4 className="font-bold text-sm text-primary">{p.subject}</h4>
@@ -295,7 +291,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
           </div>
 
           {/* Subject marks — single series, so one hue and no legend */}
-          <div className="bg-surface rounded-3xl p-6 border border-border shadow-card">
+          <div className="bg-surface rounded-3xl p-6">
             <div className="flex items-center justify-between mb-6 gap-3">
               <div>
                 <h3 className="text-base font-bold text-primary">Subject-wise Marks (% Score)</h3>
@@ -304,7 +300,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
               <button
                 type="button"
                 onClick={() => navigate('/exams')}
-                className="text-xs font-bold text-accent-blue hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-link hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <span>Full Report Card</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -321,18 +317,15 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
               <div className="h-56" role="img" aria-label="Marks percentage by subject">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={marks} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid vertical={false} stroke={chartTheme.grid} strokeDasharray="3 3" />
-                    <XAxis dataKey="subject" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: chartTheme.axis }} />
-                    <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: chartTheme.axis }} />
+                    <CartesianGrid vertical={false} {...grid} />
+                    <XAxis dataKey="subject" {...axis} />
+                    <YAxis domain={[0, 100]} {...axis} />
                     <Tooltip
-                      cursor={{ fill: chartTheme.grid, opacity: 0.35 }}
+                      {...tooltip}
                       formatter={(v) => [`${v}%`, 'Score']}
                       labelFormatter={(_l, payload) => payload?.[0]?.payload?.name ?? ''}
-                      contentStyle={{ backgroundColor: chartTheme.tooltipBg, borderRadius: 12, border: 'none', fontSize: 12 }}
-                      itemStyle={{ color: chartTheme.tooltipText }}
-                      labelStyle={{ color: chartTheme.tooltipText, fontWeight: 700 }}
                     />
-                    <Bar dataKey="score" fill={chartTheme.series1} radius={[4, 4, 0, 0]} maxBarSize={40} />
+                    <Bar dataKey="score" fill={CHART.second} radius={[4, 4, 0, 0]} maxBarSize={40} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -342,7 +335,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
 
         <div className="space-y-6">
           {/* Homework */}
-          <div className="bg-surface rounded-3xl p-6 border border-border shadow-card">
+          <div className="bg-surface rounded-3xl p-6">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-base font-bold text-primary">Homework &amp; Tasks</h3>
@@ -351,7 +344,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
               <button
                 type="button"
                 onClick={() => navigate('/my-subjects')}
-                className="px-3 py-1.5 rounded-xl bg-accent-blue-subtle text-accent-blue hover:opacity-80 transition-all text-xs font-bold flex items-center gap-1 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-accent-soft text-heading hover:opacity-80 transition text-xs font-bold flex items-center gap-1 cursor-pointer"
               >
                 <span>My Subjects</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -363,7 +356,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
                 Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-20 rounded-2xl bg-surface-raised animate-pulse" />)
               ) : open.length === 0 ? (
                 <div className="py-6 text-center rounded-2xl bg-surface-raised border border-dashed border-border text-xs text-muted">
-                  No pending homework. 🎉
+                  No pending homework. 
                 </div>
               ) : (
                 open.slice(0, 4).map((h) => (
@@ -371,19 +364,19 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
                     type="button"
                     key={h.id}
                     onClick={() => navigate(`/my-subjects/${h.subjectId}`)}
-                    className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
+                    className={`w-full text-left p-3.5 rounded-2xl border transition cursor-pointer ${
                       isUrgent(h)
-                        ? 'bg-amber-50/50 border-amber-200 shadow-sm dark:bg-amber-950/30 dark:border-amber-900'
-                        : 'bg-surface border-border hover:border-accent-blue shadow-sm'
+                        ? 'bg-second-soft border-border'
+                        : 'bg-surface border-border hover:border-link'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-surface-raised text-secondary">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-surface-raised text-secondary">
                         {subjectNameById.get(h.subjectId)}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold flex items-center gap-1 ${
-                          isUrgent(h) ? 'bg-amber-100 text-amber-900' : 'bg-accent-blue-subtle text-accent-blue'
+                        className={`px-2 py-0.5 rounded-full text-xs font-bold flex items-center gap-1 ${
+                          isUrgent(h) ? 'bg-second-soft text-on-second' : 'bg-accent-soft text-heading'
                         }`}
                       >
                         <Clock className="w-2.5 h-2.5" />
@@ -391,7 +384,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
                       </span>
                     </div>
                     <p className="text-xs font-semibold mt-1 text-primary">{h.title}</p>
-                    <span className="text-[10px] text-secondary font-medium mt-1 block">Due {formatDate(h.dueDate)}</span>
+                    <span className="text-xs text-secondary font-medium mt-1 block">Due {formatDate(h.dueDate)}</span>
                   </button>
                 ))
               )}
@@ -399,7 +392,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
           </div>
 
           {/* Real teacher feedback */}
-          <div className="bg-surface rounded-3xl p-6 border border-border shadow-card">
+          <div className="bg-surface rounded-3xl p-6">
             <h3 className="text-base font-bold text-primary mb-3">Teacher Feedback</h3>
             {feedback.length === 0 ? (
               <div className="py-6 text-center rounded-2xl bg-surface-raised border border-dashed border-border text-xs text-muted">
@@ -411,17 +404,17 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ user
                   <div key={h.id} className="p-3.5 rounded-2xl bg-surface-raised border border-border">
                     <div className="flex items-center justify-between mb-1 gap-2">
                       <span className="font-bold text-primary flex items-center gap-1.5">
-                        <MessageSquareQuote className="w-3.5 h-3.5 text-accent-violet" />
+                        <MessageSquareQuote className="w-3.5 h-3.5 text-on-second" />
                         {h.teacherName ?? 'Teacher'} · {subjectNameById.get(h.subjectId)}
                       </span>
                       {h.marksObtained !== undefined && (
-                        <span className="text-[10px] font-bold text-accent-green">
+                        <span className="text-xs font-bold text-ok">
                           {h.marksObtained}/{h.maxMarks}
                         </span>
                       )}
                     </div>
                     <p className="text-secondary leading-relaxed">&ldquo;{h.feedback}&rdquo;</p>
-                    <span className="text-[10px] text-muted mt-1 block">{h.title}</span>
+                    <span className="text-xs text-muted mt-1 block">{h.title}</span>
                   </div>
                 ))}
               </div>

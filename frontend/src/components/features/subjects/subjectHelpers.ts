@@ -1,35 +1,10 @@
 /**
  * @file subjectHelpers.ts
- * @description Pure helpers for the student subjects portal: per-subject colour theme and the
+ * @description Pure helpers for the student's subjects: the
  * homework view-model derived from API assignments (+ the student's own submission).
  */
 
 import type { Assignment } from '../../../types';
-
-// ── Subject colour theme ──────────────────────────────────────────────────────
-// Class names are written out in full so Tailwind can see them at build time.
-export interface SubjectTheme {
-  color: string;
-  gradient: string;
-}
-
-const THEMES: Record<string, SubjectTheme> = {
-  MATH: { color: '#38BDF8', gradient: 'from-sky-400 to-sky-600' },
-  SCI: { color: '#8B5CF6', gradient: 'from-violet-400 to-violet-600' },
-  PHY: { color: '#8B5CF6', gradient: 'from-violet-400 to-violet-600' },
-  CHEM: { color: '#F59E0B', gradient: 'from-amber-400 to-amber-600' },
-  BIO: { color: '#14B8A6', gradient: 'from-teal-400 to-teal-600' },
-  ENG: { color: '#F43F5E', gradient: 'from-rose-400 to-rose-600' },
-  SST: { color: '#F97316', gradient: 'from-orange-400 to-orange-600' },
-  HIN: { color: '#EC4899', gradient: 'from-pink-400 to-pink-600' },
-  CS: { color: '#6366F1', gradient: 'from-indigo-400 to-indigo-600' },
-};
-const DEFAULT_THEME: SubjectTheme = { color: '#3B82F6', gradient: 'from-blue-400 to-blue-600' };
-
-/** "MATH101" / "MATH-10" → "MATH" */
-export const subjectPrefix = (code: string) => code.toUpperCase().replace(/[-\d\s].*$/, '');
-
-export const getSubjectTheme = (code: string): SubjectTheme => THEMES[subjectPrefix(code)] ?? DEFAULT_THEME;
 
 // ── Homework view-model ──────────────────────────────────────────────────────
 export type HomeworkStatus = 'PENDING' | 'OVERDUE' | 'SUBMITTED' | 'GRADED';

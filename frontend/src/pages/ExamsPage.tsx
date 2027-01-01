@@ -25,7 +25,6 @@ import {
   Filter,
   TrendingUp,
   X,
-  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { examService } from '../services';
@@ -203,14 +202,14 @@ export const ExamsPage: React.FC = () => {
   // Helper: CBSE 9-Point Grading Scale
   const getCbseGrade = (marks: number, max: number = 100) => {
     const pct = (marks / max) * 100;
-    if (pct >= 91) return { grade: 'A1', color: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30' };
-    if (pct >= 81) return { grade: 'A2', color: 'bg-green-500/15 text-green-600 border-green-500/30' };
-    if (pct >= 71) return { grade: 'B1', color: 'bg-sky-500/15 text-sky-600 border-sky-500/30' };
-    if (pct >= 61) return { grade: 'B2', color: 'bg-blue-500/15 text-blue-600 border-blue-500/30' };
-    if (pct >= 51) return { grade: 'C1', color: 'bg-amber-500/15 text-amber-600 border-amber-500/30' };
-    if (pct >= 41) return { grade: 'C2', color: 'bg-orange-500/15 text-orange-600 border-orange-500/30' };
-    if (pct >= 33) return { grade: 'D', color: 'bg-yellow-500/15 text-yellow-600 border-yellow-500/30' };
-    return { grade: 'E (Needs Improvement)', color: 'bg-rose-500/15 text-rose-600 border-rose-500/30' };
+    if (pct >= 91) return { grade: 'A1', color: 'bg-ok-soft text-ok border-ok/30' };
+    if (pct >= 81) return { grade: 'A2', color: 'bg-ok-soft text-ok border-ok/30' };
+    if (pct >= 71) return { grade: 'B1', color: 'bg-accent-soft text-heading border-border' };
+    if (pct >= 61) return { grade: 'B2', color: 'bg-accent-soft text-heading border-border' };
+    if (pct >= 51) return { grade: 'C1', color: 'bg-second-soft text-on-second border-border' };
+    if (pct >= 41) return { grade: 'C2', color: 'bg-second-soft text-on-second border-border' };
+    if (pct >= 33) return { grade: 'D', color: 'bg-second-soft text-on-second border-border' };
+    return { grade: 'E (Needs Improvement)', color: 'bg-risk-soft text-risk border-risk/30' };
   };
 
   // Handle Marks Submission
@@ -278,16 +277,16 @@ export const ExamsPage: React.FC = () => {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className={`fixed top-6 right-6 z-50 p-4 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold border ${
+            className={`fixed top-6 right-6 z-50 p-4 rounded-2xl shadow-float flex items-center gap-3 text-sm font-semibold border ${
               toastMessage.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                : 'bg-rose-50 text-rose-800 border-rose-200'
+                ? 'bg-ok-soft text-ok border-ok/30'
+                : 'bg-risk-soft text-risk border-risk/30'
             }`}
           >
             {toastMessage.type === 'success' ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-ok shrink-0" />
             ) : (
-              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+              <AlertCircle className="w-5 h-5 text-risk shrink-0" />
             )}
             <span>{toastMessage.text}</span>
           </motion.div>
@@ -296,25 +295,13 @@ export const ExamsPage: React.FC = () => {
 
       {/* Top Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-extrabold text-primary tracking-tight">
-              Examinations & CBSE Report Cards
-            </h1>
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-brand-sky-subtle text-accent-blue border border-brand-sky/30">
-              CBSE Evaluation System
-            </span>
-          </div>
-          <p className="text-sm text-secondary mt-1">
-            Manage exam date sheets, record subject marks with instant grading, and print official report cards.
-          </p>
-        </div>
+        <p className="text-sm text-muted">Date sheets, marks and report cards.</p>
 
         {isAdmin && (
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowCreateExamModal(true)}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-accent-blue text-white font-bold text-sm shadow-md hover:bg-brand-sky-dark transition-all transform active:scale-95"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-on-accent font-bold text-sm hover:brightness-95 transition transform active:scale-[0.98]"
             >
               <Plus className="w-4 h-4" />
               <span>Create New Exam</span>
@@ -324,7 +311,7 @@ export const ExamsPage: React.FC = () => {
       </div>
 
       {loadError && (
-        <div className="p-4 rounded-2xl bg-accent-rose-subtle border border-border text-accent-rose text-xs font-bold flex items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-risk-soft border border-border text-risk text-xs font-bold flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             {loadError}
@@ -333,7 +320,7 @@ export const ExamsPage: React.FC = () => {
             type="button"
             onClick={retryLoad}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border text-primary hover:bg-surface-raised transition-all cursor-pointer active:scale-95 disabled:opacity-60"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border text-primary hover:bg-surface-raised transition cursor-pointer active:scale-[0.98] disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Retry
@@ -342,51 +329,51 @@ export const ExamsPage: React.FC = () => {
       )}
       {loading && !loadError && (
         <div className="h-1 w-full rounded-full bg-surface-raised overflow-hidden" aria-busy="true">
-          <div className="h-full w-1/3 bg-accent-blue/60 animate-pulse rounded-full" />
+          <div className="h-full w-1/3 bg-accent animate-pulse rounded-full" />
         </div>
       )}
 
       {/* KPI Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-surface border border-border shadow-card flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-accent-blue-subtle text-accent-blue flex items-center justify-center font-bold">
+        <div className="p-5 rounded-3xl bg-surface flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-accent-soft text-heading flex items-center justify-center font-bold">
             <Award className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs text-muted font-bold block uppercase tracking-wider">Total Exams</span>
-            <span className="text-2xl font-black text-primary">{exams.length || 3}</span>
+            <span className="text-xs text-muted font-bold block">Total Exams</span>
+            <span className="text-2xl font-bold text-primary">{exams.length || 3}</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-3xl bg-surface border border-border shadow-card flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center font-bold">
+        <div className="p-5 rounded-3xl bg-surface flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-ok-soft text-ok flex items-center justify-center font-bold">
             <Calendar className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs text-muted font-bold block uppercase tracking-wider">Scheduled Subjects</span>
-            <span className="text-2xl font-black text-primary">
+            <span className="text-xs text-muted font-bold block">Scheduled Subjects</span>
+            <span className="text-2xl font-bold text-primary">
               {exams.reduce((acc, curr) => acc + (curr._count?.subjects ?? curr.subjects?.length ?? 0), 0)}
             </span>
           </div>
         </div>
 
-        <div className="p-5 rounded-3xl bg-surface border border-border shadow-card flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-600 flex items-center justify-center font-bold">
+        <div className="p-5 rounded-3xl bg-surface flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-second-soft text-on-second flex items-center justify-center font-bold">
             <TrendingUp className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs text-muted font-bold block uppercase tracking-wider">Grading Standard</span>
-            <span className="text-sm font-black text-primary">CBSE 9-Point Scale</span>
+            <span className="text-xs text-muted font-bold block">Grading Standard</span>
+            <span className="text-sm font-bold text-primary">CBSE 9-Point Scale</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-3xl bg-surface border border-border shadow-card flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-purple-500/15 text-purple-600 flex items-center justify-center font-bold">
+        <div className="p-5 rounded-3xl bg-surface flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-second-soft text-on-second flex items-center justify-center font-bold">
             <FileText className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs text-muted font-bold block uppercase tracking-wider">Report Cards</span>
-            <span className="text-sm font-black text-primary">1-Click PDF Ready</span>
+            <span className="text-xs text-muted font-bold block">Report Cards</span>
+            <span className="text-sm font-bold text-primary">1-Click PDF Ready</span>
           </div>
         </div>
       </div>
@@ -395,9 +382,9 @@ export const ExamsPage: React.FC = () => {
       <div className="flex items-center gap-2 border-b border-border pb-3 overflow-x-auto">
         <button
           onClick={() => setActiveTab('exams')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition ${
             activeTab === 'exams'
-              ? 'bg-accent-blue text-white shadow-md'
+              ? 'bg-accent text-on-accent'
               : 'text-secondary hover:text-primary hover:bg-surface-raised'
           }`}
         >
@@ -408,9 +395,9 @@ export const ExamsPage: React.FC = () => {
         {isTeacher && (
           <button
             onClick={() => setActiveTab('marks')}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition-all ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition ${
               activeTab === 'marks'
-                ? 'bg-accent-blue text-white shadow-md'
+                ? 'bg-accent text-on-accent'
                 : 'text-secondary hover:text-primary hover:bg-surface-raised'
             }`}
           >
@@ -430,9 +417,9 @@ export const ExamsPage: React.FC = () => {
               }
             }
           }}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition ${
             activeTab === 'reportCards'
-              ? 'bg-accent-blue text-white shadow-md'
+              ? 'bg-accent text-on-accent'
               : 'text-secondary hover:text-primary hover:bg-surface-raised'
           }`}
         >
@@ -448,19 +435,19 @@ export const ExamsPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Exam Terms Column */}
           <div className="space-y-4">
-            <h2 className="text-base font-extrabold text-primary flex items-center justify-between">
+            <h2 className="text-base font-bold text-primary flex items-center justify-between">
               <span>Exam Terms</span>
               <span className="text-xs text-muted font-semibold">{exams.length} Configured</span>
             </h2>
 
             {exams.length === 0 ? (
-              <div className="p-8 text-center bg-surface rounded-3xl border border-border text-muted">
+              <div className="p-8 text-center bg-surface rounded-3xl text-muted">
                 <Calendar className="w-8 h-8 mx-auto mb-2 opacity-50" />
                 <p className="text-xs font-semibold">No exams configured yet.</p>
                 {isAdmin && (
                   <button
                     onClick={() => setShowCreateExamModal(true)}
-                    className="mt-3 text-xs text-accent-blue font-bold hover:underline"
+                    className="mt-3 text-xs text-link font-bold hover:underline"
                   >
                     + Create First Exam Term
                   </button>
@@ -471,29 +458,29 @@ export const ExamsPage: React.FC = () => {
                 <div
                   key={exam.id}
                   onClick={() => setSelectedExam(exam)}
-                  className={`p-5 rounded-3xl border transition-all cursor-pointer ${
+                  className={`p-5 rounded-3xl border transition cursor-pointer ${
                     selectedExam?.id === exam.id
-                      ? 'bg-surface border-accent-blue ring-2 ring-accent-blue/20 shadow-md'
+                      ? 'bg-surface border-link ring-2 ring-link'
                       : 'bg-surface hover:bg-surface-raised border-border'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-accent-blue-subtle text-accent-blue">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-soft text-heading">
                       {exam.term || 'Term 1'}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                         exam.status === 'ONGOING'
-                          ? 'bg-emerald-500/15 text-emerald-600'
+                          ? 'bg-ok-soft text-ok'
                           : exam.status === 'COMPLETED'
-                          ? 'bg-purple-500/15 text-purple-600'
-                          : 'bg-amber-500/15 text-amber-600'
+                          ? 'bg-second-soft text-on-second'
+                          : 'bg-second-soft text-on-second'
                       }`}
                     >
                       {exam.status}
                     </span>
                   </div>
-                  <h3 className="font-extrabold text-primary text-base">{exam.name}</h3>
+                  <h3 className="font-bold text-primary text-base">{exam.name}</h3>
                   <div className="mt-3 flex items-center justify-between text-xs text-muted">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" />
@@ -508,13 +495,13 @@ export const ExamsPage: React.FC = () => {
 
           {/* Date Sheet Details Column */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="bg-surface rounded-3xl p-6 border border-border shadow-card">
+            <div className="bg-surface rounded-3xl p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                  <span className="text-xs font-bold text-muted">
                     {selectedExam?.academicYear?.name || 'Academic Session 2026-27'}
                   </span>
-                  <h2 className="text-xl font-extrabold text-primary mt-0.5">
+                  <h2 className="text-xl font-bold text-primary mt-0.5">
                     {selectedExam?.name || 'Date Sheet & Syllabus Schedule'}
                   </h2>
                 </div>
@@ -522,7 +509,7 @@ export const ExamsPage: React.FC = () => {
                 {isAdmin && selectedExam && (
                   <button
                     onClick={() => setShowAddSubjectModal(true)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-accent-blue-subtle text-accent-blue font-bold text-xs hover:bg-brand-sky/20 transition-all"
+                    className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-accent-soft text-heading font-bold text-xs hover:bg-accent-soft transition"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Subject to Date Sheet</span>
@@ -534,7 +521,7 @@ export const ExamsPage: React.FC = () => {
               <div className="mt-6 overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-border text-muted text-xs font-bold uppercase tracking-wider">
+                    <tr className="border-b border-border text-muted text-xs font-bold">
                       <th className="pb-3 px-3">Date</th>
                       <th className="pb-3 px-3">Subject & Code</th>
                       <th className="pb-3 px-3">Class</th>
@@ -555,10 +542,10 @@ export const ExamsPage: React.FC = () => {
                             })}
                           </td>
                           <td className="py-4 px-3">
-                            <span className="font-extrabold text-primary block">
+                            <span className="font-bold text-primary block">
                               {sub.subject?.name || 'Subject'}
                             </span>
-                            <span className="text-[10px] text-muted font-mono">{sub.subject?.code}</span>
+                            <span className="text-xs text-muted">{sub.subject?.code}</span>
                           </td>
                           <td className="py-4 px-3 font-semibold text-secondary">
                             {sub.class?.name || 'Class 10'}
@@ -571,7 +558,7 @@ export const ExamsPage: React.FC = () => {
                             <span className="text-muted"> / {Number(sub.passMarks)}</span>
                           </td>
                           <td className="py-4 px-3 text-right">
-                            <span className="px-2 py-0.5 rounded-md bg-surface-raised border border-border text-[11px] font-bold text-secondary">
+                            <span className="px-2 py-0.5 rounded-md bg-surface-raised border border-border text-xs font-bold text-secondary">
                               {sub.roomNumber || 'Hall A'}
                             </span>
                           </td>
@@ -595,7 +582,7 @@ export const ExamsPage: React.FC = () => {
                           {isAdmin && (
                             <button
                               onClick={() => setShowAddSubjectModal(true)}
-                              className="mt-2 text-accent-blue font-bold hover:underline"
+                              className="mt-2 text-link font-bold hover:underline"
                             >
                               + Add first subject to date sheet
                             </button>
@@ -615,10 +602,10 @@ export const ExamsPage: React.FC = () => {
       {/* TAB 2: MARKS ENTRY GRID                                                  */}
       {/* ========================================================================= */}
       {activeTab === 'marks' && isTeacher && (
-        <div className="bg-surface rounded-3xl p-6 sm:p-8 border border-border shadow-card space-y-6">
+        <div className="bg-surface rounded-3xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
             <div>
-              <h2 className="text-xl font-extrabold text-primary">Subject Teacher Marks Entry Grid</h2>
+              <h2 className="text-xl font-bold text-primary">Subject Teacher Marks Entry Grid</h2>
               <p className="text-xs text-secondary mt-0.5">
                 Record student scores. Instant CBSE 9-point grade calculation and validation.
               </p>
@@ -626,7 +613,7 @@ export const ExamsPage: React.FC = () => {
             <button
               onClick={handleSubmitMarks}
               disabled={submittingMarks}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-md hover:bg-emerald-700 transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-ok text-on-status font-bold text-xs hover:bg-ok transition disabled:opacity-50"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>{submittingMarks ? 'Saving Marks...' : 'Save & Lock Marks'}</span>
@@ -636,7 +623,7 @@ export const ExamsPage: React.FC = () => {
           {/* Filter Bar */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-surface-raised border border-border">
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-muted block mb-1">
+              <label className="text-xs font-bold text-muted block mb-1">
                 Select Exam
               </label>
               <select
@@ -653,7 +640,7 @@ export const ExamsPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-muted block mb-1">
+              <label className="text-xs font-bold text-muted block mb-1">
                 Select Class
               </label>
               <select
@@ -670,7 +657,7 @@ export const ExamsPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-muted block mb-1">
+              <label className="text-xs font-bold text-muted block mb-1">
                 Select Subject
               </label>
               <select
@@ -687,7 +674,7 @@ export const ExamsPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-muted block mb-1">
+              <label className="text-xs font-bold text-muted block mb-1">
                 Max Marks
               </label>
               <input
@@ -703,7 +690,7 @@ export const ExamsPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-border text-muted text-xs font-bold uppercase tracking-wider">
+                <tr className="border-b border-border text-muted text-xs font-bold">
                   <th className="pb-3 px-4">Roll</th>
                   <th className="pb-3 px-4">Student Name</th>
                   <th className="pb-3 px-4">Marks Obtained (Max: {marksMaxScore})</th>
@@ -735,7 +722,7 @@ export const ExamsPage: React.FC = () => {
                       </td>
                       <td className="py-3 px-4">
                         {gradeInfo ? (
-                          <span className={`px-3 py-1 rounded-full text-xs font-extrabold border ${gradeInfo.color}`}>
+                          <span className={`px-3 py-1 rounded-full text-xs font-bold border ${gradeInfo.color}`}>
                             {gradeInfo.grade}
                           </span>
                         ) : (
@@ -767,10 +754,10 @@ export const ExamsPage: React.FC = () => {
       {/* TAB 3: CBSE REPORT CARD GENERATOR                                        */}
       {/* ========================================================================= */}
       {activeTab === 'reportCards' && (
-        <div className="bg-surface rounded-3xl p-6 sm:p-8 border border-border shadow-card space-y-6">
+        <div className="bg-surface rounded-3xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
             <div>
-              <h2 className="text-xl font-extrabold text-primary">
+              <h2 className="text-xl font-bold text-primary">
                 {isStudent ? 'My CBSE Academic Progress Report Card' : 'CBSE Format Student Report Card Generator'}
               </h2>
               <p className="text-xs text-secondary mt-0.5">
@@ -792,7 +779,7 @@ export const ExamsPage: React.FC = () => {
                       handleGenerateReportCard(myStudentId, newExamId);
                     }
                   }}
-                  className="px-3 py-2 bg-surface border border-border rounded-xl text-xs font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-brand-sky"
+                  className="px-3 py-2 bg-surface border border-border rounded-xl text-xs font-semibold text-primary"
                 >
                   {exams.map((e) => (
                     <option key={e.id} value={e.id}>
@@ -808,7 +795,7 @@ export const ExamsPage: React.FC = () => {
           {!isStudent && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-surface-raised border border-border">
               <div>
-                <label className="text-[10px] font-bold uppercase tracking-wider text-muted block mb-1">
+                <label className="text-xs font-bold text-muted block mb-1">
                   Select Exam Term
                 </label>
                 <select
@@ -826,7 +813,7 @@ export const ExamsPage: React.FC = () => {
 
               <div className="sm:col-span-2 flex items-end gap-3">
                 <div className="flex-1">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-muted block mb-1">
+                  <label className="text-xs font-bold text-muted block mb-1">
                     Select Student
                   </label>
                   <select
@@ -845,7 +832,7 @@ export const ExamsPage: React.FC = () => {
                 <button
                   onClick={() => handleGenerateReportCard(reportSearchStudentId, marksExamId)}
                   disabled={loadingReportCard}
-                  className="px-6 py-2 rounded-xl bg-accent-blue text-white font-bold text-xs shadow-md hover:bg-brand-sky-dark transition-all disabled:opacity-50 shrink-0"
+                  className="px-6 py-2 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 transition disabled:opacity-50 shrink-0"
                 >
                   {loadingReportCard ? 'Generating...' : 'View Report Card'}
                 </button>
@@ -855,16 +842,16 @@ export const ExamsPage: React.FC = () => {
 
           {/* Loading Indicator */}
           {loadingReportCard && (
-            <div className="p-12 text-center bg-surface-raised rounded-3xl border border-border">
-              <div className="w-8 h-8 border-4 border-accent-blue border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="p-12 text-center bg-surface-raised rounded-3xl">
+              <div className="w-8 h-8 border-4 border-link border-t-transparent rounded-full animate-spin mx-auto mb-3" />
               <p className="text-xs font-bold text-muted">Generating CBSE Report Card...</p>
             </div>
           )}
 
           {/* Empty State when no report card loaded */}
           {!loadingReportCard && !reportCardModalData && (
-            <div className="p-12 text-center bg-surface rounded-3xl border border-border text-muted space-y-2">
-              <Award className="w-10 h-10 mx-auto text-accent-blue/50" />
+            <div className="p-12 text-center bg-surface rounded-3xl text-muted space-y-2">
+              <Award className="w-10 h-10 mx-auto text-link" />
               <h4 className="text-sm font-bold text-primary">No Report Card Available Yet</h4>
               <p className="text-xs text-secondary max-w-md mx-auto">
                 {isStudent
@@ -876,90 +863,90 @@ export const ExamsPage: React.FC = () => {
 
           {/* Printable Report Card Preview */}
           {reportCardModalData ? (
-            <div className="p-8 sm:p-12 rounded-3xl bg-white border border-slate-200 text-slate-800 shadow-xl space-y-8 font-sans print:m-0 print:p-0">
+            <div className="p-8 sm:p-12 rounded-3xl bg-surface text-primary shadow-float space-y-8 font-sans print:m-0 print:p-0">
               {/* Header */}
-              <div className="text-center border-b-2 border-slate-900 pb-6">
-                <div className="w-16 h-16 mx-auto mb-2 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-black text-2xl shadow-md">
+              <div className="text-center border-b-2 border-border pb-6">
+                <div className="w-16 h-16 mx-auto mb-2 rounded-2xl bg-accent text-on-accent flex items-center justify-center font-bold text-2xl">
                   SH
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-slate-900">
+                <h2 className="text-2xl font-bold text-primary">
                   {reportCardModalData.school.name || 'DELHI PUBLIC ACADEMY'}
-                </h1>
-                <p className="text-xs font-semibold text-slate-600 mt-1">
+                </h2>
+                <p className="text-xs font-semibold text-muted mt-1">
                   Affiliated to Central Board of Secondary Education (CBSE), New Delhi • Affiliation No:{' '}
                   {reportCardModalData.school.affiliationNo || 'CBSE/AFF/2026/9102'}
                 </p>
-                <div className="inline-block mt-3 px-4 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-bold border border-blue-200 uppercase tracking-widest">
+                <div className="inline-block mt-3 px-4 py-1 rounded-full bg-accent-soft text-heading text-xs font-bold border border-border">
                   Academic Progress Report Card • {reportCardModalData.exam.name}
                 </div>
               </div>
 
               {/* Student Bio Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs bg-slate-50 p-5 rounded-2xl border border-slate-200">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs bg-surface-raised p-5 rounded-2xl border border-border">
                 <div>
-                  <span className="text-slate-400 font-bold block uppercase text-[10px]">Student Name</span>
-                  <span className="font-extrabold text-slate-900 text-sm">{reportCardModalData.student.name}</span>
+                  <span className="text-muted font-bold block text-xs">Student Name</span>
+                  <span className="font-bold text-primary text-sm">{reportCardModalData.student.name}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 font-bold block uppercase text-[10px]">Admission No</span>
-                  <span className="font-mono font-bold text-slate-800">{reportCardModalData.student.admissionNo}</span>
+                  <span className="text-muted font-bold block text-xs">Admission No</span>
+                  <span className="font-bold text-primary">{reportCardModalData.student.admissionNo}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 font-bold block uppercase text-[10px]">Class & Section</span>
-                  <span className="font-bold text-slate-800">
+                  <span className="text-muted font-bold block text-xs">Class & Section</span>
+                  <span className="font-bold text-primary">
                     {reportCardModalData.student.className} - {reportCardModalData.student.sectionName}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 font-bold block uppercase text-[10px]">Roll Number</span>
-                  <span className="font-bold text-slate-800">{reportCardModalData.student.rollNumber || '01'}</span>
+                  <span className="text-muted font-bold block text-xs">Roll Number</span>
+                  <span className="font-bold text-primary">{reportCardModalData.student.rollNumber || '01'}</span>
                 </div>
               </div>
 
               {/* Scholastic Marks Table */}
               <div>
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3">
+                <h3 className="text-xs font-bold text-primary mb-3">
                   Part 1: Scholastic Performance
                 </h3>
-                <table className="w-full text-left border-collapse border border-slate-300 text-xs">
+                <table className="w-full text-left border-collapse border border-border text-xs">
                   <thead>
-                    <tr className="bg-slate-100 border-b border-slate-300 text-slate-700 font-bold">
-                      <th className="p-3 border-r border-slate-300">Subject</th>
-                      <th className="p-3 border-r border-slate-300 text-center">Max Marks</th>
-                      <th className="p-3 border-r border-slate-300 text-center">Pass Marks</th>
-                      <th className="p-3 border-r border-slate-300 text-center">Marks Obtained</th>
-                      <th className="p-3 border-r border-slate-300 text-center">Grade</th>
+                    <tr className="bg-surface-raised border-b border-border text-primary font-bold">
+                      <th className="p-3 border-r border-border">Subject</th>
+                      <th className="p-3 border-r border-border text-center">Max Marks</th>
+                      <th className="p-3 border-r border-border text-center">Pass Marks</th>
+                      <th className="p-3 border-r border-border text-center">Marks Obtained</th>
+                      <th className="p-3 border-r border-border text-center">Grade</th>
                       <th className="p-3">Remarks</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-border">
                     {reportCardModalData.results.map((res, i) => (
-                      <tr key={i} className="hover:bg-slate-50">
-                        <td className="p-3 border-r border-slate-300 font-bold text-slate-900">
+                      <tr key={i} className="hover:bg-surface-raised">
+                        <td className="p-3 border-r border-border font-bold text-primary">
                           {res.subjectName} ({res.subjectCode})
                         </td>
-                        <td className="p-3 border-r border-slate-300 text-center text-slate-600">{res.maxMarks}</td>
-                        <td className="p-3 border-r border-slate-300 text-center text-slate-600">{res.passMarks}</td>
-                        <td className="p-3 border-r border-slate-300 text-center font-extrabold text-slate-900">
+                        <td className="p-3 border-r border-border text-center text-muted">{res.maxMarks}</td>
+                        <td className="p-3 border-r border-border text-center text-muted">{res.passMarks}</td>
+                        <td className="p-3 border-r border-border text-center font-bold text-primary">
                           {res.marksObtained}
                         </td>
-                        <td className="p-3 border-r border-slate-300 text-center font-black text-blue-600">
+                        <td className="p-3 border-r border-border text-center font-bold text-link">
                           {res.grade}
                         </td>
-                        <td className="p-3 text-slate-600">{res.remarks || 'Consistent performance'}</td>
+                        <td className="p-3 text-muted">{res.remarks || 'Consistent performance'}</td>
                       </tr>
                     ))}
-                    <tr className="bg-slate-100 font-extrabold text-slate-900">
-                      <td className="p-3 border-r border-slate-300">Grand Total</td>
-                      <td className="p-3 border-r border-slate-300 text-center">{reportCardModalData.summary.totalMaxMarks}</td>
-                      <td className="p-3 border-r border-slate-300 text-center">—</td>
-                      <td className="p-3 border-r border-slate-300 text-center text-blue-700">
+                    <tr className="bg-surface-raised font-bold text-primary">
+                      <td className="p-3 border-r border-border">Grand Total</td>
+                      <td className="p-3 border-r border-border text-center">{reportCardModalData.summary.totalMaxMarks}</td>
+                      <td className="p-3 border-r border-border text-center">—</td>
+                      <td className="p-3 border-r border-border text-center text-link">
                         {reportCardModalData.summary.totalMarksObtained}
                       </td>
-                      <td className="p-3 border-r border-slate-300 text-center text-blue-700">
+                      <td className="p-3 border-r border-border text-center text-link">
                         {reportCardModalData.summary.overallGrade}
                       </td>
-                      <td className="p-3 font-black text-emerald-600">
+                      <td className="p-3 font-bold text-ok">
                         {reportCardModalData.summary.status} ({reportCardModalData.summary.overallPercentage.toFixed(1)}%)
                       </td>
                     </tr>
@@ -968,19 +955,19 @@ export const ExamsPage: React.FC = () => {
               </div>
 
               {/* Signatures */}
-              <div className="pt-16 grid grid-cols-3 gap-8 text-center text-xs text-slate-600 font-bold">
-                <div className="border-t border-slate-400 pt-2">Class Teacher Signature</div>
-                <div className="border-t border-slate-400 pt-2">Examination In-Charge</div>
-                <div className="border-t border-slate-400 pt-2 font-black text-slate-900">
+              <div className="pt-16 grid grid-cols-3 gap-8 text-center text-xs text-muted font-bold">
+                <div className="border-t border-border pt-2">Class Teacher Signature</div>
+                <div className="border-t border-border pt-2">Examination In-Charge</div>
+                <div className="border-t border-border pt-2 font-bold text-primary">
                   Principal Signature & School Seal
                 </div>
               </div>
 
               {/* Print Action Bar */}
-              <div className="pt-6 border-t border-slate-200 flex items-center justify-end gap-3 print:hidden">
+              <div className="pt-6 border-t border-border flex items-center justify-end gap-3 print:hidden">
                 <button
                   onClick={() => window.print()}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-xs shadow-md hover:bg-slate-800 transition-all"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-strong text-on-strong font-bold text-xs hover:bg-strong transition"
                 >
                   <Printer className="w-4 h-4" />
                   <span>Print Official Report Card</span>
@@ -988,8 +975,8 @@ export const ExamsPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="p-12 text-center text-muted bg-surface-raised rounded-3xl border border-dashed border-border">
-              <Award className="w-10 h-10 mx-auto mb-2 opacity-40 text-accent-blue" />
+            <div className="p-12 text-center text-muted bg-surface-raised rounded-3xl border-dashed">
+              <Award className="w-10 h-10 mx-auto mb-2 opacity-40 text-link" />
               <p className="font-semibold text-sm">Select a student and click "View Report Card" to generate.</p>
             </div>
           )}
@@ -1000,14 +987,14 @@ export const ExamsPage: React.FC = () => {
       {/* MODAL 1: CREATE EXAM                                                     */}
       {/* ========================================================================= */}
       {showCreateExamModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-backdrop">
           <motion.div
             initial={{ scale: 0.98, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-lg bg-surface rounded-3xl p-6 sm:p-8 border border-border shadow-2xl space-y-6"
+            className="w-full max-w-lg bg-surface rounded-3xl p-6 sm:p-8 shadow-float space-y-6"
           >
             <div className="flex items-center justify-between pb-4 border-b border-border">
-              <h3 className="text-lg font-extrabold text-primary">Create Examination Term</h3>
+              <h3 className="text-lg font-bold text-primary">Create Examination Term</h3>
               <button
                 onClick={() => setShowCreateExamModal(false)}
                 className="w-8 h-8 rounded-full bg-surface-raised flex items-center justify-center text-muted hover:text-primary"
@@ -1107,7 +1094,7 @@ export const ExamsPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-2xl bg-accent-blue text-white font-bold text-xs shadow-md hover:bg-brand-sky-dark transition-all"
+                  className="px-5 py-2 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 transition"
                 >
                   Save Exam
                 </button>
@@ -1121,15 +1108,15 @@ export const ExamsPage: React.FC = () => {
       {/* MODAL 2: ADD SUBJECT TO DATE SHEET                                       */}
       {/* ========================================================================= */}
       {showAddSubjectModal && selectedExam && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-backdrop">
           <motion.div
             initial={{ scale: 0.98, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-lg bg-surface rounded-3xl p-6 sm:p-8 border border-border shadow-2xl space-y-6"
+            className="w-full max-w-lg bg-surface rounded-3xl p-6 sm:p-8 shadow-float space-y-6"
           >
             <div className="flex items-center justify-between pb-4 border-b border-border">
               <div>
-                <h3 className="text-lg font-extrabold text-primary">Schedule Subject in Date Sheet</h3>
+                <h3 className="text-lg font-bold text-primary">Schedule Subject in Date Sheet</h3>
                 <p className="text-xs text-muted">{selectedExam.name}</p>
               </div>
               <button
@@ -1266,7 +1253,7 @@ export const ExamsPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-2xl bg-accent-blue text-white font-bold text-xs shadow-md hover:bg-brand-sky-dark transition-all"
+                  className="px-5 py-2 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 transition"
                 >
                   Add to Schedule
                 </button>
@@ -1278,3 +1265,5 @@ export const ExamsPage: React.FC = () => {
     </div>
   );
 };
+
+export default ExamsPage;
