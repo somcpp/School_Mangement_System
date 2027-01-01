@@ -4,7 +4,7 @@ The only plan. It replaces every earlier roadmap, tracker and handover. Updated 
 
 **Goal:** a project that holds up when someone clicks anything and asks anything. Every screen is real, safe, and pleasant to use.
 
-**Status:** step 0 in progress.
+**Status:** step 0 done, step 1 in progress.
 
 ## How it is ordered
 
@@ -31,7 +31,7 @@ Branches: `docs/one-plan`, `feat/phase-1-real-data`, `chore/local-setup`
 - [x] Start database migrations
 - [x] Demo data worth showing: two schools, 294 students, 60 school days of attendance, exams, homework and fees
 - [x] Update packages with known security problems, and remove unused ones. Four warnings remain inside the Prisma command-line tool, for a MySQL driver and a helper library; the fix needs Prisma 8
-- [ ] Delete old merged branches
+- [x] Delete old merged branches
 
 ## Step 1. Make it safe
 Branch: `fix/security`
