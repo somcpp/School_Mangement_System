@@ -26,11 +26,11 @@ Branches: `docs/one-plan`, `feat/phase-1-real-data`, `chore/local-setup`
 
 - [x] One plan, one set of rules, old documents removed
 - [x] Bring in pull request #7. It removes most sample data, limits students and parents to their own records, and makes payments safer. All 71 tests pass, and every page was opened as all five roles on a local database
-- [ ] Local database for development and tests, so the shared online one is never touched
-- [ ] Tests never read the real `.env`
-- [ ] Start database migrations
-- [ ] Demo data worth showing: two schools, several classes, a few weeks of attendance, marks and fees
-- [ ] Update packages with known security problems, and remove unused ones
+- [x] Local database for development and tests, so the shared online one is never touched
+- [x] Tests never read the real `.env`
+- [x] Start database migrations
+- [x] Demo data worth showing: two schools, 294 students, 60 school days of attendance, exams, homework and fees
+- [x] Update packages with known security problems, and remove unused ones. Four warnings remain inside the Prisma command-line tool, for a MySQL driver and a helper library; the fix needs Prisma 8
 - [ ] Delete old merged branches
 
 ## Step 1. Make it safe
@@ -222,3 +222,4 @@ Branch: `chore/final`
 Newest first. One line per merged branch.
 
 - **1 Jan 2027:** one plan, product and design documents. Thirteen outdated documents removed.
+- **1 Jan 2027:** pull request #7 merged. Local database, first migration, demo data and package updates done.
