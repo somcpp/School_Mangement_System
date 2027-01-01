@@ -21,6 +21,7 @@ const LandingPage = lazy(() => import('./pages/LandingPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const StudentsPage = lazy(() => import('./pages/StudentsPage'));
 const TeachersPage = lazy(() => import('./pages/TeachersPage'));
+const TeacherPage = lazy(() => import('./pages/TeacherPage'));
 const AttendancePage = lazy(() => import('./pages/AttendancePage'));
 const FinancePage = lazy(() => import('./pages/FinancePage'));
 const AcademicsPage = lazy(() => import('./pages/AcademicsPage'));
@@ -31,6 +32,7 @@ const SuperAdminPage = lazy(() => import('./pages/SuperAdminPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const StudentSubjectsPage = lazy(() => import('./pages/StudentSubjectsPage'));
 const SubjectClassroomPage = lazy(() => import('./pages/SubjectClassroomPage'));
+const HomeworkPage = lazy(() => import('./pages/HomeworkPage'));
 const ExamsPage = lazy(() => import('./pages/ExamsPage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage'));
@@ -87,8 +89,10 @@ export function App() {
                           <Route path="/dashboard" element={<DashboardPage />} />
                           <Route path="/my-subjects" element={<StudentSubjectsPage />} />
                           <Route path="/my-subjects/:subjectId" element={<SubjectClassroomPage />} />
+                          <Route path="/homework" element={<HomeworkPage />} />
                           <Route path="/students" element={<StudentsPage />} />
                           <Route path="/teachers" element={<TeachersPage />} />
+                          <Route path="/teachers/:id" element={<TeacherPage />} />
                           <Route path="/academics" element={<AcademicsPage />} />
                           <Route path="/attendance" element={<AttendancePage />} />
                           <Route path="/finance" element={<FinancePage />} />

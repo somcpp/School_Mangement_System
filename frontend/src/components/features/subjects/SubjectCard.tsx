@@ -1,104 +1,64 @@
-/**
- * @file SubjectCard.tsx
- * @description Enrolled-subject card for the My Subjects grid (teacher, room, periods, homework).
- */
-
+/** One subject as a door to its page: its colour, the next lesson, what is due and the last test. */
 import React from 'react';
-import { motion } from 'framer-motion';
-import { BookOpen, ChevronRight, Clock } from 'lucide-react';
-import type { MySubject } from '../../../types';
-import { dueLabel, isOpenHomework, isUrgent, type HomeworkItem } from './subjectHelpers';
+import { Link } from 'react-router-dom';
+import { Clock, NotebookPen, StickyNote } from 'lucide-react';
+import type { MySubject, StudyNote } from '../../../types';
+import { clock } from '../../../lib/schoolDay';
+import { subjectLook } from '../../../lib/tones';
+import { IconDot, Meter } from '../../show';
+import { Pill } from '../../ui';
+import { dueLabel, isUrgent, sortHomework, type HomeworkItem } from '../homework';
+import type { NextLesson, SubjectTests } from './subject';
 
 interface SubjectCardProps {
   subject: MySubject;
   homework: HomeworkItem[];
-  index: number;
-  onOpen: () => void;
+  notes: StudyNote[];
+  next: NextLesson | null;
+  tests: SubjectTests;
 }
 
-export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, homework, index, onOpen }) => {
-  const open = homework.filter(isOpenHomework).sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
-  const urgent = open.find((h) => isUrgent(h));
-  const graded = homework.filter((h) => h.status === 'GRADED').length;
+const Fact: React.FC<{ icon: typeof Clock; children: React.ReactNode; end?: React.ReactNode }> = ({ icon: Icon, children, end }) => (
+  <span className="flex min-h-6 items-center gap-2 text-xs">
+    <Icon className="size-4 shrink-0 text-muted" aria-hidden />
+    <span className="min-w-0 flex-1 truncate">{children}</span>
+    {end}
+  </span>
+);
 
+export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, homework, notes, next, tests }) => {
+  const look = subjectLook(subject.name);
+  const { open } = sortHomework(homework);
+  const last = tests.results.at(-1);
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1], delay: Math.min(index, 8) * 0.03 }}
-      onClick={onOpen}
-      className="bg-surface rounded-3xl p-6 hover:border-border transition-[box-shadow,border-color] duration-200 cursor-pointer flex flex-col justify-between group relative overflow-hidden"
+    <Link
+      to={`/my-subjects/${subject.id}`}
+      data-tone={look.tone}
+      className="flex flex-col overflow-hidden rounded-3xl bg-surface transition duration-200 hover:-translate-y-0.5"
     >
-      <div>
-        <div className="flex items-start justify-between mb-4 pt-1 gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className="w-11 h-11 rounded-full bg-second flex items-center justify-center text-on-second shrink-0"
-            >
-              <BookOpen className="w-6 h-6" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-base font-bold text-primary group-hover:text-link transition-colors truncate">
-                {subject.name}
-              </h3>
-              <span className="text-xs text-muted font-semibold">{subject.code}</span>
-            </div>
-          </div>
-
-          {open.length > 0 ? (
-            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-second-soft text-on-second border border-border flex items-center gap-1 shrink-0">
-              <Clock className="w-3 h-3" />
-              <span>{open.length} Due</span>
-            </span>
-          ) : (
-            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-ok-soft text-ok shrink-0">
-              All Clear
-            </span>
-          )}
-        </div>
-
-        {urgent && (
-          <div className="mb-3 p-2.5 rounded-2xl bg-second-soft border border-border text-on-second text-xs flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-on-second shrink-0" />
-            <span className="font-bold shrink-0">{dueLabel(urgent)}:</span>
-            <span className="truncate">{urgent.title}</span>
-          </div>
-        )}
-
-        <div className="py-3 border-y border-border space-y-1.5 text-xs text-secondary">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted">Faculty In-charge:</span>
-            <span className="font-bold text-primary truncate">{subject.teacher?.name ?? 'To be assigned'}</span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted">Classroom / Lab:</span>
-            <span className="font-medium text-secondary truncate">{subject.rooms.join(', ') || '—'}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-muted">Weekly Lectures:</span>
-            <span className="font-semibold text-secondary">
-              {subject.weeklyPeriods > 0 ? `${subject.weeklyPeriods} Periods` : 'Not scheduled'}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
-        <span className="text-xs text-muted font-medium">
-          {homework.length} Task{homework.length === 1 ? '' : 's'} • {graded} Graded
+      <span className="flex items-center gap-3 bg-tone-soft px-4.5 py-4 text-tone-ink">
+        <IconDot icon={look.icon} tone={look.tone} square size={44} />
+        <span className="min-w-0">
+          <b className="block truncate text-base">{subject.name}</b>
+          <span className="block truncate text-xs">{subject.teacher?.name ?? 'No teacher yet'}</span>
         </span>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpen();
-          }}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-surface-raised hover:brightness-95 hover:text-on-second text-primary font-bold text-xs transition cursor-pointer active:scale-[0.98] border border-border"
-        >
-          <span>Enter Classroom</span>
-          <ChevronRight className="w-3.5 h-3.5 transition-transform" />
-        </button>
-      </div>
-    </motion.div>
+      </span>
+      <span className="grid flex-1 content-start gap-1.5 px-4.5 pt-3.5 pb-4">
+        <Fact icon={Clock}>{next ? `${next.on ? 'On now' : next.when}, ${clock(next.entry.startTime)}` : 'No lessons on the timetable'}</Fact>
+        <Fact icon={NotebookPen} end={open[0] && isUrgent(open[0]) && <Pill tone={open[0].status === 'OVERDUE' ? 'risk' : 'accent'}>{dueLabel(open[0])}</Pill>}>
+          {open.length ? `${open.length} to do` : 'No homework to do'}
+        </Fact>
+        <Fact icon={StickyNote}>{notes[0] ? notes[0].title : 'No notes yet'}</Fact>
+        {last ? (
+          <span className="mt-2 flex items-center gap-3 border-t border-border pt-3 text-xs">
+            <span className="text-muted">{last.exam.name}</span>
+            <Meter value={last.percentage} tone={look.tone} label={`${last.exam.name} marks`} />
+            <b className="text-sm text-heading">{Math.round(last.percentage)}%</b>
+          </span>
+        ) : (
+          <span className="mt-2 border-t border-border pt-3 text-xs text-muted">No test results yet</span>
+        )}
+      </span>
+    </Link>
   );
 };

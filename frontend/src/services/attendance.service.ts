@@ -5,7 +5,9 @@
 
 import { api } from '../lib/api';
 import type {
+  AttendanceOverview,
   AttendanceSheetResponse,
+  ClassDay,
   SubmitAttendanceInput,
   StudentAttendanceSummary,
 } from '../types';
@@ -17,10 +19,21 @@ export const attendanceService = {
     return res.data?.data;
   },
 
-  /** Submit or update attendance records */
-  submitAttendance: async (data: SubmitAttendanceInput): Promise<any> => {
-    const res = await api.post('/attendance', data);
+  /** Every class on one day. A teacher gets only the classes they take. */
+  getOverview: async (date: string): Promise<AttendanceOverview> => {
+    const res = await api.get('/attendance/overview', { params: { date } });
     return res.data.data;
+  },
+
+  /** One class, each school day this year. */
+  getClassDays: async (sectionId: string): Promise<ClassDay[]> => {
+    const res = await api.get(`/attendance/sections/${sectionId}/days`);
+    return res.data.data;
+  },
+
+  /** Submit or update attendance records */
+  submitAttendance: async (data: SubmitAttendanceInput): Promise<void> => {
+    await api.post('/attendance', data);
   },
 
   /** Get individual student attendance history and percentage */

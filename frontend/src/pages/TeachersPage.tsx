@@ -1,101 +1,89 @@
 /**
  * @file TeachersPage.tsx
- * @description The list of teachers, with a drawer for one and a form to add another.
+ * @description The teaching staff: how the lessons are shared, and a card for each person.
  */
-
-import React, { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import React, { useState } from 'react';
+import { UserPlus } from 'lucide-react';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import { SearchBox } from '../components/common/SearchBox';
+import { AddTeacherDialog, TeacherCard, TeachersOverview } from '../components/features/teachers';
+import { Head } from '../components/show';
+import { Button, Empty, ErrorNote, Loading, Panel } from '../components/ui';
 import { useTeachers } from '../hooks';
-import {
-  TeacherFilters,
-  TeacherGrid,
-  AddTeacherModal,
-  TeacherProfileDrawer,
-} from '../components/features/teachers';
-import { Button, ErrorNote, PageHeader } from '../components/ui';
-import type { Teacher } from '../types';
-
 
 export const TeachersPage: React.FC = () => {
-  // Search in the top bar opens this page with ?find=<employee id>
-  const find = useSearchParams()[0].get('find') ?? '';
-  const [search, setSearch] = useState(find);
-  const [selectedDept, setSelectedDept] = useState('ALL');
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
+  const find = useSearchParams()[0].get('find');
+  const [text, setText] = useState('');
+  const [subject, setSubject] = useState('');
+  const [adding, setAdding] = useState(false);
+  const { data: teachers, error, refetch } = useTeachers();
 
-  // TanStack Query Hook
-  const teachersQuery = useTeachers();
-  const { isLoading } = teachersQuery;
-  const teachers = useMemo(() => teachersQuery.data ?? [], [teachersQuery.data]);
+  if (error) return <ErrorNote error={error} what="the teachers" onRetry={() => void refetch()} />;
+  if (!teachers) {
+    return (
+      <Panel>
+        <Loading rows={9} />
+      </Panel>
+    );
+  }
 
-  useEffect(() => {
-    if (!find) return;
-    setSearch(find);
-    setSelectedTeacher(teachers.find((t) => t.employeeId === find) ?? null);
-  }, [find, teachers]);
+  // ?find=<employee number> comes from the search in the top bar
+  const found = find && teachers.find((t) => t.employeeId === find);
+  if (found) return <Navigate to={`/teachers/${found.id}`} replace />;
 
-  const filteredTeachers = useMemo(() => {
-    return teachers.filter((t) => {
-      const matchQuery =
-        t.name.toLowerCase().includes(search.toLowerCase()) ||
-        t.email.toLowerCase().includes(search.toLowerCase()) ||
-        t.employeeId.toLowerCase().includes(search.toLowerCase()) ||
-        t.subjects.some((s) => s.toLowerCase().includes(search.toLowerCase()));
-      // No department field in the data model: match the filter against assigned subjects
-      const matchDept =
-        selectedDept === 'ALL' ||
-        t.department === selectedDept ||
-        t.subjects.some((s) => s.toLowerCase().includes(selectedDept.toLowerCase()));
-      return matchQuery && matchDept;
-    });
-  }, [teachers, search, selectedDept]);
+  const typed = text.trim().toLowerCase();
+  const shown = teachers.filter(
+    (t) => `${t.name} ${t.employeeId}`.toLowerCase().includes(typed) && (!subject || t.assigned.some((a) => a.subject === subject))
+  );
+  const add = (
+    <Button onClick={() => setAdding(true)} size="sm" className="h-9">
+      <UserPlus aria-hidden />
+      Add a teacher
+    </Button>
+  );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      <PageHeader
-        actions={
-          <Button onClick={() => setShowAddModal(true)}>
-            <Plus aria-hidden />
-            Add teacher
-          </Button>
-        }
-      >
-        Everyone who teaches, and what they take.
-      </PageHeader>
-
-      {/* Filters & Search */}
-      <TeacherFilters
-        search={search}
-        onSearchChange={setSearch}
-        selectedDept={selectedDept}
-        onDeptChange={setSelectedDept}
-      />
-
-      {teachersQuery.isError && (
-        <ErrorNote error={teachersQuery.error} what="teachers" onRetry={teachersQuery.refetch} />
+    <div className="grid grid-cols-1 gap-4">
+      {teachers.length === 0 ? (
+        <Panel>
+          <Empty title="No teachers yet" action={add}>
+            Add the first one, then give them lessons in the timetable.
+          </Empty>
+        </Panel>
+      ) : (
+        <>
+          <TeachersOverview teachers={teachers} subject={subject} onSubject={setSubject} />
+          <section>
+            <Head
+              title={subject ? `${subject} teachers` : 'All teachers'}
+              className="mt-2"
+              action={
+                <span className="flex flex-wrap items-center gap-2 [&_input]:bg-surface">
+                  <SearchBox label="Search teachers" placeholder="Name or number" value={text} onChange={setText} />
+                  {subject && (
+                    <Button size="sm" variant="quiet" className="h-9" onClick={() => setSubject('')}>
+                      Show all
+                    </Button>
+                  )}
+                  {add}
+                </span>
+              }
+            />
+            {shown.length === 0 ? (
+              <Panel>
+                <Empty title="Nobody matches">Try part of a name, or another subject.</Empty>
+              </Panel>
+            ) : (
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {shown.map((t) => (
+                  <TeacherCard key={t.id} teacher={t} />
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
       )}
-
-      {/* Teachers Grid */}
-      <TeacherGrid
-        teachers={filteredTeachers}
-        onSelectTeacher={setSelectedTeacher}
-        isLoading={isLoading}
-      />
-
-      {/* Add Teacher Modal */}
-      <AddTeacherModal
-        isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
-        nextEmployeeId={`TCH-${String(teachers.length + 1).padStart(3, '0')}`}
-      />
-
-      {/* Teacher Profile Drawer */}
-      <TeacherProfileDrawer
-        teacher={selectedTeacher}
-        onClose={() => setSelectedTeacher(null)}
-      />
+      <AddTeacherDialog open={adding} onClose={() => setAdding(false)} />
     </div>
   );
 };

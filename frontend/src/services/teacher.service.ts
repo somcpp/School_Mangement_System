@@ -1,40 +1,45 @@
 /**
  * @file teacher.service.ts
- * @description API service for Teachers and Faculty.
+ * @description API calls for teachers.
  */
-
 import { api } from '../lib/api';
 import { uploadService } from './upload.service';
-import type { Teacher, CreateTeacherInput } from '../types';
+import type { CreateTeacherInput, Teacher, TeacherProfile } from '../types';
+
+/** One row as the API sends it. */
+interface TeacherRow extends Omit<Teacher, 'assigned' | 'phone' | 'qualification' | 'avatarUrl'> {
+  phone: string | null;
+  qualification: string | null;
+  avatarUrl: string | null;
+  assignedSubjects: { class: string; subject: string }[];
+}
+
+const toTeacher = ({ assignedSubjects, ...t }: TeacherRow): Teacher => ({
+  ...t,
+  phone: t.phone ?? '',
+  qualification: t.qualification ?? '',
+  avatarUrl: uploadService.getFileUrl(t.avatarUrl),
+  assigned: assignedSubjects,
+});
+
+const getPage = async (params: { search?: string; page?: number; pageSize: number }) => {
+  const res = await api.get<{ data: TeacherRow[]; meta?: { totalPages: number } }>('/teachers', { params });
+  return { rows: res.data.data.map(toTeacher), pages: res.data.meta?.totalPages ?? 1 };
+};
 
 export const teacherService = {
-  /** List teachers with assigned subjects */
+  /** Every teacher, unless a page size is given. */
   getTeachers: async (params?: { search?: string; pageSize?: number }): Promise<Teacher[]> => {
-    const res = await api.get('/teachers', { params: { pageSize: 100, ...params } });
-    const raw = Array.isArray(res.data?.data) ? res.data.data : [];
-    return raw.map((t: any) => ({
-      id: t.id,
-      employeeId: t.employeeId,
-      name: t.name || t.user?.name || 'Faculty Member',
-      designation: t.designation || 'Teacher',
-      department: t.department || '',
-      email: t.user?.email || t.email || '',
-      phone: t.phone || t.user?.phone || '',
-      qualification: t.qualification || '',
-      experience: '',
-      subjects: t.assignedSubjects?.map((as: any) => `${as.class} ${as.subject}`) ||
-        (Array.isArray(t.subjects) ? t.subjects : [t.designation || 'General Studies']),
-      avatarUrl: uploadService.getFileUrl(t.avatarUrl || t.user?.avatarUrl),
-      status: (t.status === 'ON_LEAVE' ? 'ON_LEAVE' : 'ACTIVE') as 'ACTIVE' | 'ON_LEAVE',
-      joiningDate: (t.joiningDate || t.createdAt)
-        ? new Date(t.joiningDate || t.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
-        : '',
-    }));
+    const first = await getPage({ pageSize: 100, ...params });
+    if (params?.pageSize || first.pages < 2) return first.rows;
+    const rest = await Promise.all(
+      Array.from({ length: first.pages - 1 }, (_, i) => getPage({ pageSize: 100, ...params, page: i + 2 })),
+    );
+    return [first, ...rest].flatMap((p) => p.rows);
   },
 
-  /** Create teacher profile + user login */
-  createTeacher: async (data: CreateTeacherInput): Promise<any> => {
-    const res = await api.post('/teachers', data);
-    return res.data.data;
-  },
+  getTeacher: async (id: string): Promise<TeacherProfile> => (await api.get(`/teachers/${id}`)).data.data,
+
+  /** Makes the teacher and their sign-in. */
+  createTeacher: async (data: CreateTeacherInput): Promise<{ id: string }> => (await api.post('/teachers', data)).data.data,
 };

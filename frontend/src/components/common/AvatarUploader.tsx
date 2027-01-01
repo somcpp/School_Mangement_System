@@ -13,6 +13,8 @@ interface AvatarUploaderProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   fallbackName?: string;
   allowDelete?: boolean;
+  /** The photo is for a new person, not for the one signed in. */
+  forSomeoneElse?: boolean;
 }
 
 export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
@@ -21,6 +23,7 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
   size = 'md',
   fallbackName = 'User',
   allowDelete = true,
+  forSomeoneElse = false,
 }) => {
   const [isUploading, setIsUploading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -55,7 +58,7 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
     setError(null);
 
     try {
-      const res = await uploadService.uploadAvatar(file);
+      const res = await (forSomeoneElse ? uploadService.uploadFile(file, 'avatars') : uploadService.uploadAvatar(file));
       onAvatarChange(res.url);
       if (fileInputRef.current) fileInputRef.current.value = '';
     } catch (err: any) {

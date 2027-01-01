@@ -22,10 +22,11 @@ export const useMySubjects = () =>
   });
 
 /** The API scopes students to their own section and includes only their own submission. */
-export const useMyAssignments = () =>
+export const useMyAssignments = (enabled = true) =>
   useQuery({
     queryKey: STUDENT_SUBJECT_KEYS.assignments(),
     queryFn: () => assignmentService.getAssignments(),
+    enabled,
     staleTime: 1000 * 60 * 2,
   });
 
@@ -34,6 +35,10 @@ export const useSubmitAssignment = () => {
   return useMutation({
     mutationFn: ({ assignmentId, payload }: { assignmentId: string; payload: SubmitAssignmentPayload }) =>
       assignmentService.submitAssignment(assignmentId, payload),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: STUDENT_SUBJECT_KEYS.assignments() }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: STUDENT_SUBJECT_KEYS.assignments() }),
+        queryClient.invalidateQueries({ queryKey: ['assignments'] }),
+      ]),
   });
 };

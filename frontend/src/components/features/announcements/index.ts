@@ -1,3 +1,3 @@
-export * from './NoticeFilters';
-export * from './NoticeCard';
-export * from './PublishNoticeModal';
+export { NoticeDialog } from './NoticeDialog';
+export { NoticeList } from './NoticeList';
+export { AUDIENCES, PRIORITIES, leadOf, readersOf } from './words';

@@ -35,8 +35,8 @@ export const Columns: React.FC<{ side: React.ReactNode; children: React.ReactNod
       wide ? 'xl:grid-cols-[minmax(0,1fr)_320px]' : 'xl:grid-cols-[minmax(0,1fr)_272px]'
     )}
   >
-    <div className="grid min-w-0 content-start gap-4">{children}</div>
-    <aside className="grid min-w-0 content-start gap-4 md:max-xl:grid-cols-2">{side}</aside>
+    <div className="grid min-w-0 grid-cols-1 content-start gap-4">{children}</div>
+    <aside className="grid min-w-0 grid-cols-1 content-start gap-4 md:max-xl:grid-cols-2">{side}</aside>
   </div>
 );
 
@@ -80,9 +80,9 @@ export const Stat: React.FC<StatProps> = ({ label, value, note, icon, tone = 'de
     <>
       <span className="min-w-0">
         <span className={cn('block text-sm', main ? 'text-deep-quiet' : 'text-muted')}>{label}</span>
-        <span className={cn('block text-xl font-bold tracking-[-0.02em]', !main && 'text-heading')}>
+        <span className={cn('flex flex-wrap items-baseline gap-x-1.5 text-xl font-bold tracking-[-0.02em]', !main && 'text-heading')}>
           {value}
-          {note && <small className={cn('ml-1.5 text-xs font-semibold tracking-normal', main ? 'text-deep-quiet' : 'text-muted')}>{note}</small>}
+          {note && <small className={cn('text-xs font-semibold tracking-normal', main ? 'text-deep-quiet' : 'text-muted')}>{note}</small>}
         </span>
       </span>
       <IconDot icon={icon} tone={main ? 'accent' : tone} size={44} className="max-sm:hidden" />

@@ -1,4 +1,4 @@
-export * from './StudentFilters';
-export * from './StudentTable';
-export * from './StudentAdmissionModal';
-export * from './StudentProfileDrawer';
+export { StudentTable } from './StudentTable';
+export { StudentsSide } from './StudentsSide';
+export { StudentDrawer } from './StudentDrawer';
+export { AdmitDialog } from './AdmitDialog';

@@ -11,6 +11,8 @@ export const ATTENDANCE_KEYS = {
   all: ['attendance'] as const,
   sheet: (date: string, classId: string, sectionId: string) =>
     [...ATTENDANCE_KEYS.all, 'sheet', date, classId, sectionId] as const,
+  overview: (date: string) => [...ATTENDANCE_KEYS.all, 'overview', date] as const,
+  classDays: (sectionId: string) => [...ATTENDANCE_KEYS.all, 'class-days', sectionId] as const,
   student: (studentId: string) => [...ATTENDANCE_KEYS.all, 'student', studentId] as const,
 };
 
@@ -32,16 +34,29 @@ export const useStudentAttendance = (studentId: string) => {
   });
 };
 
+export const useAttendanceOverview = (date: string) =>
+  useQuery({
+    queryKey: ATTENDANCE_KEYS.overview(date),
+    queryFn: () => attendanceService.getOverview(date),
+    staleTime: 1000 * 60,
+  });
+
+export const useClassDays = (sectionId?: string) =>
+  useQuery({
+    queryKey: ATTENDANCE_KEYS.classDays(sectionId ?? ''),
+    queryFn: () => attendanceService.getClassDays(sectionId!),
+    enabled: Boolean(sectionId),
+    staleTime: 1000 * 60,
+  });
+
+/** Finishes only after the saved register has been read back, so the screen shows what the server holds. */
 export const useSubmitAttendance = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: (data: SubmitAttendanceInput) => attendanceService.submitAttendance(data),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: ATTENDANCE_KEYS.sheet(variables.date, variables.classId, variables.sectionId),
-      });
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      return queryClient.invalidateQueries({ queryKey: ATTENDANCE_KEYS.all });
     },
   });
 };

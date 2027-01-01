@@ -1,11 +1,7 @@
-/**
- * @file index.ts
- * @description Student subjects portal feature components.
- */
-
-export * from './subjectHelpers';
+export * from './subject';
+export * from './tabs';
+export { LessonsTab } from './LessonsTab';
+export { Overview, SoFar, Teacher } from './Overview';
 export { SubjectCard } from './SubjectCard';
-export { AssignmentsTab } from './AssignmentsTab';
-export { SubmitHomeworkModal } from './SubmitHomeworkModal';
-export { TestsTab } from './TestsTab';
-export { TeacherTab } from './TeacherTab';
+export { SubjectHero, SubjectSwitch } from './SubjectHero';
+export { TestsTab } from './Tests';

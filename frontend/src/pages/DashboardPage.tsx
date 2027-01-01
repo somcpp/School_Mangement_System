@@ -1,20 +1,15 @@
 /**
  * @file DashboardPage.tsx
- * @description Role-Aware Operational Dashboard Orchestrator.
- * Dynamically routes to dedicated, domain-isolated dashboard views for:
- * - Student (CBSE roll metrics, timetable, performance bar chart, and tasks)
- * - ‍Teacher (Period agenda, homework publisher, attendance quick links)
- * - School Admin (Institutional metrics, ₹ INR fee collections, campus attendance)
- * - ‍‍Parent (Child progress, instant UPI fee payment, digital almanac)
+ * @description Home. Each role gets its own, built around its first question of the day.
  */
 
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import {
-  StudentDashboardView,
-  TeacherDashboardView,
-  SchoolAdminDashboardView,
-  ParentDashboardView,
+  StudentHome,
+  TeacherHome,
+  AdminHome,
+  ParentHome,
 } from '../components/features/dashboard';
 
 export const DashboardPage: React.FC = () => {
@@ -24,15 +19,13 @@ export const DashboardPage: React.FC = () => {
 
   switch (user.role) {
     case 'STUDENT':
-      return <StudentDashboardView user={user} />;
+      return <StudentHome user={user} />;
     case 'TEACHER':
-      return <TeacherDashboardView user={user} />;
+      return <TeacherHome />;
     case 'PARENT':
-      return <ParentDashboardView user={user} />;
-    case 'SUPER_ADMIN':
-    case 'SCHOOL_ADMIN':
+      return <ParentHome />;
     default:
-      return <SchoolAdminDashboardView user={user} />;
+      return <AdminHome />;
   }
 };
 

@@ -64,7 +64,7 @@ export interface PathStep {
 
 /** Across the page. A step that is done has a tick. */
 export const Path: React.FC<{ steps: PathStep[]; label: string; onDeep?: boolean }> = ({ steps, label, onDeep = false }) => (
-  <ol aria-label={label} className="flex">
+  <ol aria-label={label} className="isolate flex">
     {steps.map((step, i) => (
       <li key={step.id} aria-current={step.state === 'now' ? 'step' : undefined} className="relative min-w-0 flex-1 px-1 text-center">
         {i > 0 && (
@@ -77,7 +77,7 @@ export const Path: React.FC<{ steps: PathStep[]; label: string; onDeep?: boolean
         )}
         <span
           className={cn(
-            'relative mx-auto grid size-7.5 place-items-center rounded-full text-xs font-bold',
+            'relative z-10 mx-auto grid size-7.5 place-items-center rounded-full text-xs font-bold',
             step.state === 'past' && (onDeep ? 'bg-accent text-on-accent' : 'bg-strong text-on-strong'),
             step.state === 'now' && (onDeep ? 'bg-on-deep text-deep ring-4 ring-deep-line' : 'bg-accent text-on-accent ring-4 ring-accent-soft'),
             step.state === 'next' && (onDeep ? 'bg-deep-raised text-deep-quiet' : 'bg-surface-raised text-muted ring-1 ring-border')

@@ -1,42 +1,36 @@
 /**
  * @file useAnnouncements.ts
- * @description TanStack Query hooks for Announcements, Circulars, and Notices.
+ * @description Reading, writing, changing and deleting notices.
  */
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { announcementService } from '../services';
-import type { CreateAnnouncementInput } from '../types';
+import type { UpdateAnnouncementInput } from '../types';
 
 export const ANNOUNCEMENT_KEYS = {
   all: ['announcements'] as const,
 };
 
-export const useAnnouncements = () => {
-  return useQuery({
+export const useAnnouncements = () =>
+  useQuery({
     queryKey: ANNOUNCEMENT_KEYS.all,
     queryFn: announcementService.getAnnouncements,
-    staleTime: 1000 * 60 * 3, // 3 minutes cache
+    staleTime: 1000 * 60 * 3,
   });
-};
 
-export const useCreateAnnouncement = () => {
+const useRefresh = () => {
   const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (data: CreateAnnouncementInput) => announcementService.createAnnouncement(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ANNOUNCEMENT_KEYS.all });
-    },
-  });
+  return () => queryClient.invalidateQueries({ queryKey: ANNOUNCEMENT_KEYS.all });
 };
 
-export const useDeleteAnnouncement = () => {
-  const queryClient = useQueryClient();
+export const useCreateAnnouncement = () =>
+  useMutation({ mutationFn: announcementService.createAnnouncement, onSuccess: useRefresh() });
 
-  return useMutation({
-    mutationFn: (id: string) => announcementService.deleteAnnouncement(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ANNOUNCEMENT_KEYS.all });
-    },
+export const useUpdateAnnouncement = () =>
+  useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateAnnouncementInput }) => announcementService.updateAnnouncement(id, data),
+    onSuccess: useRefresh(),
   });
-};
+
+export const useDeleteAnnouncement = () =>
+  useMutation({ mutationFn: announcementService.deleteAnnouncement, onSuccess: useRefresh() });

@@ -24,15 +24,6 @@ export interface NotificationItem {
   createdAt: string;
 }
 
-export type NotificationCategory =
-  | 'ALL'
-  | 'UNREAD'
-  | 'ACADEMIC'
-  | 'FEE'
-  | 'ATTENDANCE'
-  | 'ANNOUNCEMENT'
-  | 'ALERT';
-
 export interface CreateNotificationPayload {
   title: string;
   message: string;
@@ -51,11 +42,4 @@ export interface NotificationListResponse {
     totalPages: number;
     unreadCount: number;
   };
-}
-
-export interface NotificationPreferences {
-  soundEnabled: boolean;
-  browserPushEnabled: boolean;
-  emailAlerts: boolean;
-  smsAttendance: boolean;
 }

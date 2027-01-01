@@ -5,7 +5,7 @@
  */
 import {
   Atom, BookOpen, BookText, Calculator, Dumbbell, FlaskConical, Globe, Languages, Leaf, Monitor, Music, Palette,
-  Presentation, CalendarOff, ClipboardList, PartyPopper, Megaphone, type LucideIcon,
+  Presentation, CalendarOff, ClipboardList, PartyPopper, Megaphone, BookOpenCheck, Wallet, type LucideIcon,
 } from 'lucide-react';
 
 /** Colours that carry a meaning of their own. The theme's colours and the two statuses are extra. */
@@ -47,4 +47,6 @@ export const EVENT_LOOK = {
   holiday: { tone: 'leaf', icon: CalendarOff, name: 'Holidays' },
   meeting: { tone: 'amber', icon: Presentation, name: 'Meetings' },
   notice: { tone: 'sky', icon: Megaphone, name: 'Notices' },
+  homework: { tone: 'accent', icon: BookOpenCheck, name: 'Homework' },
+  fee: { tone: 'leaf', icon: Wallet, name: 'Fees' },
 } satisfies Record<string, { tone: Tone; icon: LucideIcon; name: string }>;

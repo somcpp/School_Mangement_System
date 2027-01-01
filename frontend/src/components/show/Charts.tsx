@@ -49,7 +49,9 @@ export const Key: React.FC<{ items: { name: string; tone: Tone }[]; className?: 
 );
 
 const AsTable: React.FC<Pick<ChartProps, 'label' | 'data' | 'series' | 'unit'>> = ({ label, data, series, unit = '' }) => (
-  <table className="sr-only">
+  // The wrapper is what gets hidden: a table grows past the one pixel it is given.
+  <div className="sr-only">
+  <table>
     <caption>{label}</caption>
     <tbody>
       {data.map((point) => (
@@ -62,6 +64,7 @@ const AsTable: React.FC<Pick<ChartProps, 'label' | 'data' | 'series' | 'unit'>> 
       ))}
     </tbody>
   </table>
+  </div>
 );
 
 const common = ({ unit = '', domain, ticks }: Pick<ChartProps, 'unit' | 'domain' | 'ticks'>) => ({
