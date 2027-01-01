@@ -13,9 +13,11 @@ It covers the school day for five kinds of user: platform owner, school admin, t
 | Sign-in, roles, separate schools | Working |
 | Students, teachers, classes, subjects | Working, editing is limited |
 | Timetable, notices, calendar | Working |
+| Subjects, homework, study notes | Working |
 | Exams, marks, report cards | Working, no approval step yet |
 | Fees, invoices, counter and online payment | Working, being strengthened |
-| Attendance | Family views work. Taking a register is being fixed |
+| Attendance | Working. Holidays are not marked yet |
+| Reports | Attendance, results and fees, with download |
 | Library, messages, settings | Hidden until they are built |
 
 ## How it is built
