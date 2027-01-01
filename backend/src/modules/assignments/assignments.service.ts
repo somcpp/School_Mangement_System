@@ -15,6 +15,35 @@ import { getFamilyPlaces, type Requester } from '../students/student-access.js';
 import { assertTeaches, taughtClassesFilter } from '../teachers/teacher-access.js';
 import { assertInSchool } from '../../utils/school-refs.js';
 
+/** A date without a time means the end of that school day in India. */
+const dueAt = (value: string) => new Date(value.length === 10 ? `${value}T23:59:00+05:30` : value);
+
+/** For staff: how many pieces still wait for marks, and how many students are in each section. */
+const withProgress = async <T extends { id: string; sectionId: string; academicYearId: string }>(
+  schoolId: string,
+  homework: T[]
+) => {
+  const [waiting, enrolled] = await Promise.all([
+    prisma.assignmentSubmission.groupBy({
+      by: ['assignmentId'],
+      where: { assignmentId: { in: homework.map((h) => h.id) }, assignment: { schoolId }, status: { not: 'GRADED' } },
+      _count: { _all: true },
+    }),
+    prisma.enrollment.groupBy({
+      by: ['sectionId', 'academicYearId'],
+      where: { schoolId, status: 'ACTIVE', sectionId: { in: homework.map((h) => h.sectionId) } },
+      _count: { _all: true },
+    }),
+  ]);
+  const toCheck = new Map(waiting.map((w) => [w.assignmentId, w._count._all]));
+  const size = new Map(enrolled.map((e) => [`${e.sectionId}:${e.academicYearId}`, e._count._all]));
+  return homework.map((h) => ({
+    ...h,
+    toCheck: toCheck.get(h.id) ?? 0,
+    classSize: size.get(`${h.sectionId}:${h.academicYearId}`) ?? 0,
+  }));
+};
+
 export class AssignmentsService {
   /**
    * Set homework. A teacher sets it for classes they take. When an admin sets it, it belongs to
@@ -59,7 +88,7 @@ export class AssignmentsService {
         subjectId: input.subjectId,
         title: input.title,
         description: input.description,
-        dueDate: new Date(input.dueDate),
+        dueDate: dueAt(input.dueDate),
         maxMarks: input.maxMarks,
         attachmentUrl: input.attachmentUrl || null,
         status: 'PUBLISHED',
@@ -79,11 +108,11 @@ export class AssignmentsService {
    */
   static async listAssignments(
     schoolId: string,
-    filters: { classId?: string; sectionId?: string; subjectId?: string },
+    filters: { classId?: string; sectionId?: string; subjectId?: string; studentId?: string },
     requester?: Requester
   ) {
     const where: Prisma.AssignmentWhereInput = { schoolId };
-    const family = await getFamilyPlaces(schoolId, requester);
+    const family = await getFamilyPlaces(schoolId, requester, filters.studentId);
 
     if (family) {
       const wanted = filters.sectionId
@@ -99,7 +128,7 @@ export class AssignmentsService {
     }
     if (filters.subjectId) where.subjectId = filters.subjectId;
 
-    return prisma.assignment.findMany({
+    const homework = await prisma.assignment.findMany({
       where,
       orderBy: { dueDate: 'desc' },
       take: 100,
@@ -112,10 +141,11 @@ export class AssignmentsService {
         ...(family && { submissions: { where: { studentId: { in: family.studentIds } } } }),
       },
     });
+    return family ? homework : withProgress(schoolId, homework);
   }
 
   /**
-   * Get assignment detail with submission list.
+   * Get assignment detail with submission list. Staff also get the students still to hand it in.
    * Students/parents only receive their own (or their children's) submissions.
    */
   static async getAssignmentById(schoolId: string, assignmentId: string, requester?: Requester) {
@@ -153,7 +183,21 @@ export class AssignmentsService {
     });
 
     if (!assignment) throw AppError.notFound('Assignment not found');
-    return assignment;
+    if (family) return assignment;
+
+    const missing = await prisma.student.findMany({
+      where: {
+        schoolId,
+        enrollments: {
+          some: { status: 'ACTIVE', sectionId: assignment.sectionId, academicYearId: assignment.academicYearId },
+        },
+        submissions: { none: { assignmentId } },
+      },
+      select: { id: true, firstName: true, lastName: true },
+      orderBy: { firstName: 'asc' },
+      take: 200,
+    });
+    return { ...assignment, missing };
   }
 
   /**

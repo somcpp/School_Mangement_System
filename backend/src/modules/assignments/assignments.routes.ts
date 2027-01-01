@@ -10,6 +10,7 @@ import { requireTenant } from '../../middleware/tenant.middleware.js';
 import { requireRoles } from '../../middleware/rbac.middleware.js';
 import { validate } from '../../middleware/validate.middleware.js';
 import {
+  listAssignmentsSchema,
   createAssignmentSchema,
   submitAssignmentSchema,
   gradeSubmissionSchema,
@@ -21,7 +22,7 @@ const router = Router();
 router.use(authenticate, requireTenant);
 
 // List & View assignments
-router.get('/', AssignmentsController.listAssignments);
+router.get('/', validate(listAssignmentsSchema), AssignmentsController.listAssignments);
 router.get('/:id', AssignmentsController.getAssignmentById);
 
 // Create Assignment (Teachers & Admins)

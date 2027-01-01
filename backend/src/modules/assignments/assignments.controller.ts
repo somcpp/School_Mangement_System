@@ -23,15 +23,17 @@ export class AssignmentsController {
 
   static async listAssignments(req: Request, res: Response, next: NextFunction) {
     try {
-      const { classId, sectionId, subjectId } = req.query as {
+      const { classId, sectionId, subjectId, studentId } = req.query as {
         classId?: string;
         sectionId?: string;
         subjectId?: string;
+        studentId?: string;
       };
       const assignments = await AssignmentsService.listAssignments(req.schoolId!, {
         classId,
         sectionId,
         subjectId,
+        studentId,
       }, req.user);
       return ApiResponse.success(res, assignments);
     } catch (error) {
