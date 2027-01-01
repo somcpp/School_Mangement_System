@@ -7,25 +7,10 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, UserCheck, CalendarCheck, Search, Check } from 'lucide-react';
 import { useAcademicStore } from '../../../store/useAcademicStore';
-import { useClasses, useAcademicYears, useAttendanceSheet } from '../../../hooks';
+import { useMyClasses, useAcademicYears, useAttendanceSheet } from '../../../hooks';
 import { DailyRollCallSheet } from './DailyRollCallSheet';
 import { MonthlyDotMatrix } from './MonthlyDotMatrix';
 import type { StudentRosterItem } from '../../../types';
-
-const defaultStudents: StudentRosterItem[] = [
-  { id: '1', name: 'Rahul Sharma', rollNo: '1', admissionNo: 'DPA-2024-001', gender: 'MALE', status: 'PRESENT' },
-  { id: '2', name: 'Aarav Patel', rollNo: '2', admissionNo: 'DPA-2024-002', gender: 'MALE', status: 'PRESENT' },
-  { id: '3', name: 'Ananya Iyer', rollNo: '3', admissionNo: 'DPA-2024-003', gender: 'FEMALE', status: 'PRESENT' },
-  { id: '4', name: 'Devansh Verma', rollNo: '4', admissionNo: 'DPA-2024-004', gender: 'MALE', status: 'ABSENT', reason: 'High fever (Parent informed)' },
-  { id: '5', name: 'Diya Deshmukh', rollNo: '5', admissionNo: 'DPA-2024-005', gender: 'FEMALE', status: 'PRESENT' },
-  { id: '6', name: 'Ishaan Gupta', rollNo: '6', admissionNo: 'DPA-2024-006', gender: 'MALE', status: 'PRESENT' },
-  { id: '7', name: 'Kavya Nair', rollNo: '7', admissionNo: 'DPA-2024-007', gender: 'FEMALE', status: 'LATE', reason: 'School bus route delay' },
-  { id: '8', name: 'Manav Joshi', rollNo: '8', admissionNo: 'DPA-2024-008', gender: 'MALE', status: 'PRESENT' },
-  { id: '9', name: 'Neha Reddy', rollNo: '9', admissionNo: 'DPA-2024-009', gender: 'FEMALE', status: 'PRESENT' },
-  { id: '10', name: 'Pranav Saxena', rollNo: '10', admissionNo: 'DPA-2024-010', gender: 'MALE', status: 'PRESENT' },
-  { id: '11', name: 'Riya Sen', rollNo: '11', admissionNo: 'DPA-2024-011', gender: 'FEMALE', status: 'ABSENT', reason: 'Family function' },
-  { id: '12', name: 'Siddharth Roy', rollNo: '12', admissionNo: 'DPA-2024-012', gender: 'MALE', status: 'PRESENT' },
-];
 
 export const TeacherClassAttendanceView: React.FC = () => {
   const { selectedDate, setSelectedDate } = useAcademicStore();
@@ -34,9 +19,9 @@ export const TeacherClassAttendanceView: React.FC = () => {
   const [selectedClassId, setSelectedClassId] = useState('');
   const [selectedSectionId, setSelectedSectionId] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [roster, setRoster] = useState<StudentRosterItem[]>(defaultStudents);
+  const [roster, setRoster] = useState<StudentRosterItem[]>([]);
 
-  const { data: classes = [] } = useClasses();
+  const { data: classes = [] } = useMyClasses();
   const { data: academicYears = [] } = useAcademicYears();
   const currentAcademicYear = academicYears.find((y) => y.isCurrent) || academicYears[0];
   const academicYearId = currentAcademicYear?.id || '';
@@ -63,19 +48,17 @@ export const TeacherClassAttendanceView: React.FC = () => {
 
   // Sync sheet roster when backend returns data
   useEffect(() => {
-    if (attendanceSheetData?.roster && attendanceSheetData.roster.length > 0) {
-      setRoster(
-        attendanceSheetData.roster.map((r) => ({
-          id: r.studentId,
-          name: r.name,
-          rollNo: String(r.rollNumber || ''),
-          admissionNo: r.admissionNo,
-          gender: 'MALE',
-          status: r.status,
-          reason: r.reason || '',
-        }))
-      );
-    }
+    // Empty while another class or day loads, so one class is never saved as another
+    setRoster(
+      (attendanceSheetData?.students ?? []).map((r) => ({
+        id: r.studentId,
+        name: r.name,
+        rollNo: String(r.rollNumber || ''),
+        admissionNo: r.admissionNo,
+        status: r.status,
+        reason: r.reason || '',
+      }))
+    );
   }, [attendanceSheetData]);
 
   // Summary counts
@@ -216,7 +199,8 @@ export const TeacherClassAttendanceView: React.FC = () => {
       {/* Render Current View */}
       {activeTab === 'ROLL_CALL' ? (
         <DailyRollCallSheet
-          roster={filteredRoster}
+          roster={roster}
+          visibleRoster={filteredRoster}
           setRoster={setRoster}
           selectedDate={selectedDate}
           classId={selectedClassId}

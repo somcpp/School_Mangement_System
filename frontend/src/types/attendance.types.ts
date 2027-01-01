@@ -10,7 +10,6 @@ export interface StudentRosterItem {
   name: string;
   rollNo: string;
   admissionNo: string;
-  gender: 'MALE' | 'FEMALE';
   status: AttendanceStatus;
   reason?: string;
 }
@@ -25,7 +24,7 @@ export interface AttendanceSheetResponse {
     absent: number;
     late: number;
   };
-  roster: Array<{
+  students: Array<{
     studentId: string;
     admissionNo: string;
     name: string;

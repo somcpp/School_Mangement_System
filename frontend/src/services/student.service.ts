@@ -4,6 +4,7 @@
  */
 
 import { api } from '../lib/api';
+import { uploadService } from './upload.service';
 import type { Student, AdmitStudentInput } from '../types';
 
 export const studentService = {
@@ -29,8 +30,9 @@ export const studentService = {
         class: s.class || 'Unassigned',
         section: sectionName ? `Section ${sectionName}` : '—',
         attendancePercentage: typeof s.attendancePercentage === 'number' ? s.attendancePercentage : undefined,
-        feeBalance: Number(s.feeBalance ?? 0),
-        avatarUrl: s.avatarUrl || undefined,
+        // Not sent to teachers
+        feeBalance: s.feeBalance == null ? null : Number(s.feeBalance),
+        avatarUrl: uploadService.getFileUrl(s.avatarUrl) || undefined,
         parentName: s.parentName || undefined,
         parentPhone: s.parentPhone || undefined,
       };

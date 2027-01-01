@@ -5,6 +5,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import { AuthService } from './auth.service.js';
+import { RegistrationService } from './registration.service.js';
 import { ApiResponse } from '../../utils/apiResponse.js';
 import { setAuthCookies, clearAuthCookies } from '../../utils/jwt.js';
 
@@ -39,7 +40,7 @@ export class AuthController {
       const ip = req.ip || req.socket.remoteAddress;
       const userAgent = req.get('User-Agent');
 
-      const result = await AuthService.registerSchool(req.body, ip, userAgent);
+      const result = await RegistrationService.registerSchool(req.body, ip, userAgent);
 
       setAuthCookies(res, result.accessToken, result.refreshToken);
 
@@ -62,7 +63,7 @@ export class AuthController {
    */
   static async getPaymentConfig(req: Request, res: Response, next: NextFunction) {
     try {
-      const config = AuthService.getPaymentConfig();
+      const config = RegistrationService.getPaymentConfig();
       return ApiResponse.success(res, config, 'Payment configuration retrieved');
     } catch (error) {
       next(error);
@@ -74,7 +75,7 @@ export class AuthController {
    */
   static async createSubscriptionOrder(req: Request, res: Response, next: NextFunction) {
     try {
-      const order = await AuthService.createSubscriptionOrder(req.body);
+      const order = await RegistrationService.createSubscriptionOrder(req.body);
       return ApiResponse.success(res, order, 'Razorpay order created successfully');
     } catch (error) {
       next(error);

@@ -117,7 +117,7 @@ export const SuperAdminPage: React.FC = () => {
       await updateSchool.mutateAsync({ id: school.id, data: { status: newStatus } });
       showToast(`School tenant ${school.name} marked as ${newStatus}!`);
     } catch (err: any) {
-      showToast(err?.response?.data?.message || `Could not update ${school.name}. Please try again.`, 'error');
+      showToast(err?.response?.data?.error?.message || `Could not update ${school.name}. Please try again.`, 'error');
     }
   };
 
@@ -771,7 +771,7 @@ export const SuperAdminPage: React.FC = () => {
                 } catch (err: any) {
                   // Keep the modal open so the admin can correct the input and retry
                   showToast(
-                    err?.response?.data?.message || 'Could not provision the school. Please check the details and try again.',
+                    err?.response?.data?.error?.message || 'Could not provision the school. Please check the details and try again.',
                     'error'
                   );
                 }

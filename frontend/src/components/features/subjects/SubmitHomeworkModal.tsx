@@ -54,7 +54,7 @@ export const SubmitHomeworkModal: React.FC<SubmitHomeworkModalProps> = ({ item, 
       const res = await uploadService.uploadFile(picked, 'homework');
       setFile({ url: res.url, name: res.originalName, size: res.size });
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Upload failed. Please try again or submit a note only.');
+      setError(err?.response?.data?.error?.message || 'Upload failed. Please try again or submit a note only.');
     } finally {
       setUploading(false);
     }
@@ -79,7 +79,7 @@ export const SubmitHomeworkModal: React.FC<SubmitHomeworkModalProps> = ({ item, 
         payload: {
           content: note.trim() || undefined,
           // The API validates a full URL; local storage returns a relative path
-          attachmentUrl: file ? uploadService.getFileUrl(file.url) : undefined,
+          attachmentUrl: file?.url,
         },
       },
       {
@@ -88,7 +88,7 @@ export const SubmitHomeworkModal: React.FC<SubmitHomeworkModalProps> = ({ item, 
           confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
         },
         onError: (err: any) =>
-          setError(err?.response?.data?.message || 'Could not submit your homework. Please try again.'),
+          setError(err?.response?.data?.error?.message || 'Could not submit your homework. Please try again.'),
       }
     );
   };

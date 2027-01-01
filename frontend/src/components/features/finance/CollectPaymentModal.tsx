@@ -41,7 +41,7 @@ export const CollectPaymentModal: React.FC<CollectPaymentModalProps> = ({ invoic
           onClose();
         },
         onError: (err: any) => {
-          alert(err.response?.data?.message || 'Failed to record fee payment.');
+          alert(err.response?.data?.error?.message || 'Failed to record fee payment.');
         },
       }
     );

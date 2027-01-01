@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { uploadService } from '../../services/upload.service';
 import { useAuth } from '../../context/AuthContext';
 import { Search, MessageSquare } from 'lucide-react';
 import { ThemeToggle } from '../ui/ThemeToggle';
@@ -98,14 +99,17 @@ export const Navbar: React.FC = () => {
             </div>
 
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-accent-blue to-accent-violet p-0.5 shadow-sm group-hover:scale-105 transition-transform">
-              <img
-                src={
-                  user?.avatarUrl ||
-                  `https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=120`
-                }
-                alt="Avatar"
-                className="w-full h-full rounded-[10px] object-cover"
-              />
+              {user?.avatarUrl ? (
+                <img
+                  src={uploadService.getFileUrl(user.avatarUrl)}
+                  alt=""
+                  className="w-full h-full rounded-[10px] object-cover"
+                />
+              ) : (
+                <span className="w-full h-full flex items-center justify-center text-white font-bold">
+                  {(user?.name || 'G').charAt(0).toUpperCase()}
+                </span>
+              )}
             </div>
           </div>
         </div>

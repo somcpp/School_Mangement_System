@@ -5,6 +5,9 @@
 
 import { prisma } from '../../db/prisma.js';
 import { assertCanAccessStudent, type Requester } from './student-access.js';
+import { assertInSchool } from '../../utils/school-refs.js';
+import { endAllSessions } from '../auth/session.js';
+import { taughtClassesFilter } from '../teachers/teacher-access.js';
 import { AppError } from '../../utils/apiError.js';
 import { hashPassword } from '../../utils/password.js';
 import { CreateStudentInput, UpdateStudentInput } from './students.schema.js';
@@ -31,6 +34,7 @@ export class StudentsService {
     if (!section) {
       throw AppError.badRequest('Selected class and section do not match or do not exist');
     }
+    await assertInSchool(schoolId, { academicYearId: input.academicYearId, parentId: input.parentId });
 
     return prisma.$transaction(async (tx) => {
       let createdUserId: string | null = null;
@@ -119,7 +123,8 @@ export class StudentsService {
       sectionId?: string;
       academicYearId?: string;
       status?: UserStatus;
-    }
+    },
+    requester?: Requester
   ) {
     const where: Prisma.StudentWhereInput = { schoolId };
 
@@ -146,6 +151,11 @@ export class StudentsService {
         },
       };
     }
+
+    // Teachers see the students in their own classes, and no fee information
+    const taught = await taughtClassesFilter(schoolId, requester);
+    if (taught) where.AND = { enrollments: { some: { status: 'ACTIVE', ...taught } } };
+    const showFees = requester?.role !== UserRole.TEACHER;
 
     const [total, students] = await Promise.all([
       prisma.student.count({ where }),
@@ -225,7 +235,7 @@ export class StudentsService {
         // null = no attendance recorded yet (not 100%)
         attendancePercentage: att && att.total > 0 ? Math.round((att.present / att.total) * 1000) / 10 : null,
         attendanceDays: att?.total ?? 0,
-        feeBalance: feeBalanceByStudent.get(s.id) ?? 0,
+        feeBalance: showFees ? (feeBalanceByStudent.get(s.id) ?? 0) : null,
         createdAt: s.createdAt,
       };
     });
@@ -301,15 +311,15 @@ export class StudentsService {
         : 100;
 
     // Calculate Fee Balance Summary
-    let totalFeeAmount = 0;
-    let totalPaidAmount = 0;
-    let totalBalanceAmount = 0;
-
-    student.feeInvoices.forEach((inv) => {
-      totalFeeAmount += Number(inv.totalAmount);
-      totalPaidAmount += Number(inv.paidAmount);
-      totalBalanceAmount += Number(inv.balanceAmount);
-    });
+    const showFees = requester?.role !== UserRole.TEACHER;
+    const fees = showFees
+      ? (
+          await prisma.feeInvoice.aggregate({
+            where: { schoolId, studentId, status: { not: 'VOID' } },
+            _sum: { totalAmount: true, paidAmount: true, balanceAmount: true },
+          })
+        )._sum
+      : null;
 
     return {
       student: {
@@ -328,16 +338,16 @@ export class StudentsService {
         activeEnrollment: student.enrollments.find((e) => e.status === 'ACTIVE') || null,
         enrollmentHistory: student.enrollments,
         recentAttendance: student.attendanceRecords,
-        recentInvoices: student.feeInvoices,
+        recentInvoices: showFees ? student.feeInvoices : [],
         recentResults: student.examResults,
       },
       stats: {
         attendancePercentage,
         totalAttendanceDays: totalAttendanceCount,
         presentDays: presentAttendanceCount,
-        totalFees: totalFeeAmount,
-        paidFees: totalPaidAmount,
-        pendingFees: totalBalanceAmount,
+        totalFees: fees && Number(fees.totalAmount ?? 0),
+        paidFees: fees && Number(fees.paidAmount ?? 0),
+        pendingFees: fees && Number(fees.balanceAmount ?? 0),
       },
     };
   }
@@ -358,24 +368,33 @@ export class StudentsService {
       throw AppError.notFound('Student not found');
     }
 
-    const updated = await prisma.student.update({
-      where: { id: studentId },
-      data: {
-        ...input,
-        dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth) : undefined,
-      },
-    });
+    await assertInSchool(schoolId, { parentId: input.parentId });
 
-    await prisma.auditLog.create({
-      data: {
-        schoolId,
-        userId: actorUserId,
-        action: 'STUDENT_UPDATED',
-        entity: 'Student',
-        entityId: studentId,
-        details: input as Prisma.JsonObject,
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      const student = await tx.student.update({
+        where: { id: studentId, schoolId },
+        data: {
+          ...input,
+          dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth) : undefined,
+        },
+      });
+      // The student and their sign-in are suspended and restored together
+      if (input.status && existing.userId) {
+        await tx.user.update({ where: { id: existing.userId, schoolId }, data: { status: input.status } });
+      }
+      await tx.auditLog.create({
+        data: {
+          schoolId,
+          userId: actorUserId,
+          action: 'STUDENT_UPDATED',
+          entity: 'Student',
+          entityId: studentId,
+          details: input as Prisma.JsonObject,
+        },
+      });
+      return student;
     });
+    if (input.status && input.status !== 'ACTIVE' && existing.userId) await endAllSessions(existing.userId);
 
     return updated;
   }

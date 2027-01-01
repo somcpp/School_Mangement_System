@@ -4,7 +4,7 @@ The only plan. It replaces every earlier roadmap, tracker and handover. Updated 
 
 **Goal:** a project that holds up when someone clicks anything and asks anything. Every screen is real, safe, and pleasant to use.
 
-**Status:** step 0 in progress.
+**Status:** steps 0 and 1 done. Step 2 is next.
 
 ## How it is ordered
 
@@ -31,37 +31,37 @@ Branches: `docs/one-plan`, `feat/phase-1-real-data`, `chore/local-setup`
 - [x] Start database migrations
 - [x] Demo data worth showing: two schools, 294 students, 60 school days of attendance, exams, homework and fees
 - [x] Update packages with known security problems, and remove unused ones. Four warnings remain inside the Prisma command-line tool, for a MySQL driver and a helper library; the fix needs Prisma 8
-- [ ] Delete old merged branches
+- [x] Delete old merged branches
 
 ## Step 1. Make it safe
 Branch: `fix/security`
 
 **Payments**
-- [ ] Two payments at once can't lose one: read the balance inside the transaction
-- [ ] An online payment can be recorded only once, enforced by the database
-- [ ] Record a payment even if the browser closes (Razorpay webhook)
-- [ ] Invoice and receipt numbers are per school and never clash
-- [ ] Exact rupee arithmetic
-- [ ] Plan sign-up verifies payment, plan and price on the server
+- [x] Two payments at once can't lose one: read the balance inside the transaction
+- [x] An online payment can be recorded only once, enforced by the database
+- [x] Record a payment even if the browser closes (Razorpay webhook)
+- [x] Invoice and receipt numbers are per school and never clash
+- [x] Exact rupee arithmetic
+- [x] Plan sign-up verifies payment, plan and price on the server
 
 **Access**
-- [ ] Teachers can change only the classes and subjects they teach
-- [ ] Parents see homework only for their own children
-- [ ] Every id sent by the browser is checked against the school
-- [ ] Notifications can be sent only inside the school, by staff
-- [ ] Files have an owner, need sign-in to open, and only the owner or an admin can delete them
-- [ ] Uploaded files are checked by content, not just name
-- [ ] Live connection requires a valid sign-in and validates every message
+- [x] Teachers can change only the classes and subjects they teach
+- [x] Parents see homework only for their own children
+- [x] Every id sent by the browser is checked against the school
+- [x] Notifications can be sent only inside the school, by staff
+- [x] Files have an owner, need sign-in to open, and only the owner or an admin can delete them
+- [x] Uploaded files are checked by content, not just name
+- [x] Live connection requires a valid sign-in and validates every message
 
 **Accounts**
-- [ ] Limit repeated sign-in attempts
-- [ ] Protect against requests forged by other websites
-- [ ] Password data never leaves the server
-- [ ] Suspended students and staff can't sign in
-- [ ] Two sign-ins in the same second don't fail
+- [x] Limit repeated sign-in attempts
+- [x] Protect against requests forged by other websites
+- [x] Password data never leaves the server
+- [x] Suspended students and staff can't sign in
+- [x] Two sign-ins in the same second don't fail
 
 **Proof**
-- [ ] Tests for two schools and every role, covering what must be refused
+- [x] Tests for two schools and every role, covering what must be refused: 71 tests on a real database, run on every push
 
 ## Step 2. New look, and the frame around every screen
 Branch: `feat/new-look`
@@ -193,6 +193,7 @@ Branches: `feat/platform`, `feat/landing`
 
 - [ ] Super admin with real figures only
 - [ ] One price list, used everywhere
+- [ ] A school that pays and closes the browser before signing up still gets its account (fees already handle this)
 - [ ] Trials end, and student limits are enforced
 - [ ] New public page in the new design, using real screens
 
@@ -221,5 +222,6 @@ Branch: `chore/final`
 
 Newest first. One line per merged branch.
 
+- **1 Jan 2027:** step 1. Payments, access, accounts, files and the live connection made safe, with tests for two schools and every role. Also fixed: the attendance screen now shows the real class instead of made-up names. Messages shows "not ready yet" until step 9.
 - **1 Jan 2027:** one plan, product and design documents. Thirteen outdated documents removed.
 - **1 Jan 2027:** pull request #7 merged. Local database, first migration, demo data and package updates done.

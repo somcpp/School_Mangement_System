@@ -1,3 +1,4 @@
+import { sumMoney } from '../../utils/money.js';
 import { AttendanceStatus, Prisma } from '@prisma/client';
 import { prisma } from '../../db/prisma.js';
 import { AppError } from '../../utils/apiError.js';
@@ -225,11 +226,7 @@ export class ParentService {
       take: 100,
     });
 
-    const outstandingDues = invoices.reduce(
-      (total, invoice) =>
-        total + Math.max(0, Number(invoice.balanceAmount)),
-      0,
-    );
+    const outstandingDues = sumMoney(invoices.map((i) => i.balanceAmount)).toNumber();
 
     return {
       studentId,
@@ -365,10 +362,7 @@ export class ParentService {
       take: 100,
     });
 
-    const outstandingDues = invoices.reduce(
-      (total, invoice) => total + Number(invoice.balanceAmount),
-      0,
-    );
+    const outstandingDues = sumMoney(invoices.map((i) => i.balanceAmount)).toNumber();
 
     // Upcoming exams for the student's current class.
     const upcomingExams = enrollment

@@ -3,6 +3,7 @@
  * @description JWT signing, verification, and cookie configuration helper for Access and Refresh tokens.
  */
 
+import crypto from 'crypto';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { CookieOptions, Response } from 'express';
 import { env } from '../config/env.js';
@@ -25,16 +26,18 @@ export const signAccessToken = (payload: TokenPayload): string => {
 export const signRefreshToken = (payload: TokenPayload): string => {
   const options: SignOptions = {
     expiresIn: env.JWT_REFRESH_EXPIRES_IN as jwt.SignOptions['expiresIn'],
+    // Makes every token different, even two made for one person in the same second
+    jwtid: crypto.randomUUID(),
   };
   return jwt.sign(payload, env.JWT_REFRESH_SECRET, options);
 };
 
 export const verifyAccessToken = (token: string): TokenPayload => {
-  return jwt.verify(token, env.JWT_ACCESS_SECRET) as TokenPayload;
+  return jwt.verify(token, env.JWT_ACCESS_SECRET, { algorithms: ['HS256'] }) as TokenPayload;
 };
 
-export const verifyRefreshToken = (token: string): TokenPayload => {
-  return jwt.verify(token, env.JWT_REFRESH_SECRET) as TokenPayload;
+export const verifyRefreshToken = (token: string): TokenPayload & { exp: number } => {
+  return jwt.verify(token, env.JWT_REFRESH_SECRET, { algorithms: ['HS256'] }) as TokenPayload & { exp: number };
 };
 
 /**
@@ -69,6 +72,8 @@ export const setAuthCookies = (
  * Helper to clear HttpOnly cookies on logout
  */
 export const clearAuthCookies = (res: Response) => {
-  res.clearCookie('accessToken', { path: '/' });
-  res.clearCookie('refreshToken', { path: '/' });
+  // Browsers only remove a cookie when these match the ones it was set with
+  const { httpOnly, secure, sameSite, path } = getCookieOptions();
+  res.clearCookie('accessToken', { httpOnly, secure, sameSite, path });
+  res.clearCookie('refreshToken', { httpOnly, secure, sameSite, path });
 };

@@ -38,7 +38,6 @@ export const registerSchoolSchema = z.object({
     razorpayOrderId: z.string().optional(),
     razorpayPaymentId: z.string().optional(),
     razorpaySignature: z.string().optional(),
-    isTrial: z.boolean().optional(),
     // Initial Admin Account
     adminName: z.string().min(2, 'Admin full name is required'),
     adminEmail: z.string().email('Admin email is required'),

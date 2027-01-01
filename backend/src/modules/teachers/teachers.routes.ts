@@ -22,11 +22,12 @@ router.use(authenticate, requireTenant);
 
 router.get(
   '/',
+  requireRoles(UserRole.SCHOOL_ADMIN, UserRole.TEACHER, UserRole.SUPER_ADMIN),
   validate(listTeachersQuerySchema),
   TeachersController.listTeachers
 );
 
-router.get('/:id', TeachersController.getTeacherById);
+router.get('/:id', requireRoles(UserRole.SCHOOL_ADMIN, UserRole.TEACHER, UserRole.SUPER_ADMIN), TeachersController.getTeacherById);
 
 router.post(
   '/',

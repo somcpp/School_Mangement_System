@@ -7,6 +7,7 @@ vi.mock('../../db/prisma.js', () => ({
       findFirst: vi.fn(),
       findMany: vi.fn(),
     },
+    teacher: { findFirst: vi.fn() },
   },
 }));
 
@@ -18,11 +19,20 @@ const db = vi.mocked(prisma);
 describe('assertCanAccessStudent', () => {
   beforeEach(() => vi.resetAllMocks());
 
-  it('lets staff roles through without a lookup', async () => {
-    for (const role of [UserRole.SCHOOL_ADMIN, UserRole.TEACHER, UserRole.SUPER_ADMIN]) {
+  it('lets admins through without a lookup', async () => {
+    for (const role of [UserRole.SCHOOL_ADMIN, UserRole.SUPER_ADMIN]) {
       await expect(assertCanAccessStudent('school-1', { userId: 'u1', role }, 'stu-1')).resolves.toBeUndefined();
     }
     expect(db.student.findFirst).not.toHaveBeenCalled();
+  });
+
+  it('allows a teacher only for students in the classes they take', async () => {
+    const teacher = { userId: 'user-teacher', role: UserRole.TEACHER };
+    db.teacher.findFirst.mockResolvedValue({ classSubjects: [{ classId: 'c1' }], timetables: [] } as never);
+    db.student.findFirst.mockResolvedValueOnce({ id: 'stu-1' } as never).mockResolvedValueOnce(null);
+    await expect(assertCanAccessStudent('school-1', teacher, 'stu-1')).resolves.toBeUndefined();
+    await expect(assertCanAccessStudent('school-1', teacher, 'stu-2')).rejects.toMatchObject({ statusCode: 404 });
+    expect(JSON.stringify(db.student.findFirst.mock.calls[0][0]!.where)).toContain('{"in":["c1"]}');
   });
 
   it('allows a student to read their own record', async () => {

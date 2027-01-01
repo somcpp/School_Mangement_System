@@ -6,6 +6,8 @@
 
 import { prisma } from '../../db/prisma.js';
 import { assertCanAccessStudent, type Requester } from '../students/student-access.js';
+import { assertTeaches } from '../teachers/teacher-access.js';
+import { assertEnrolled, assertInSchool } from '../../utils/school-refs.js';
 import { AppError } from '../../utils/apiError.js';
 import {
   CreateExamInput,
@@ -32,6 +34,7 @@ export class ExamsService {
    * Create new Examination term
    */
   static async createExam(schoolId: string, input: CreateExamInput) {
+    await assertInSchool(schoolId, { academicYearId: input.academicYearId });
     return prisma.exam.create({
       data: {
         schoolId,
@@ -75,6 +78,7 @@ export class ExamsService {
   ) {
     const exam = await prisma.exam.findFirst({ where: { id: examId, schoolId } });
     if (!exam) throw AppError.notFound('Exam not found');
+    await assertInSchool(schoolId, { classId: input.classId, subjectId: input.subjectId });
 
     const existing = await prisma.examSubject.findUnique({
       where: {
@@ -137,7 +141,8 @@ export class ExamsService {
   static async submitMarks(
     schoolId: string,
     input: SubmitExamMarksInput,
-    actorUserId: string
+    actorUserId: string,
+    requester?: Requester
   ) {
     const examSubject = await prisma.examSubject.findUnique({
       where: { id: input.examSubjectId },
@@ -147,6 +152,14 @@ export class ExamsService {
     if (!examSubject || examSubject.exam.schoolId !== schoolId) {
       throw AppError.notFound('Exam subject not found');
     }
+
+    const { classId, subjectId } = examSubject;
+    await assertTeaches(schoolId, requester, { classId, subjectId });
+    await assertEnrolled(
+      schoolId,
+      { classId, academicYearId: examSubject.exam.academicYearId },
+      input.marks.map((m) => m.studentId)
+    );
 
     const maxMarks = Number(examSubject.maxMarks);
 

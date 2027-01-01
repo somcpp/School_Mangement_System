@@ -4,6 +4,7 @@
  */
 
 import { api } from '../lib/api';
+import { uploadService } from './upload.service';
 import type { Teacher, CreateTeacherInput } from '../types';
 
 export const teacherService = {
@@ -23,7 +24,7 @@ export const teacherService = {
       experience: '',
       subjects: t.assignedSubjects?.map((as: any) => `${as.class} ${as.subject}`) ||
         (Array.isArray(t.subjects) ? t.subjects : [t.designation || 'General Studies']),
-      avatarUrl: t.avatarUrl || t.user?.avatarUrl || '',
+      avatarUrl: uploadService.getFileUrl(t.avatarUrl || t.user?.avatarUrl),
       status: (t.status === 'ON_LEAVE' ? 'ON_LEAVE' : 'ACTIVE') as 'ACTIVE' | 'ON_LEAVE',
       joiningDate: (t.joiningDate || t.createdAt)
         ? new Date(t.joiningDate || t.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })

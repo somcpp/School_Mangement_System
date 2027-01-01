@@ -114,7 +114,7 @@ export const StudentAdmissionModal: React.FC<StudentAdmissionModalProps> = ({
           }));
         },
         onError: (err: any) => {
-          alert(err.response?.data?.message || 'Failed to admit student.');
+          alert(err.response?.data?.error?.message || 'Failed to admit student.');
         },
       }
     );
@@ -145,7 +145,7 @@ export const StudentAdmissionModal: React.FC<StudentAdmissionModalProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Student Profile Picture Upload via Cloudflare R2 */}
+          {/* Student Profile Picture Upload */}
           <div className="flex items-center gap-4 p-4 rounded-2xl bg-surface-raised border border-border">
             <AvatarUploader
               currentAvatarUrl={formData.avatarUrl}
@@ -157,7 +157,7 @@ export const StudentAdmissionModal: React.FC<StudentAdmissionModalProps> = ({
             <div>
               <h4 className="text-xs font-bold text-primary">Student Photo (Optional)</h4>
               <p className="text-[11px] text-muted mt-0.5">
-                Upload student passport photo streamed directly to Cloudflare R2 storage.
+                A passport-size photo. JPEG, PNG or WEBP, up to 5 MB.
               </p>
             </div>
           </div>

@@ -44,7 +44,7 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
           setUploadedName(uploadRes.originalName || file.name);
         }
       } catch (err: any) {
-        alert(err.response?.data?.message || 'Failed to upload circular attachment.');
+        alert(err.response?.data?.error?.message || 'Failed to upload circular attachment.');
         setSelectedFile(null);
       } finally {
         setUploadingFile(false);
@@ -75,7 +75,7 @@ export const PublishNoticeModal: React.FC<PublishNoticeModalProps> = ({ isOpen, 
           setUploadedName('');
         },
         onError: (err: any) => {
-          alert(err.response?.data?.message || 'Failed to publish announcement.');
+          alert(err.response?.data?.error?.message || 'Failed to publish announcement.');
         },
       }
     );

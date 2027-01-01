@@ -5,6 +5,7 @@
  */
 
 import { prisma } from '../../db/prisma.js';
+import { percentOf, sumMoney } from '../../utils/money.js';
 
 export class ReportsService {
   /**
@@ -100,25 +101,19 @@ export class ReportsService {
     });
 
     const summaryByFeeStructure = feeStructures.map((fs) => {
-      let billed = 0;
-      let collected = 0;
-      let pending = 0;
-
-      fs.invoices.forEach((inv) => {
-        billed += Number(inv.totalAmount);
-        collected += Number(inv.paidAmount);
-        pending += Number(inv.balanceAmount);
-      });
+      const billed = sumMoney(fs.invoices.map((i) => i.totalAmount));
+      const collected = sumMoney(fs.invoices.map((i) => i.paidAmount));
+      const pending = sumMoney(fs.invoices.map((i) => i.balanceAmount));
 
       return {
         id: fs.id,
         name: fs.name,
         class: fs.class.name,
         invoicesCount: fs.invoices.length,
-        totalBilled: billed,
-        totalCollected: collected,
-        totalPending: pending,
-        collectionPercentage: billed > 0 ? Math.round((collected / billed) * 100 * 10) / 10 : 0,
+        totalBilled: billed.toNumber(),
+        totalCollected: collected.toNumber(),
+        totalPending: pending.toNumber(),
+        collectionPercentage: percentOf(collected, billed),
       };
     });
 

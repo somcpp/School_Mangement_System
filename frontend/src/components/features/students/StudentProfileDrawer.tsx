@@ -22,7 +22,7 @@ export const StudentProfileDrawer: React.FC<StudentProfileDrawerProps> = ({
   if (!student) return null;
 
   const attendance = student.attendanceRate ?? student.attendancePercentage;
-  const feeDue = student.feeBalance ?? 0;
+  const feeDue = student.feeBalance;
 
   return (
     <AnimatePresence>
@@ -91,7 +91,7 @@ export const StudentProfileDrawer: React.FC<StudentProfileDrawerProps> = ({
               <div className="p-3 rounded-2xl bg-surface-raised border border-border text-center">
                 <span className="text-[10px] font-bold text-muted block mb-0.5">FEE DUES</span>
                 <span className="text-sm font-extrabold text-primary">
-                  ₹{feeDue.toLocaleString('en-IN')}
+                  {feeDue == null ? '–' : `₹${feeDue.toLocaleString('en-IN')}`}
                 </span>
               </div>
               <div className="p-3 rounded-2xl bg-surface-raised border border-border text-center">

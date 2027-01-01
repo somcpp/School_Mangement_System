@@ -13,9 +13,9 @@ export const academicService = {
     return Array.isArray(res.data?.data) ? res.data.data : [];
   },
 
-  /** List all classes with sections & counts */
-  getClasses: async (): Promise<ClassItem[]> => {
-    const res = await api.get('/academics/classes');
+  /** List classes with sections and counts. With `mine`, a teacher gets only what they take. */
+  getClasses: async (mine = false): Promise<ClassItem[]> => {
+    const res = await api.get('/academics/classes', { params: mine ? { mine } : undefined });
     return Array.isArray(res.data?.data) ? res.data.data : [];
   },
 

@@ -48,6 +48,8 @@ services:
       JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
       JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost,http://localhost:80,http://localhost:5173,http://localhost:3000}
+      # nginx sits in front of the API
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-localhost}
       SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-superadmin@platform.com}
       SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-SuperAdmin@Secure123!}
@@ -62,10 +64,10 @@ services:
       AWS_REGION: ${AWS_REGION:-}
       AWS_S3_BUCKET: ${AWS_S3_BUCKET:-}
       AWS_S3_ENDPOINT: ${AWS_S3_ENDPOINT:-}
-      AWS_S3_PUBLIC_URL: ${AWS_S3_PUBLIC_URL:-}
-      # Payments: leave empty for the simulated sandbox checkout
+      # Payments: leave empty to turn online payment off
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
       REDIS_URL: ${REDIS_URL:-}
     ports:
       - "${BACKEND_PORT:-5000}:5000"

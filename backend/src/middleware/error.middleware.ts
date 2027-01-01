@@ -6,6 +6,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../utils/apiError.js';
+import { MulterError } from 'multer';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
 import { env } from '../config/env.js';
@@ -42,6 +43,26 @@ export const errorHandler = (
         message: 'Invalid request input data',
         details: formattedErrors,
       },
+    });
+  }
+
+  // Files that are too large or too many
+  if (err instanceof MulterError) {
+    return res.status(400).json({
+      success: false,
+      error: {
+        code: err.code,
+        message: err.code === 'LIMIT_FILE_SIZE' ? 'This file is too large' : 'This upload could not be read',
+      },
+    });
+  }
+
+  // A body that is not valid JSON, or is too large
+  const { status } = err as { status?: number };
+  if (status === 400 || status === 413) {
+    return res.status(status).json({
+      success: false,
+      error: { code: 'INVALID_BODY', message: status === 413 ? 'This request is too large' : 'The request body is not valid' },
     });
   }
 

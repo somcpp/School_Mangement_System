@@ -109,7 +109,7 @@ export const ProfilePage: React.FC = () => {
       setTimeout(() => setPasswordSuccess(false), 4000);
     } catch (err: any) {
       setPasswordError(
-        err.response?.data?.message || 'Failed to change password. Please verify your current password.'
+        err.response?.data?.error?.message || 'Failed to change password. Please verify your current password.'
       );
     } finally {
       setPasswordLoading(false);
@@ -140,7 +140,7 @@ export const ProfilePage: React.FC = () => {
         className="bg-surface rounded-3xl p-6 sm:p-8 border border-border shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative overflow-hidden"
       >
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
-          {/* Cloudflare R2 Powered Avatar Uploader */}
+          {/* Profile photo */}
           <div className="shrink-0">
             <AvatarUploader
               currentAvatarUrl={user?.avatarUrl}

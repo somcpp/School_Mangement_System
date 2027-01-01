@@ -56,7 +56,7 @@ describe('SubmitHomeworkModal', () => {
 
   it('shows the API error message when submission fails', () => {
     mutate.mockImplementation((_vars: unknown, opts?: { onError: (e: unknown) => void }) =>
-      opts?.onError({ response: { data: { message: 'Only students can submit assignments' } } })
+      opts?.onError({ response: { data: { error: { message: 'Only students can submit assignments' } } } })
     );
     render(<SubmitHomeworkModal item={item} onClose={vi.fn()} />);
     fireEvent.change(screen.getByLabelText(/note to teacher/i), { target: { value: 'done' } });

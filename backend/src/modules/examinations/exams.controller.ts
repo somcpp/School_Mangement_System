@@ -56,7 +56,8 @@ export class ExamsController {
       const result = await ExamsService.submitMarks(
         req.schoolId!,
         req.body,
-        req.user!.userId
+        req.user!.userId,
+        req.user
       );
       return ApiResponse.success(res, result, 'Exam marks recorded successfully');
     } catch (error) {

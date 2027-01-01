@@ -5,6 +5,8 @@
  */
 
 import { prisma } from '../../db/prisma.js';
+import { todayInIndia } from '../../utils/dates.js';
+import { percentOf, sumMoney } from '../../utils/money.js';
 import { SchoolStatus } from '@prisma/client';
 
 export class DashboardService {
@@ -40,10 +42,7 @@ export class DashboardService {
       }),
     ]);
 
-    const totalMonthlyRevenue = activeSubscriptions.reduce(
-      (sum, s) => sum + Number(s.amount),
-      0
-    );
+    const totalMonthlyRevenue = sumMoney(activeSubscriptions.map((s) => s.amount)).toNumber();
 
     return {
       stats: {
@@ -73,8 +72,7 @@ export class DashboardService {
    * GET /api/v1/dashboard
    */
   static async getSchoolAdminDashboard(schoolId: string) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = todayInIndia();
 
     const [
       totalStudents,
@@ -127,15 +125,9 @@ export class DashboardService {
         : 100;
 
     // Calculate Fee Totals
-    let totalBilled = 0;
-    let totalCollected = 0;
-    let totalPending = 0;
-
-    allInvoices.forEach((inv) => {
-      totalBilled += Number(inv.totalAmount);
-      totalCollected += Number(inv.paidAmount);
-      totalPending += Number(inv.balanceAmount);
-    });
+    const totalBilled = sumMoney(allInvoices.map((i) => i.totalAmount));
+    const totalCollected = sumMoney(allInvoices.map((i) => i.paidAmount));
+    const totalPending = sumMoney(allInvoices.map((i) => i.balanceAmount));
 
     return {
       stats: {
@@ -145,11 +137,10 @@ export class DashboardService {
         todayAttendancePercentage: attendanceRate,
       },
       fees: {
-        totalBilled,
-        totalCollected,
-        totalPending,
-        collectionPercentage:
-          totalBilled > 0 ? Math.round((totalCollected / totalBilled) * 100 * 10) / 10 : 0,
+        totalBilled: totalBilled.toNumber(),
+        totalCollected: totalCollected.toNumber(),
+        totalPending: totalPending.toNumber(),
+        collectionPercentage: percentOf(totalCollected, totalBilled),
       },
       upcomingExams: upcomingExams.map((e) => ({
         id: e.id,

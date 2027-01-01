@@ -191,17 +191,6 @@ export const NotificationsPage: React.FC = () => {
     };
   }, [notifications]);
 
-  // Send Test Notification
-  const handleSendTest = async () => {
-    await dispatchNotification({
-      title: 'Real-Time Notification Chime Test 🔔',
-      message: 'Synthesized Web Audio alert fired successfully. Sound channels and push indicators verified.',
-      type: 'SUCCESS',
-      link: '/notifications',
-    });
-    showToast('Test notification sent with audio chime!');
-  };
-
   // Submit Dispatch
   const handleDispatchSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -209,7 +198,7 @@ export const NotificationsPage: React.FC = () => {
 
     setIsDispatching(true);
     try {
-      await dispatchNotification({
+      const count = await dispatchNotification({
         title: newTitle.trim(),
         message: newMessage.trim(),
         type: newType,
@@ -227,9 +216,9 @@ export const NotificationsPage: React.FC = () => {
       setNewTitle('');
       setNewMessage('');
       setNewLink('');
-      showToast('Notification broadcast dispatched across campus!');
-    } catch {
-      showToast('Failed to dispatch notification.');
+      showToast(`Sent to ${count} ${count === 1 ? 'person' : 'people'}.`);
+    } catch (err: any) {
+      showToast(err?.response?.data?.error?.message || 'This could not be sent.');
     } finally {
       setIsDispatching(false);
     }
@@ -268,14 +257,14 @@ export const NotificationsPage: React.FC = () => {
 
         <div className="flex items-center gap-2.5 flex-wrap">
           <button
-            onClick={handleSendTest}
+            onClick={playChime}
             className="px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-raised transition-all flex items-center gap-2 cursor-pointer shadow-xs"
           >
             <Volume2 className="w-3.5 h-3.5 text-accent-blue" />
             <span>Test Chime</span>
           </button>
 
-          {(user?.role === 'SCHOOL_ADMIN' || user?.role === 'SUPER_ADMIN' || user?.role === 'TEACHER') && (
+          {user?.role === 'SCHOOL_ADMIN' && (
             <button
               onClick={() => setIsDispatchModalOpen(true)}
               className="px-4 py-2 rounded-xl bg-accent-blue text-white text-xs font-bold hover:bg-accent-blue/90 shadow-sm transition-all flex items-center gap-2 cursor-pointer"

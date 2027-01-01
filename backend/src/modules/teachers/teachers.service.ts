@@ -4,6 +4,7 @@
  */
 
 import { prisma } from '../../db/prisma.js';
+import { endAllSessions } from '../auth/session.js';
 import { AppError } from '../../utils/apiError.js';
 import { hashPassword } from '../../utils/password.js';
 import { CreateTeacherInput, UpdateTeacherInput } from './teachers.schema.js';
@@ -192,16 +193,14 @@ export class TeachersService {
       throw AppError.notFound('Teacher not found');
     }
 
-    return prisma.$transaction(async (tx) => {
-      if (input.name) {
-        await tx.user.update({
-          where: { id: teacher.userId },
-          data: { name: input.name, phone: input.phone },
-        });
-      }
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: teacher.userId, schoolId },
+        data: { name: input.name, phone: input.phone, status: input.status },
+      });
 
       const updated = await tx.teacher.update({
-        where: { id: teacherId },
+        where: { id: teacherId, schoolId },
         data: {
           designation: input.designation,
           qualification: input.qualification,
@@ -209,7 +208,7 @@ export class TeachersService {
           phone: input.phone,
           address: input.address,
         },
-        include: { user: { select: { id: true, name: true, email: true } } },
+        include: { user: { select: { id: true, name: true, email: true, status: true } } },
       });
 
       await tx.auditLog.create({
@@ -219,10 +218,13 @@ export class TeachersService {
           action: 'TEACHER_UPDATED',
           entity: 'Teacher',
           entityId: teacherId,
+          details: input as Prisma.JsonObject,
         },
       });
 
       return updated;
     });
+    if (input.status && input.status !== 'ACTIVE') await endAllSessions(teacher.userId);
+    return result;
   }
 }

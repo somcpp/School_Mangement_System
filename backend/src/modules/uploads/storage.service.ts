@@ -1,28 +1,11 @@
 /**
  * @file storage.service.ts
- * @description Storage Service Singleton.
- * Selects the active StorageProvider based on the STORAGE_DRIVER environment configuration.
+ * @description The storage chosen by STORAGE_DRIVER.
  */
-
-import { StorageProvider } from './storage.provider.js';
+import { env } from '../../config/env.js';
 import { LocalStorageProvider } from './local.storage.js';
 import { S3StorageProvider } from './s3.storage.js';
-import { env } from '../../config/env.js';
+import type { StorageProvider } from './storage.provider.js';
 
-class StorageService {
-  private provider: StorageProvider;
-
-  constructor() {
-    if (env.STORAGE_DRIVER === 's3' && env.AWS_S3_BUCKET) {
-      this.provider = new S3StorageProvider();
-    } else {
-      this.provider = new LocalStorageProvider();
-    }
-  }
-
-  getProvider(): StorageProvider {
-    return this.provider;
-  }
-}
-
-export const storageService = new StorageService().getProvider();
+export const storage: StorageProvider =
+  env.STORAGE_DRIVER === 's3' ? new S3StorageProvider() : new LocalStorageProvider();

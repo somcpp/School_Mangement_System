@@ -25,13 +25,13 @@ vi.mock('../../db/prisma.js', () => ({
 
 import { prisma } from '../../db/prisma.js';
 import { FinanceService } from './finance.service.js';
+import { PaymentsService } from './payments.service.js';
 
 const db = vi.mocked(prisma);
 const student = { userId: 'student-user', role: UserRole.STUDENT };
 const admin = { userId: 'admin-user', role: UserRole.SCHOOL_ADMIN };
 const verifyInput = {
   feeInvoiceId: 'inv-1',
-  amount: 10000, // what the client claims
   razorpayOrderId: 'order_1',
   razorpayPaymentId: 'pay_1',
   razorpaySignature: 'sig',
@@ -66,7 +66,7 @@ describe('FinanceService.listInvoices scoping', () => {
   });
 });
 
-describe('FinanceService.verifyAndCollectOnlinePayment', () => {
+describe('PaymentsService.verifyOnlinePayment', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     verifySignature.mockReturnValue(true);
@@ -75,7 +75,7 @@ describe('FinanceService.verifyAndCollectOnlinePayment', () => {
   it('rejects an invalid signature before touching anything', async () => {
     verifySignature.mockReturnValue(false);
     await expect(
-      FinanceService.verifyAndCollectOnlinePayment('school-1', verifyInput, 'u', admin)
+      PaymentsService.verifyOnlinePayment('school-1', verifyInput, 'u', admin)
     ).rejects.toMatchObject({ statusCode: 400 });
     expect(ordersFetch).not.toHaveBeenCalled();
   });
@@ -83,34 +83,30 @@ describe('FinanceService.verifyAndCollectOnlinePayment', () => {
   it('rejects a payment whose order belongs to a different invoice', async () => {
     ordersFetch.mockResolvedValue({ amount: 100, notes: { invoiceId: 'other-invoice', schoolId: 'school-1' } });
     await expect(
-      FinanceService.verifyAndCollectOnlinePayment('school-1', verifyInput, 'u', admin)
+      PaymentsService.verifyOnlinePayment('school-1', verifyInput, 'u', admin)
     ).rejects.toMatchObject({ statusCode: 400 });
   });
 
-  it('rejects a replayed payment id', async () => {
+  it('rejects a payment already used for another bill', async () => {
     ordersFetch.mockResolvedValue({ amount: 1000000, notes: { invoiceId: 'inv-1', schoolId: 'school-1' } });
     db.feeInvoice.findFirst.mockResolvedValue({ studentId: 'stu-1' } as never);
-    db.feePayment.findFirst.mockResolvedValue({ id: 'existing' } as never);
+    db.feePayment.findFirst.mockResolvedValue({ schoolId: 'school-1', feeInvoiceId: 'inv-2' } as never);
     await expect(
-      FinanceService.verifyAndCollectOnlinePayment('school-1', verifyInput, 'u', admin)
+      PaymentsService.verifyOnlinePayment('school-1', verifyInput, 'u', admin)
     ).rejects.toMatchObject({ statusCode: 409 });
   });
 
-  it("credits the order's amount, not the amount the client sent", async () => {
-    // Paid ₹1 (100 paise) but claims ₹10,000
+  it("credits the order's amount, whatever the browser says", async () => {
     ordersFetch.mockResolvedValue({ amount: 100, notes: { invoiceId: 'inv-1', schoolId: 'school-1' } });
     db.feeInvoice.findFirst.mockResolvedValue({ studentId: 'stu-1' } as never);
-    db.feePayment.findFirst.mockResolvedValue(null);
-    const collect = vi.spyOn(FinanceService, 'collectPayment').mockResolvedValue({} as never);
+    const record = vi.spyOn(PaymentsService, 'recordOnline').mockResolvedValue({} as never);
 
-    await FinanceService.verifyAndCollectOnlinePayment('school-1', verifyInput, 'u', admin);
+    await PaymentsService.verifyOnlinePayment('school-1', { ...verifyInput, amount: 10000 } as never, 'u', admin);
 
-    expect(collect).toHaveBeenCalledWith(
-      'school-1',
-      expect.objectContaining({ feeInvoiceId: 'inv-1', amount: 1, transactionRef: 'pay_1' }),
-      'u'
-    );
-    collect.mockRestore();
+    const [, online] = record.mock.calls[0];
+    expect(online).toMatchObject({ invoiceId: 'inv-1', paymentId: 'pay_1' });
+    expect(Number(online.amount)).toBe(1);
+    record.mockRestore();
   });
 
   it("stops a student from settling another student's invoice", async () => {
@@ -118,7 +114,7 @@ describe('FinanceService.verifyAndCollectOnlinePayment', () => {
     db.feeInvoice.findFirst.mockResolvedValue({ studentId: 'someone-else' } as never);
     db.student.findFirst.mockResolvedValue({ userId: 'another-user', parent: null } as never);
     await expect(
-      FinanceService.verifyAndCollectOnlinePayment('school-1', verifyInput, 'u', student)
+      PaymentsService.verifyOnlinePayment('school-1', verifyInput, 'u', student)
     ).rejects.toMatchObject({ statusCode: 404 });
   });
 });

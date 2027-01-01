@@ -4,7 +4,11 @@
  * All queries are strictly scoped to the tenant `schoolId`.
  */
 
+import { UserRole } from '@prisma/client';
 import { prisma } from '../../db/prisma.js';
+import { assertInSchool } from '../../utils/school-refs.js';
+import type { Requester } from '../students/student-access.js';
+import { assertTeaches } from '../teachers/teacher-access.js';
 import { AppError } from '../../utils/apiError.js';
 
 export class AcademicsService {
@@ -54,6 +58,7 @@ export class AcademicsService {
   }
 
   static async setCurrentAcademicYear(schoolId: string, academicYearId: string) {
+    await assertInSchool(schoolId, { academicYearId });
     return prisma.$transaction(async (tx) => {
       await tx.academicYear.updateMany({
         where: { schoolId },
@@ -61,7 +66,7 @@ export class AcademicsService {
       });
 
       return tx.academicYear.update({
-        where: { id: academicYearId },
+        where: { id: academicYearId, schoolId },
         data: { isCurrent: true },
       });
     });
@@ -71,7 +76,36 @@ export class AcademicsService {
   // CLASSES & SECTIONS
   // ==========================================
 
-  static async listClasses(schoolId: string) {
+  /** With `mine`, a teacher gets only the classes, sections and subjects they take. */
+  static async listClasses(schoolId: string, requester?: Requester, mine = false) {
+    const classes = await AcademicsService.findClasses(schoolId);
+    if (!mine || requester?.role !== UserRole.TEACHER) return classes;
+
+    const teacher = await prisma.teacher.findFirst({
+      where: { schoolId, userId: requester.userId },
+      select: {
+        id: true,
+        timetables: {
+          where: { schoolId, academicYear: { isCurrent: true } },
+          select: { classId: true, sectionId: true, subjectId: true },
+        },
+      },
+    });
+    return classes
+      .map((cls) => {
+        const periods = teacher?.timetables.filter((t) => t.classId === cls.id) ?? [];
+        const isMine = (cs: (typeof cls.classSubjects)[number]) => cs.teacherId === teacher?.id;
+        const takesWholeClass = cls.classSubjects.some(isMine);
+        return {
+          ...cls,
+          sections: cls.sections.filter((s) => takesWholeClass || periods.some((p) => p.sectionId === s.id)),
+          classSubjects: cls.classSubjects.filter((cs) => isMine(cs) || periods.some((p) => p.subjectId === cs.subjectId)),
+        };
+      })
+      .filter((cls) => cls.sections.length > 0);
+  }
+
+  private static findClasses(schoolId: string) {
     return prisma.class.findMany({
       where: { schoolId },
       orderBy: { numericOrder: 'asc' },
@@ -101,7 +135,8 @@ export class AcademicsService {
     });
   }
 
-  static async getClassById(schoolId: string, classId: string) {
+  static async getClassById(schoolId: string, classId: string, requester?: Requester) {
+    await assertTeaches(schoolId, requester, { classId });
     const cls = await prisma.class.findFirst({
       where: { id: classId, schoolId },
       include: {
@@ -242,6 +277,7 @@ export class AcademicsService {
     if (!cls || !subject) {
       throw AppError.notFound('Class or Subject not found');
     }
+    await assertInSchool(schoolId, { teacherId: data.teacherId });
 
     return prisma.classSubject.upsert({
       where: {

@@ -1,28 +1,13 @@
 /**
  * @file storage.provider.ts
- * @description Storage Provider Contract.
- * Allows switching between Local Filesystem, AWS S3, Cloudinary, or MinIO transparently.
+ * @description Where file contents are kept. Providers know only keys; who may open a file is
+ * decided in uploads.service.ts.
  */
-
-export interface UploadedFilePayload {
-  fieldname: string;
-  originalname: string;
-  encoding: string;
-  mimetype: string;
-  size: number;
-  buffer: Buffer;
-}
-
-export interface StoredFileResult {
-  url: string;
-  filename: string;
-  originalName: string;
-  mimetype: string;
-  size: number;
-  category: string;
-}
+import type { Readable } from 'stream';
 
 export interface StorageProvider {
-  saveFile(file: UploadedFilePayload, category?: string): Promise<StoredFileResult>;
-  deleteFile(fileUrlOrKey: string): Promise<boolean>;
+  save(key: string, contents: Buffer, mimeType: string): Promise<void>;
+  /** Returns null when the file is missing. */
+  open(key: string): Promise<Readable | null>;
+  remove(key: string): Promise<void>;
 }

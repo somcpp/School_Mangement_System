@@ -66,8 +66,11 @@ jobs:
       - name: Add the demo data
         run: npm run db:seed
 
-      - name: Run Backend Unit & Integration Tests
+      - name: Run unit tests
         run: npm test
+
+      - name: Run API tests with two schools and every role
+        run: npm run test:api
 
   frontend-test:
     name: Frontend Tests & Build

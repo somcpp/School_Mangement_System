@@ -21,7 +21,7 @@ export interface Student {
   attendancePercentage?: number;
   attendanceRate?: number;
   feeStatus?: 'PAID' | 'PARTIAL' | 'OVERDUE';
-  feeBalance?: number;
+  feeBalance?: number | null;
   avatarUrl?: string;
   parentName?: string;
   parentPhone?: string;

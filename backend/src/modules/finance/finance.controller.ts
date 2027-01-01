@@ -5,6 +5,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import { FinanceService } from './finance.service.js';
+import { PaymentsService } from './payments.service.js';
 import { ApiResponse } from '../../utils/apiResponse.js';
 import { getPaginationParams, buildPaginationMeta } from '../../utils/pagination.js';
 import { InvoiceStatus } from '@prisma/client';
@@ -70,7 +71,7 @@ export class FinanceController {
 
   static async collectPayment(req: Request, res: Response, next: NextFunction) {
     try {
-      const result = await FinanceService.collectPayment(
+      const result = await PaymentsService.collectPayment(
         req.schoolId!,
         req.body,
         req.user!.userId
@@ -83,7 +84,7 @@ export class FinanceController {
 
   static async createFeeOrder(req: Request, res: Response, next: NextFunction) {
     try {
-      const order = await FinanceService.createFeeOrder(req.schoolId!, req.body, req.user);
+      const order = await PaymentsService.createFeeOrder(req.schoolId!, req.body, req.user);
       return ApiResponse.success(res, order, 'Razorpay fee order created successfully');
     } catch (error) {
       next(error);
@@ -92,7 +93,7 @@ export class FinanceController {
 
   static async verifyAndCollectOnlinePayment(req: Request, res: Response, next: NextFunction) {
     try {
-      const result = await FinanceService.verifyAndCollectOnlinePayment(
+      const result = await PaymentsService.verifyOnlinePayment(
         req.schoolId!,
         req.body,
         req.user!.userId,

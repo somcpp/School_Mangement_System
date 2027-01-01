@@ -13,7 +13,8 @@ export class AnnouncementsController {
       const announcement = await AnnouncementsService.createAnnouncement(
         req.schoolId!,
         req.user!.userId,
-        req.body
+        req.body,
+        req.user
       );
       return ApiResponse.created(res, announcement, 'Announcement published successfully');
     } catch (error) {

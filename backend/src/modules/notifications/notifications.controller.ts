@@ -14,7 +14,6 @@ export class NotificationsController {
     try {
       const result = await NotificationsService.listUserNotifications(
         req.user!.userId,
-        req.user?.role,
         req.query as any
       );
       res.status(200).json({
@@ -95,8 +94,8 @@ export class NotificationsController {
   static async create(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await NotificationsService.createNotification(
-        req.schoolId || req.user?.schoolId || '',
-        req.user!.userId,
+        req.schoolId!,
+        req.user!,
         req.body
       );
       res.status(201).json({

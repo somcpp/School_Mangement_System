@@ -24,7 +24,16 @@ export const useAcademicYears = () => {
 export const useClasses = () => {
   return useQuery({
     queryKey: ACADEMIC_KEYS.classes(),
-    queryFn: academicService.getClasses,
+    queryFn: () => academicService.getClasses(),
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+/** The classes, sections and subjects a teacher takes. Everyone else gets the full list. */
+export const useMyClasses = () => {
+  return useQuery({
+    queryKey: [...ACADEMIC_KEYS.classes(), 'mine'],
+    queryFn: () => academicService.getClasses(true),
     staleTime: 1000 * 60 * 5,
   });
 };

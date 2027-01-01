@@ -126,7 +126,7 @@ export const StudentPersonalFeesView: React.FC<StudentPersonalFeesViewProps> = (
       if (err?.message?.includes('cancelled')) return; // user closed the checkout
       // Never mark an invoice paid locally when the payment didn't go through
       setPaymentError(
-        err?.response?.data?.message || err?.message || 'Payment could not be completed. You have not been charged.'
+        err?.response?.data?.error?.message || err?.message || 'Payment could not be completed. You have not been charged.'
       );
       return;
     }

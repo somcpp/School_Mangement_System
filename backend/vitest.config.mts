@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['src/**/*.spec.ts', 'src/**/*.test.ts', 'tests/**/*.spec.ts'],
+    include: ['src/**/*.spec.ts', 'src/**/*.test.ts', 'tests/*.spec.ts'],
     env: {
       NODE_ENV: 'test',
       DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/school_test_db?schema=public',

@@ -86,6 +86,7 @@ const createSchool = async (school: DemoSchool, hashes: PasswordHashes, seed: nu
       await tx.feeItem.createMany({ data: fees.items });
       await tx.feeInvoice.createMany({ data: fees.invoices });
       await tx.feePayment.createMany({ data: fees.payments });
+      await tx.numberSequence.createMany({ data: fees.counters });
 
       await tx.announcement.createMany({ data: buildNotices(people, ctx) });
       console.log(

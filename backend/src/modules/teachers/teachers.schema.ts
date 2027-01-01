@@ -4,7 +4,8 @@
  */
 
 import { z } from 'zod';
-import { Gender } from '@prisma/client';
+import { fileLinkSchema } from '../uploads/file-link.js';
+import { Gender, UserStatus } from '@prisma/client';
 
 export const createTeacherSchema = z.object({
   body: z.object({
@@ -17,7 +18,7 @@ export const createTeacherSchema = z.object({
     gender: z.nativeEnum(Gender).default(Gender.OTHER),
     phone: z.string().optional(),
     address: z.string().optional(),
-    avatarUrl: z.string().optional(),
+    avatarUrl: fileLinkSchema.optional(),
     joiningDate: z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional(),
   }),
 });
@@ -31,6 +32,7 @@ export const updateTeacherSchema = z.object({
     gender: z.nativeEnum(Gender).optional(),
     phone: z.string().optional(),
     address: z.string().optional(),
+    status: z.nativeEnum(UserStatus).optional(),
   }),
 });
 

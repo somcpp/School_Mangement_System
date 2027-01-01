@@ -12,7 +12,7 @@ The system is configured as a multi-container stack connected via an internal br
 | :--- | :--- | :--- | :--- |
 | **`postgres`** | PostgreSQL 16 (Alpine) | `5432:5432` | Relational database with persistent storage volume (`schoolhub_postgres_data`) and health check. |
 | **`backend`** | Node.js 22, Express, Prisma 7, TypeScript | `5000:5000` | REST API + Socket.IO. Applies database migrations and seeds demo data on startup. Local uploads persist in the `schoolhub_uploads_data` volume. |
-| **`frontend`** | React 19, Vite, Tailwind CSS, Nginx (Alpine) | `80:80` & `5173:80` | High-performance Nginx web server serving SPA bundles and proxying `/api/`, `/socket.io/` and `/uploads/` to the backend. |
+| **`frontend`** | React 19, Vite, Tailwind CSS, Nginx (Alpine) | `80:80` & `5173:80` | High-performance Nginx web server serving SPA bundles and proxying `/api/` and `/socket.io/` to the backend. |
 
 ---
 
@@ -145,6 +145,18 @@ docker compose down -v
 | Build command | `npm run build` |
 | Output directory | `dist` |
 | Environment | `VITE_API_BASE_URL` = the backend address followed by `/api/v1` |
+
+**Online payments**
+
+In the Razorpay dashboard, add a webhook for the `order.paid` event, pointing at the backend address followed by `/api/v1/webhooks/razorpay`. Put its secret in `RAZORPAY_WEBHOOK_SECRET`. This records a fee even when the parent closes the browser after paying.
+
+**Uploaded files**
+
+Files are opened through the API, which checks who is asking, so the S3 or R2 bucket should be private.
+
+**Sign-in limits**
+
+The API counts failed sign-ins per visitor, so it must know how many proxies sit in front of it. `TRUST_PROXY_HOPS` is 1 in production, which suits Render. Raise it if you add another proxy.
 
 **Database migrations**
 

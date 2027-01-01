@@ -53,7 +53,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
           <tbody className="divide-y divide-border/40 font-medium text-secondary">
             {students.map((s) => {
               const attendance = s.attendanceRate ?? s.attendancePercentage;
-              const feeDue = s.feeBalance ?? 0;
+              const feeDue = s.feeBalance;
 
               return (
                 <tr
@@ -116,7 +116,9 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                     )}
                   </td>
                   <td className="py-4 px-6 font-bold">
-                    {feeDue === 0 ? (
+                    {feeDue == null ? (
+                      <span className="text-muted">–</span>
+                    ) : feeDue === 0 ? (
                       <span className="text-accent-green font-semibold">Paid</span>
                     ) : (
                       <span className="text-accent-rose font-bold">₹{feeDue.toLocaleString('en-IN')} Due</span>

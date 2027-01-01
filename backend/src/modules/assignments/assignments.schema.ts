@@ -4,6 +4,7 @@
  */
 
 import { z } from 'zod';
+import { fileLinkSchema } from '../uploads/file-link.js';
 
 export const createAssignmentSchema = z.object({
   body: z.object({
@@ -15,7 +16,7 @@ export const createAssignmentSchema = z.object({
     description: z.string().min(5, 'Description is required'),
     dueDate: z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
     maxMarks: z.number().positive().default(100),
-    attachmentUrl: z.string().url().optional().or(z.literal('')),
+    attachmentUrl: fileLinkSchema.optional().or(z.literal('')),
   }),
 });
 
@@ -23,7 +24,7 @@ export const submitAssignmentSchema = z.object({
   params: z.object({ assignmentId: z.string().uuid() }),
   body: z.object({
     content: z.string().optional(),
-    attachmentUrl: z.string().url().optional().or(z.literal('')),
+    attachmentUrl: fileLinkSchema.optional().or(z.literal('')),
   }),
 });
 

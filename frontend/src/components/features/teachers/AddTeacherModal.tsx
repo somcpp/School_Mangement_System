@@ -78,7 +78,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
           });
         },
         onError: (err: any) => {
-          alert(err.response?.data?.message || 'Failed to create faculty member.');
+          alert(err.response?.data?.error?.message || 'Failed to create faculty member.');
         },
       }
     );
@@ -106,7 +106,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Teacher Profile Photo via Cloudflare R2 */}
+          {/* Teacher Profile Photo */}
           <div className="flex items-center gap-4 p-4 rounded-2xl bg-surface-raised border border-border">
             <AvatarUploader
               currentAvatarUrl={formData.avatarUrl}
@@ -118,7 +118,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
             <div>
               <h4 className="text-xs font-bold text-primary">Faculty Photo (Optional)</h4>
               <p className="text-[11px] text-muted mt-0.5">
-                Upload teacher photo stored securely in Cloudflare R2 object storage.
+                A passport-size photo. JPEG, PNG or WEBP, up to 5 MB.
               </p>
             </div>
           </div>

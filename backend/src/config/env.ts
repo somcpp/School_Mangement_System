@@ -44,6 +44,8 @@ const envSchema = z.object({
   ),
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
+  // How many proxies (nginx, Render) sit in front, so sign-in limits see the visitor's real address
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(process.env.NODE_ENV === 'production' ? 1 : 0),
   COOKIE_DOMAIN: z.string().default('localhost'),
 
   // Storage Provider Configuration
@@ -54,11 +56,11 @@ const envSchema = z.object({
   AWS_REGION: z.string().optional(),
   AWS_S3_BUCKET: z.string().optional(),
   AWS_S3_ENDPOINT: z.string().optional(), // For Cloudflare R2 or MinIO
-  AWS_S3_PUBLIC_URL: z.string().optional(), // Public domain / R2 dev URL (e.g. https://pub-xxx.r2.dev or https://assets.school.com)
 
   // Payment Gateway Configuration (Razorpay / Stripe)
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
+  RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
 
   // Redis Configuration (Caching & BullMQ Background Queues)
   REDIS_URL: z.string().optional(),
