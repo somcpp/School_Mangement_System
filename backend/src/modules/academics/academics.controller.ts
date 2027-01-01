@@ -39,7 +39,7 @@ export class AcademicsController {
   // Classes & Sections
   static async listClasses(req: Request, res: Response, next: NextFunction) {
     try {
-      const classes = await AcademicsService.listClasses(req.schoolId!);
+      const classes = await AcademicsService.listClasses(req.schoolId!, req.user, req.query.mine === 'true');
       return ApiResponse.success(res, classes);
     } catch (error) {
       next(error);
@@ -57,7 +57,7 @@ export class AcademicsController {
 
   static async getClassById(req: Request, res: Response, next: NextFunction) {
     try {
-      const cls = await AcademicsService.getClassById(req.schoolId!, req.params.id);
+      const cls = await AcademicsService.getClassById(req.schoolId!, req.params.id, req.user);
       return ApiResponse.success(res, cls);
     } catch (error) {
       next(error);

@@ -4,6 +4,7 @@
  */
 
 import { prisma } from '../../db/prisma.js';
+import { assertInSchool } from '../../utils/school-refs.js';
 import { AppError } from '../../utils/apiError.js';
 import { CreateTimetableEntryInput } from './timetable.schema.js';
 import { Prisma } from '@prisma/client';
@@ -13,6 +14,9 @@ export class TimetableService {
    * Create a new timetable entry
    */
   static async createEntry(schoolId: string, input: CreateTimetableEntryInput) {
+    const { academicYearId, classId, sectionId, subjectId, teacherId } = input;
+    await assertInSchool(schoolId, { academicYearId, classId, sectionId, subjectId, teacherId });
+
     return prisma.timetable.create({
       data: {
         schoolId,

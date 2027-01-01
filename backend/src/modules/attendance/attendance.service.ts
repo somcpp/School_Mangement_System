@@ -5,6 +5,8 @@
 
 import { prisma } from '../../db/prisma.js';
 import { assertCanAccessStudent, type Requester } from '../students/student-access.js';
+import { assertTeaches } from '../teachers/teacher-access.js';
+import { assertEnrolled, assertInSchool } from '../../utils/school-refs.js';
 import { AppError } from '../../utils/apiError.js';
 import { SubmitAttendanceInput } from './attendance.schema.js';
 import { AttendanceStatus } from '@prisma/client';
@@ -16,8 +18,11 @@ export class AttendanceService {
    */
   static async getAttendanceSheet(
     schoolId: string,
-    query: { date: string; classId: string; sectionId: string }
+    query: { date: string; classId: string; sectionId: string },
+    requester?: Requester
   ) {
+    await assertInSchool(schoolId, { classId: query.classId, sectionId: query.sectionId });
+    await assertTeaches(schoolId, requester, query);
     const targetDate = new Date(query.date);
 
     // 1. Fetch active enrollments in this section
@@ -113,8 +118,17 @@ export class AttendanceService {
   static async submitAttendance(
     schoolId: string,
     input: SubmitAttendanceInput,
-    actorUserId: string
+    actorUserId: string,
+    requester?: Requester
   ) {
+    const { academicYearId, classId, sectionId } = input;
+    await assertInSchool(schoolId, { academicYearId, classId, sectionId });
+    await assertTeaches(schoolId, requester, { classId, sectionId });
+    await assertEnrolled(
+      schoolId,
+      { academicYearId, classId, sectionId },
+      input.records.map((r) => r.studentId)
+    );
     const targetDate = new Date(input.date);
 
     return prisma.$transaction(async (tx) => {

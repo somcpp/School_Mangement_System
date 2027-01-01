@@ -1,12 +1,13 @@
 /**
  * @file student-access.ts
  * @description Row-level authorization for student-owned data (profile, report cards, submissions).
- * Staff roles may read any student inside their tenant; a STUDENT may only read their own record
- * and a PARENT only their linked children.
+ * Admins may read any student in their school, a teacher the students in classes they take,
+ * a student only their own record, and a parent only their linked children.
  */
 
 import { UserRole } from '@prisma/client';
 import { prisma } from '../../db/prisma.js';
+import { taughtClassesFilter } from '../teachers/teacher-access.js';
 import { AppError } from '../../utils/apiError.js';
 
 export interface Requester {
@@ -25,7 +26,18 @@ export async function assertCanAccessStudent(
   requester: Requester | undefined,
   studentId: string
 ): Promise<void> {
-  if (!requester || !isSelfServiceRole(requester.role)) return;
+  if (!requester) return;
+
+  if (requester.role === UserRole.TEACHER) {
+    const taught = await taughtClassesFilter(schoolId, requester);
+    const student = await prisma.student.findFirst({
+      where: { id: studentId, schoolId, enrollments: { some: { status: 'ACTIVE', ...taught } } },
+      select: { id: true },
+    });
+    if (!student) throw AppError.notFound('Student not found');
+    return;
+  }
+  if (!isSelfServiceRole(requester.role)) return;
 
   const student = await prisma.student.findFirst({
     where: { id: studentId, schoolId },
@@ -60,4 +72,20 @@ export async function getAccessibleStudentIds(
     take: 20,
   });
   return students.map((s) => s.id);
+}
+
+/**
+ * The students a student or parent may see, and the sections those students are in now.
+ * Returns null for staff.
+ */
+export async function getFamilyPlaces(schoolId: string, requester: Requester | undefined) {
+  const studentIds = await getAccessibleStudentIds(schoolId, requester);
+  if (!studentIds) return null;
+
+  const enrollments = await prisma.enrollment.findMany({
+    where: { schoolId, studentId: { in: studentIds }, status: 'ACTIVE' },
+    select: { sectionId: true },
+    distinct: ['sectionId'],
+  });
+  return { studentIds, sectionIds: enrollments.map((e) => e.sectionId) };
 }

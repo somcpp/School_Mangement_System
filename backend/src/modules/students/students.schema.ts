@@ -4,6 +4,7 @@
  */
 
 import { z } from 'zod';
+import { fileLinkSchema } from '../uploads/file-link.js';
 import { Gender, UserStatus } from '@prisma/client';
 
 export const createStudentSchema = z.object({
@@ -27,7 +28,7 @@ export const createStudentSchema = z.object({
     createLoginAccount: z.boolean().default(false),
     email: z.string().email().optional(),
     password: z.string().min(6).optional(),
-    avatarUrl: z.string().optional(),
+    avatarUrl: fileLinkSchema.optional(),
   }),
 });
 

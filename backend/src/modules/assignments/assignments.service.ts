@@ -11,54 +11,43 @@ import {
   GradeSubmissionInput,
 } from './assignments.schema.js';
 import { Prisma, UserRole } from '@prisma/client';
-import { getAccessibleStudentIds, type Requester } from '../students/student-access.js';
+import { getFamilyPlaces, type Requester } from '../students/student-access.js';
+import { assertTeaches, taughtClassesFilter } from '../teachers/teacher-access.js';
+import { assertInSchool } from '../../utils/school-refs.js';
 
 export class AssignmentsService {
   /**
-   * Create assignment by a teacher
+   * Set homework. A teacher sets it for classes they take. When an admin sets it, it belongs to
+   * the teacher who takes that subject.
    */
-  static async createAssignment(
-    schoolId: string,
-    teacherUserId: string,
-    input: CreateAssignmentInput
-  ) {
-    let teacher = await prisma.teacher.findUnique({
-      where: { userId: teacherUserId },
+  static async createAssignment(schoolId: string, requester: Requester, input: CreateAssignmentInput) {
+    const { classId, subjectId } = input;
+    await assertInSchool(schoolId, {
+      academicYearId: input.academicYearId,
+      classId,
+      sectionId: input.sectionId,
+      subjectId,
     });
-    if (!teacher || teacher.schoolId !== schoolId) {
-      teacher = await prisma.teacher.findFirst({
-        where: { schoolId },
-      });
-      if (!teacher) {
-        throw AppError.forbidden('No faculty teacher records available to bind assignment');
-      }
-    }
 
-    let academicYearId = input.academicYearId;
-    if (!academicYearId) {
-      const activeYear =
-        (await prisma.academicYear.findFirst({
-          where: { schoolId, isCurrent: true },
-        })) ||
-        (await prisma.academicYear.findFirst({
-          where: { schoolId },
-        }));
-      if (!activeYear) {
-        throw AppError.badRequest('No academic year configured for this school');
-      }
-      academicYearId = activeYear.id;
-    }
+    const sectionId =
+      input.sectionId ??
+      (await prisma.section.findFirst({ where: { schoolId, classId }, orderBy: { name: 'asc' }, select: { id: true } }))?.id;
+    if (!sectionId) throw AppError.badRequest('The selected class has no sections configured');
+    await assertTeaches(schoolId, requester, { classId, sectionId, subjectId });
 
-    let sectionId = input.sectionId;
-    if (!sectionId) {
-      const firstSection = await prisma.section.findFirst({
-        where: { classId: input.classId },
-      });
-      if (!firstSection) {
-        throw AppError.badRequest('The selected class has no sections configured');
-      }
-      sectionId = firstSection.id;
-    }
+    const teacher = await prisma.teacher.findFirst({
+      where:
+        requester.role === UserRole.TEACHER
+          ? { schoolId, userId: requester.userId }
+          : { schoolId, classSubjects: { some: { schoolId, classId, subjectId } } },
+      select: { id: true },
+    });
+    if (!teacher) throw AppError.badRequest('Choose a teacher for this subject in this class first');
+
+    const academicYearId =
+      input.academicYearId ??
+      (await prisma.academicYear.findFirst({ where: { schoolId, isCurrent: true }, select: { id: true } }))?.id;
+    if (!academicYearId) throw AppError.badRequest('No academic year configured for this school');
 
     return prisma.assignment.create({
       data: {
@@ -85,7 +74,8 @@ export class AssignmentsService {
 
   /**
    * List assignments with filtering (bounded).
-   * Students are always scoped to their active section and only see their own submission.
+   * Students and parents get homework for their own (or their children's) sections, with only
+   * their own work. Teachers get the classes they take.
    */
   static async listAssignments(
     schoolId: string,
@@ -93,28 +83,19 @@ export class AssignmentsService {
     requester?: Requester
   ) {
     const where: Prisma.AssignmentWhereInput = { schoolId };
-    let ownStudentId: string | null = null;
+    const family = await getFamilyPlaces(schoolId, requester);
 
-    if (requester?.role === UserRole.STUDENT) {
-      const student = await prisma.student.findFirst({
-        where: { schoolId, userId: requester.userId },
-        select: {
-          id: true,
-          enrollments: {
-            where: { status: 'ACTIVE' },
-            select: { classId: true, sectionId: true },
-            take: 1,
-          },
-        },
-      });
-      const enrollment = student?.enrollments[0];
-      if (!student || !enrollment) return [];
-      ownStudentId = student.id;
-      where.classId = enrollment.classId;
-      where.sectionId = enrollment.sectionId;
+    if (family) {
+      const wanted = filters.sectionId
+        ? family.sectionIds.filter((id) => id === filters.sectionId)
+        : family.sectionIds;
+      if (wanted.length === 0) return [];
+      where.sectionId = { in: wanted };
     } else {
       if (filters.classId) where.classId = filters.classId;
       if (filters.sectionId) where.sectionId = filters.sectionId;
+      const taught = await taughtClassesFilter(schoolId, requester);
+      if (taught) where.AND = taught;
     }
     if (filters.subjectId) where.subjectId = filters.subjectId;
 
@@ -128,9 +109,7 @@ export class AssignmentsService {
         subject: { select: { id: true, name: true, code: true } },
         teacher: { include: { user: { select: { name: true } } } },
         _count: { select: { submissions: true } },
-        ...(ownStudentId
-          ? { submissions: { where: { studentId: ownStudentId }, take: 1 } }
-          : {}),
+        ...(family && { submissions: { where: { studentId: { in: family.studentIds } } } }),
       },
     });
   }
@@ -140,17 +119,23 @@ export class AssignmentsService {
    * Students/parents only receive their own (or their children's) submissions.
    */
   static async getAssignmentById(schoolId: string, assignmentId: string, requester?: Requester) {
-    const visibleStudentIds = await getAccessibleStudentIds(schoolId, requester);
+    const family = await getFamilyPlaces(schoolId, requester);
+    const taught = await taughtClassesFilter(schoolId, requester);
 
     const assignment = await prisma.assignment.findFirst({
-      where: { id: assignmentId, schoolId },
+      where: {
+        id: assignmentId,
+        schoolId,
+        ...(family && { sectionId: { in: family.sectionIds } }),
+        ...taught,
+      },
       include: {
         class: true,
         section: true,
         subject: true,
         teacher: { include: { user: { select: { name: true, email: true } } } },
         submissions: {
-          where: visibleStudentIds ? { studentId: { in: visibleStudentIds } } : undefined,
+          where: family ? { studentId: { in: family.studentIds } } : undefined,
           include: {
             student: {
               select: {
@@ -180,17 +165,20 @@ export class AssignmentsService {
     assignmentId: string,
     input: SubmitAssignmentInput
   ) {
-    const student = await prisma.student.findUnique({
-      where: { userId: studentUserId },
+    const student = await prisma.student.findFirst({
+      where: { userId: studentUserId, schoolId },
+      select: { id: true, enrollments: { where: { status: 'ACTIVE' }, select: { sectionId: true } } },
     });
-    if (!student || student.schoolId !== schoolId) {
-      throw AppError.forbidden('Only students can submit assignments');
-    }
+    if (!student) throw AppError.forbidden('Only students can submit assignments');
 
     const assignment = await prisma.assignment.findFirst({
-      where: { id: assignmentId, schoolId },
+      where: { id: assignmentId, schoolId, sectionId: { in: student.enrollments.map((e) => e.sectionId) } },
+      include: { submissions: { where: { studentId: student.id }, select: { status: true } } },
     });
     if (!assignment) throw AppError.notFound('Assignment not found');
+    if (assignment.submissions[0]?.status === 'GRADED') {
+      throw AppError.conflict('This homework has already been marked');
+    }
 
     const isLate = new Date() > assignment.dueDate;
 
@@ -224,16 +212,16 @@ export class AssignmentsService {
     schoolId: string,
     submissionId: string,
     input: GradeSubmissionInput,
-    gradedByUserId: string
+    requester: Requester
   ) {
-    const submission = await prisma.assignmentSubmission.findUnique({
-      where: { id: submissionId },
+    const submission = await prisma.assignmentSubmission.findFirst({
+      where: { id: submissionId, assignment: { schoolId } },
       include: { assignment: true },
     });
+    if (!submission) throw AppError.notFound('Submission not found');
 
-    if (!submission || submission.assignment.schoolId !== schoolId) {
-      throw AppError.notFound('Submission not found');
-    }
+    const { classId, sectionId, subjectId } = submission.assignment;
+    await assertTeaches(schoolId, requester, { classId, sectionId, subjectId });
 
     const maxMarks = Number(submission.assignment.maxMarks);
     if (input.marksObtained > maxMarks) {

@@ -4,6 +4,9 @@
  */
 
 import { prisma } from '../../db/prisma.js';
+import { assertInSchool } from '../../utils/school-refs.js';
+import type { Requester } from '../students/student-access.js';
+import { assertTeaches } from '../teachers/teacher-access.js';
 import { AppError } from '../../utils/apiError.js';
 import { CreateAnnouncementInput, UpdateAnnouncementInput } from './announcements.schema.js';
 import { AudienceType, Prisma, UserRole } from '@prisma/client';
@@ -15,8 +18,13 @@ export class AnnouncementsService {
   static async createAnnouncement(
     schoolId: string,
     authorUserId: string,
-    input: CreateAnnouncementInput
+    input: CreateAnnouncementInput,
+    requester?: Requester
   ) {
+    if (input.targetClassId) {
+      await assertInSchool(schoolId, { classId: input.targetClassId });
+      await assertTeaches(schoolId, requester, { classId: input.targetClassId });
+    }
     return prisma.announcement.create({
       data: {
         schoolId,

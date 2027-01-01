@@ -12,7 +12,7 @@ export class AssignmentsController {
     try {
       const assignment = await AssignmentsService.createAssignment(
         req.schoolId!,
-        req.user!.userId,
+        req.user!,
         req.body
       );
       return ApiResponse.created(res, assignment, 'Assignment created successfully');
@@ -72,7 +72,7 @@ export class AssignmentsController {
         req.schoolId!,
         req.params.submissionId,
         req.body,
-        req.user!.userId
+        req.user!
       );
       return ApiResponse.success(res, graded, 'Submission graded successfully');
     } catch (error) {

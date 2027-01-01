@@ -10,9 +10,13 @@ export const createNotificationSchema = z.object({
     title: z.string().min(2, 'Title must be at least 2 characters').max(150, 'Title cannot exceed 150 characters'),
     message: z.string().min(3, 'Message must be at least 3 characters').max(1000, 'Message cannot exceed 1000 characters'),
     type: z.enum(['INFO', 'WARNING', 'SUCCESS', 'ALERT', 'ACADEMIC', 'FEE', 'ATTENDANCE', 'ANNOUNCEMENT']).default('INFO'),
-    link: z.string().optional().nullable(),
+    // A page inside the app, such as /exams
+    link: z.string().regex(/^\/(?![\/\\])/, 'Link must be a page in the app').max(300).optional().nullable(),
     targetUserId: z.string().uuid().optional().nullable(),
     targetAudience: z.enum(['ALL', 'TEACHERS', 'STUDENTS', 'PARENTS']).optional().nullable(),
+  }).refine((body) => Boolean(body.targetUserId) !== Boolean(body.targetAudience), {
+    message: 'Choose one person or one group',
+    path: ['targetAudience'],
   }),
 });
 

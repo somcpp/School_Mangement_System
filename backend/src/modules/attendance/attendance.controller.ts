@@ -20,7 +20,7 @@ export class AttendanceController {
         date,
         classId,
         sectionId,
-      });
+      }, req.user);
 
       return ApiResponse.success(res, sheet);
     } catch (error) {
@@ -33,7 +33,8 @@ export class AttendanceController {
       const result = await AttendanceService.submitAttendance(
         req.schoolId!,
         req.body,
-        req.user!.userId
+        req.user!.userId,
+        req.user
       );
       return ApiResponse.success(res, result, 'Attendance submitted successfully');
     } catch (error) {

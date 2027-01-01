@@ -40,7 +40,7 @@ export class StudentsController {
         sectionId,
         academicYearId,
         status,
-      });
+      }, req.user);
 
       const meta = buildPaginationMeta(total, pagination);
       return ApiResponse.success(res, students, 'Students fetched successfully', 200, meta);
