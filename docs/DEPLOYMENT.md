@@ -11,7 +11,7 @@ The system is configured as a multi-container stack connected via an internal br
 | Service | Technology | Port (Host:Container) | Description |
 | :--- | :--- | :--- | :--- |
 | **`postgres`** | PostgreSQL 16 (Alpine) | `5432:5432` | Relational database with persistent storage volume (`schoolhub_postgres_data`) and health check. |
-| **`backend`** | Node.js 22, Express, Prisma 7, TypeScript | `5000:5000` | REST API + Socket.IO. Syncs the Prisma schema and seeds demo data on startup. Local uploads persist in the `schoolhub_uploads_data` volume. |
+| **`backend`** | Node.js 22, Express, Prisma 7, TypeScript | `5000:5000` | REST API + Socket.IO. Applies database migrations and seeds demo data on startup. Local uploads persist in the `schoolhub_uploads_data` volume. |
 | **`frontend`** | React 19, Vite, Tailwind CSS, Nginx (Alpine) | `80:80` & `5173:80` | High-performance Nginx web server serving SPA bundles and proxying `/api/`, `/socket.io/` and `/uploads/` to the backend. |
 
 ---
@@ -35,7 +35,7 @@ docker compose up -d --build
 
 Docker Compose will:
 1. Initialize the PostgreSQL container and verify its health check (`pg_isready`).
-2. Build the backend image, push the Prisma schema to the database, seed the demo data, and start the Express server.
+2. Build the backend image, apply the database migrations, seed the demo data, and start the Express server.
 3. Build the frontend production bundle and serve it via Nginx.
 
 ---
@@ -62,7 +62,7 @@ Once the containers are up, access the services:
 
 ## Seeding Initial Demo Data
 
-The backend seeds the Platform Super Admin, Demo School Tenant (Delhi Public Academy), classes, teachers, students, and sample timetable/attendance data **automatically on every start**. The seeder uses upserts, so restarting never duplicates data.
+On its first start the backend creates the platform admin and two demo schools, with a year of timetable, attendance, marks, homework and fees. Later starts leave existing schools alone. It refuses to run against a database on another server, because the demo passwords are public.
 
 To turn this off, set `SEED_ON_START=false` in your `.env`. To re-run it manually:
 
@@ -145,5 +145,21 @@ docker compose down -v
 | Build command | `npm run build` |
 | Output directory | `dist` |
 | Environment | `VITE_API_BASE_URL` = the backend address followed by `/api/v1` |
+
+**Database migrations**
+
+Render does not apply migrations by itself. Run this from `backend`, with `DATABASE_URL` set to the online database, whenever a release adds one:
+
+```bash
+npx prisma migrate deploy
+```
+
+A database created before migrations existed already has the first set of tables. Tell Prisma so, once, before the first deploy:
+
+```bash
+npx prisma migrate resolve --applied 0_init
+```
+
+The same applies to an older local Docker volume. If its data doesn't matter, `docker compose down -v` is simpler.
 
 Before going live, use new JWT secrets and a new super admin password. The values in this repository are public.

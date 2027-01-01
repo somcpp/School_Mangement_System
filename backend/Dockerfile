@@ -45,7 +45,7 @@ COPY package*.json ./
 COPY prisma.config.ts ./
 COPY prisma ./prisma/
 
-# Install production dependencies only (Prisma CLI is a runtime dependency for db push)
+# Install production dependencies only (the Prisma CLI applies migrations at startup)
 RUN npm ci --omit=dev && npm cache clean --force
 
 # Copy generated Prisma Client artifacts & compiled JavaScript from builder

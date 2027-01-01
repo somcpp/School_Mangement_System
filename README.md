@@ -43,21 +43,23 @@ docs/       plan, product, design, deployment
 You need Node 22 and a PostgreSQL database. The quickest database is Docker:
 
 ```bash
-docker compose up -d postgres
+docker compose up -d --wait postgres
 ```
 
 **Backend**
 
 ```bash
 cd backend
-cp .env.example .env     # set DATABASE_URL and the two JWT secrets
+cp .env.local.example .env.local   # ready for the Docker database, no changes needed
 npm install
-npm run prisma:push
-npm run prisma:seed
-npm run dev              # http://localhost:5000
+npm run prisma:deploy              # creates the tables
+npm run db:seed                    # two demo schools, 294 students
+npm run dev                        # http://localhost:5000
 ```
 
-For the Docker database, use `postgresql://postgres:postgres@localhost:5432/school_management_db?schema=public`. File storage uses your disk by default. Online payment needs Razorpay test keys.
+When `.env.local` exists it is used instead of `.env`, so local work never touches an online database. Files are saved on your disk. Online payment needs Razorpay test keys.
+
+Demo dates are counted from the day you seed. `npm run db:reset` deletes the demo schools and creates them again, dated from today.
 
 **Frontend**, in a second terminal
 
@@ -79,7 +81,8 @@ Created by the seed command, for local use only.
 | School admin | `admin@dpa.edu` | `Admin@Secure123!` |
 | Teacher | `amit.sharma@dpa.edu` | `Teacher@Secure123!` |
 | Student | `rahul.sharma@dpa.edu` | `Student@Secure123!` |
-| Parent | `parent@school.com` | `Parent@123` |
+| Parent of two | `parent@school.com` | `Parent@123` |
+| Admin of the second school | `admin@greenvalley.edu` | `Admin@Secure123!` |
 
 ## Tests
 
@@ -88,7 +91,7 @@ cd backend && npm test && npm run build
 cd frontend && npm test && npm run build
 ```
 
-GitHub runs the same checks on every pull request. A Postman collection is in `backend/postman`.
+GitHub runs the same checks on every pull request, and builds a fresh database from the migrations. A Postman collection is in `backend/postman`.
 
 ## Documents
 
