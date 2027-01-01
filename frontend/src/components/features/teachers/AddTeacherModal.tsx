@@ -6,9 +6,9 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X, Save } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { useCreateTeacher } from '../../../hooks';
 import { AvatarUploader } from '../../common/AvatarUploader';
+import { toast } from '../../ui';
 
 interface AddTeacherModalProps {
   isOpen: boolean;
@@ -60,7 +60,6 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
       },
       {
         onSuccess: () => {
-          confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
           onClose();
           setFormData({
             employeeId: '',
@@ -78,18 +77,18 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
           });
         },
         onError: (err: any) => {
-          alert(err.response?.data?.error?.message || 'Failed to create faculty member.');
+          toast.error(err, 'Failed to create faculty member.');
         },
       }
     );
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-backdrop flex items-center justify-center p-4">
       <motion.div
         initial={{ scale: 0.98, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="bg-surface rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-border max-h-[90vh] overflow-y-auto"
+        className="bg-surface rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-float max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between mb-4">
           <div>
@@ -117,7 +116,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
             />
             <div>
               <h4 className="text-xs font-bold text-primary">Faculty Photo (Optional)</h4>
-              <p className="text-[11px] text-muted mt-0.5">
+              <p className="text-xs text-muted mt-0.5">
                 A passport-size photo. JPEG, PNG or WEBP, up to 5 MB.
               </p>
             </div>
@@ -132,7 +131,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
                 placeholder="e.g. TCH-005"
                 value={formData.employeeId}
                 onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30 font-mono font-bold"
+                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary font-bold"
               />
             </div>
             <div>
@@ -143,7 +142,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
                 placeholder="e.g. Dr. Ramesh Kumar"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary"
               />
             </div>
           </div>
@@ -157,7 +156,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
                 placeholder="Senior PGT Physics"
                 value={formData.designation}
                 onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary"
               />
             </div>
             <div>
@@ -165,7 +164,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
               <select
                 value={formData.department}
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30 cursor-pointer"
+                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary cursor-pointer"
               >
                 <option value="Mathematics">Mathematics</option>
                 <option value="Science">Science</option>
@@ -184,7 +183,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
                 placeholder="teacher@dpa.edu"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary"
               />
             </div>
             <div>
@@ -195,7 +194,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
                 placeholder="+91 98765 00000"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary"
               />
             </div>
           </div>
@@ -209,7 +208,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
                 placeholder="M.Sc, B.Ed"
                 value={formData.qualification}
                 onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary"
               />
             </div>
             <div>
@@ -219,7 +218,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
                 placeholder="Physics, Lab 1"
                 value={formData.subjects}
                 onChange={(e) => setFormData({ ...formData, subjects: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+                className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary"
               />
             </div>
           </div>
@@ -231,7 +230,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
               required
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+              className="w-full px-4 py-2.5 rounded-2xl bg-surface-raised border border-border text-xs text-primary"
             />
           </div>
 
@@ -239,17 +238,17 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-full border border-border text-secondary font-semibold text-xs hover:bg-surface-raised transition-all cursor-pointer"
+              className="px-5 py-2.5 rounded-full border border-border text-secondary font-semibold text-xs hover:bg-surface-raised transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2.5 rounded-full bg-accent-blue text-white font-semibold text-xs shadow-card hover:bg-brand-sky-dark transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-lg bg-accent text-on-accent font-semibold text-xs hover:brightness-95 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {submitting ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-4 h-4 border-2 border-border border-t-transparent rounded-full animate-spin"></div>
               ) : (
                 <>
                   <Save className="w-4 h-4" />

@@ -6,9 +6,9 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { useCollectPayment } from '../../../hooks';
 import type { FeeInvoice } from '../../../types';
+import { toast } from '../../ui';
 
 interface CollectPaymentModalProps {
   invoice: FeeInvoice | null;
@@ -37,11 +37,10 @@ export const CollectPaymentModal: React.FC<CollectPaymentModalProps> = ({ invoic
       },
       {
         onSuccess: () => {
-          confetti({ particleCount: 50, spread: 60 });
           onClose();
         },
         onError: (err: any) => {
-          alert(err.response?.data?.error?.message || 'Failed to record fee payment.');
+          toast.error(err, 'Failed to record fee payment.');
         },
       }
     );
@@ -49,12 +48,12 @@ export const CollectPaymentModal: React.FC<CollectPaymentModalProps> = ({ invoic
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-50 bg-backdrop flex items-center justify-center p-4">
         <motion.div
           initial={{ scale: 0.98, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.98, opacity: 0 }}
-          className="bg-surface rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-border space-y-4"
+          className="bg-surface rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-float space-y-4"
         >
           <div className="flex items-center justify-between pb-3 border-b border-border">
             <div>
@@ -73,7 +72,7 @@ export const CollectPaymentModal: React.FC<CollectPaymentModalProps> = ({ invoic
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             <div className="p-3.5 rounded-2xl bg-surface-raised border border-border flex justify-between items-center">
               <span className="text-secondary font-medium">Outstanding Balance:</span>
-              <span className="text-sm font-black text-accent-amber">₹{balance.toLocaleString('en-IN')}</span>
+              <span className="text-sm font-bold text-on-second">₹{balance.toLocaleString('en-IN')}</span>
             </div>
 
             <div className="space-y-1">
@@ -85,7 +84,7 @@ export const CollectPaymentModal: React.FC<CollectPaymentModalProps> = ({ invoic
                 max={balance}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs focus:outline-none font-bold"
+                className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs font-bold"
               />
             </div>
 
@@ -94,7 +93,7 @@ export const CollectPaymentModal: React.FC<CollectPaymentModalProps> = ({ invoic
               <select
                 value={method}
                 onChange={(e: any) => setMethod(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs font-semibold focus:outline-none"
+                className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs font-semibold"
               >
                 <option value="CASH">Cash Counter</option>
                 <option value="UPI">UPI / QR Code</option>
@@ -109,7 +108,7 @@ export const CollectPaymentModal: React.FC<CollectPaymentModalProps> = ({ invoic
                 placeholder="e.g. Received at Accounts Desk"
                 value={remarks}
                 onChange={(e) => setRemarks(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs focus:outline-none"
+                className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-xs"
               />
             </div>
 
@@ -124,7 +123,7 @@ export const CollectPaymentModal: React.FC<CollectPaymentModalProps> = ({ invoic
               <button
                 type="submit"
                 disabled={isPending}
-                className="px-5 py-2 rounded-full bg-accent-blue text-white font-bold text-xs shadow-glow-sky hover:bg-brand-sky-dark cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 cursor-pointer flex items-center gap-1.5"
               >
                 {isPending ? 'Saving...' : 'Confirm Payment'}
               </button>

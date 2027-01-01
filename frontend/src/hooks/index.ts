@@ -17,3 +17,4 @@ export * from './useParent';
 export * from './usePlatform';
 export * from './useAssignments';
 export * from './useReports';
+export { usePeopleSearch } from './usePeopleSearch';

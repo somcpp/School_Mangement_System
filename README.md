@@ -16,7 +16,7 @@ It covers the school day for five kinds of user: platform owner, school admin, t
 | Exams, marks, report cards | Working, no approval step yet |
 | Fees, invoices, counter and online payment | Working, being strengthened |
 | Attendance | Family views work. Taking a register is being fixed |
-| Library, messages, settings | Screens only, nothing is saved |
+| Library, messages, settings | Hidden until they are built |
 
 ## How it is built
 

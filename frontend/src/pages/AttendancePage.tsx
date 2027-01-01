@@ -20,3 +20,5 @@ export const AttendancePage: React.FC = () => {
 
   return <TeacherClassAttendanceView />;
 };
+
+export default AttendancePage;

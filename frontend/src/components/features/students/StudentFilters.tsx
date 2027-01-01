@@ -23,7 +23,7 @@ export const StudentFilters: React.FC<StudentFiltersProps> = ({
   classes = [],
 }) => {
   return (
-    <div className="bg-surface p-4 rounded-3xl border border-border shadow-card flex flex-wrap items-center justify-between gap-4">
+    <div className="bg-surface p-4 rounded-3xl flex flex-wrap items-center justify-between gap-4">
       <div className="relative w-72 max-w-md">
         <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
@@ -31,7 +31,7 @@ export const StudentFilters: React.FC<StudentFiltersProps> = ({
           placeholder="Search by student name, roll no, or admission no..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full pl-10 pr-3 py-2 bg-surface-raised border border-border rounded-full text-xs text-primary focus:outline-none focus:ring-2 focus:ring-brand-sky/20 placeholder:text-muted"
+          className="w-full pl-10 pr-3 py-2 bg-surface-raised border border-border rounded-full text-xs text-primary placeholder:text-muted"
         />
       </div>
 
@@ -41,7 +41,7 @@ export const StudentFilters: React.FC<StudentFiltersProps> = ({
           <select
             value={selectedClass}
             onChange={(e) => onClassChange(e.target.value)}
-            className="bg-surface-raised border border-border px-3 py-1.5 rounded-xl text-xs font-semibold text-primary focus:outline-none cursor-pointer"
+            className="bg-surface-raised border border-border px-3 py-1.5 rounded-xl text-xs font-semibold text-primary cursor-pointer"
           >
             <option value="ALL">All Classes</option>
             {classes.length > 0 ? (

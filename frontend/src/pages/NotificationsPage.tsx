@@ -8,7 +8,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import confetti from 'canvas-confetti';
 import {
   Bell,
   CheckCheck,
@@ -32,7 +31,6 @@ import {
   Radio,
   Send,
   X,
-  Sparkles,
   ShieldAlert,
   Download,
 } from 'lucide-react';
@@ -61,51 +59,51 @@ function getVisuals(type: NotificationType) {
     case 'ACADEMIC':
       return {
         icon: BookOpen,
-        colorClass: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
-        badgeClass: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/20',
+        colorClass: 'text-heading bg-accent-soft border-border',
+        badgeClass: 'bg-accent-soft text-heading border-border',
         label: 'Academic',
       };
     case 'FEE':
       return {
         icon: DollarSign,
-        colorClass: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
-        badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20',
+        colorClass: 'text-ok bg-ok-soft border-ok/30',
+        badgeClass: 'bg-ok-soft text-ok border-ok/30',
         label: 'Fee & Billing',
       };
     case 'ATTENDANCE':
       return {
         icon: CalendarCheck,
-        colorClass: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
-        badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/20',
+        colorClass: 'text-on-second bg-second-soft border-border',
+        badgeClass: 'bg-second-soft text-on-second border-border',
         label: 'Attendance',
       };
     case 'ANNOUNCEMENT':
       return {
         icon: Megaphone,
-        colorClass: 'text-violet-400 bg-violet-500/10 border-violet-500/20',
-        badgeClass: 'bg-violet-500/15 text-violet-400 border-violet-500/20',
+        colorClass: 'text-on-second bg-second-soft border-border',
+        badgeClass: 'bg-second-soft text-on-second border-border',
         label: 'Announcement',
       };
     case 'ALERT':
     case 'WARNING':
       return {
         icon: AlertTriangle,
-        colorClass: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
-        badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/20',
+        colorClass: 'text-risk bg-risk-soft border-risk/30',
+        badgeClass: 'bg-risk-soft text-risk border-risk/30',
         label: 'Urgent Alert',
       };
     case 'SUCCESS':
       return {
         icon: CheckCircle2,
-        colorClass: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
-        badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20',
+        colorClass: 'text-ok bg-ok-soft border-ok/30',
+        badgeClass: 'bg-ok-soft text-ok border-ok/30',
         label: 'Success',
       };
     default:
       return {
         icon: Info,
-        colorClass: 'text-sky-400 bg-sky-500/10 border-sky-500/20',
-        badgeClass: 'bg-sky-500/15 text-sky-400 border-sky-500/20',
+        colorClass: 'text-heading bg-accent-soft border-border',
+        badgeClass: 'bg-accent-soft text-heading border-border',
         label: 'Update',
       };
   }
@@ -206,11 +204,6 @@ export const NotificationsPage: React.FC = () => {
         link: newLink.trim() || null,
       });
 
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.6 },
-      });
 
       setIsDispatchModalOpen(false);
       setNewTitle('');
@@ -233,9 +226,8 @@ export const NotificationsPage: React.FC = () => {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="fixed top-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-surface border border-accent-blue/30 text-primary shadow-xl text-sm font-semibold"
+            className="fixed top-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-surface border border-border text-primary shadow-float text-sm font-semibold"
           >
-            <Sparkles className="w-4 h-4 text-accent-blue" />
             <span>{toastMessage}</span>
           </motion.div>
         )}
@@ -243,31 +235,21 @@ export const NotificationsPage: React.FC = () => {
 
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary flex items-center gap-2.5">
-            <span className="p-2 rounded-xl bg-accent-blue/10 text-accent-blue">
-              <Bell className="w-6 h-6" />
-            </span>
-            Notifications &amp; Campus Alerts
-          </h1>
-          <p className="text-sm text-muted mt-1">
-            Real-time activity logs, homework assignments, online fee receipts, and school broadcast alerts.
-          </p>
-        </div>
+        <p className="text-sm text-muted">Homework, fees, attendance and notices meant for you.</p>
 
         <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={playChime}
-            className="px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-raised transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+            className="px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-raised transition flex items-center gap-2 cursor-pointer"
           >
-            <Volume2 className="w-3.5 h-3.5 text-accent-blue" />
+            <Volume2 className="w-3.5 h-3.5 text-link" />
             <span>Test Chime</span>
           </button>
 
           {user?.role === 'SCHOOL_ADMIN' && (
             <button
               onClick={() => setIsDispatchModalOpen(true)}
-              className="px-4 py-2 rounded-xl bg-accent-blue text-white text-xs font-bold hover:bg-accent-blue/90 shadow-sm transition-all flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-accent text-on-accent text-xs font-bold hover:brightness-95 transition flex items-center gap-2 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Broadcast Alert</span>
@@ -278,8 +260,8 @@ export const NotificationsPage: React.FC = () => {
 
       {/* Metric KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-surface rounded-2xl p-4 border border-border shadow-card flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-accent-blue/10 text-accent-blue flex items-center justify-center shrink-0">
+        <div className="bg-surface rounded-3xl p-4 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-accent-soft text-heading flex items-center justify-center shrink-0">
             <Bell className="w-5 h-5" />
           </div>
           <div>
@@ -288,18 +270,18 @@ export const NotificationsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-surface rounded-2xl p-4 border border-border shadow-card flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0">
+        <div className="bg-surface rounded-3xl p-4 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-risk-soft text-risk flex items-center justify-center shrink-0">
             <Radio className="w-5 h-5" />
           </div>
           <div>
             <p className="text-xs text-muted font-medium">Unread Messages</p>
-            <p className="text-xl font-bold text-rose-400">{stats.unread}</p>
+            <p className="text-xl font-bold text-risk">{stats.unread}</p>
           </div>
         </div>
 
-        <div className="bg-surface rounded-2xl p-4 border border-border shadow-card flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center shrink-0">
+        <div className="bg-surface rounded-3xl p-4 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-accent-soft text-heading flex items-center justify-center shrink-0">
             <BookOpen className="w-5 h-5" />
           </div>
           <div>
@@ -308,8 +290,8 @@ export const NotificationsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-surface rounded-2xl p-4 border border-border shadow-card flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+        <div className="bg-surface rounded-3xl p-4 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-second-soft text-on-second flex items-center justify-center shrink-0">
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
@@ -322,7 +304,7 @@ export const NotificationsPage: React.FC = () => {
       {/* Preferences & Channel Status Banner */}
       <div className="bg-surface rounded-2xl p-4 border border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-accent-blue/10 text-accent-blue shrink-0">
+          <div className="p-2 rounded-xl bg-accent-soft text-heading shrink-0">
             <Smartphone className="w-5 h-5" />
           </div>
           <div>
@@ -338,9 +320,9 @@ export const NotificationsPage: React.FC = () => {
           <button
             onClick={toggleSound}
             className={cn(
-              'px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer',
+              'px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition cursor-pointer',
               soundEnabled
-                ? 'bg-accent-blue/10 border-accent-blue/30 text-accent-blue'
+                ? 'bg-accent-soft border-border text-heading'
                 : 'bg-surface-raised border-border text-muted hover:text-primary'
             )}
           >
@@ -352,9 +334,9 @@ export const NotificationsPage: React.FC = () => {
           <button
             onClick={toggleBrowserPush}
             className={cn(
-              'px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer',
+              'px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition cursor-pointer',
               browserPushEnabled
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                ? 'bg-ok-soft border-ok/30 text-ok'
                 : 'bg-surface-raised border-border text-muted hover:text-primary'
             )}
           >
@@ -365,7 +347,7 @@ export const NotificationsPage: React.FC = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface p-3 rounded-2xl border border-border shadow-xs">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface p-3 rounded-2xl border border-border">
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -374,7 +356,7 @@ export const NotificationsPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search alerts by title or description..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-surface-raised border border-border text-primary placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+            className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-surface-raised border border-border text-primary placeholder:text-muted"
           />
         </div>
 
@@ -388,7 +370,7 @@ export const NotificationsPage: React.FC = () => {
               }}
               className="px-3 py-2 rounded-xl border border-border bg-surface-raised text-xs font-semibold text-secondary hover:text-primary transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <CheckCheck className="w-3.5 h-3.5 text-accent-blue" />
+              <CheckCheck className="w-3.5 h-3.5 text-link" />
               <span>Mark all read</span>
             </button>
           )}
@@ -412,9 +394,9 @@ export const NotificationsPage: React.FC = () => {
             key={cat.id}
             onClick={() => setSelectedCategory(cat.id)}
             className={cn(
-              'px-3.5 py-1.5 rounded-xl font-medium text-xs whitespace-nowrap transition-all cursor-pointer',
+              'px-3.5 py-1.5 rounded-xl font-medium text-xs whitespace-nowrap transition cursor-pointer',
               selectedCategory === cat.id
-                ? 'bg-accent-blue text-white shadow-xs font-semibold'
+                ? 'bg-accent text-on-accent font-semibold'
                 : 'bg-surface border border-border text-secondary hover:text-primary hover:bg-surface-raised'
             )}
           >
@@ -426,9 +408,9 @@ export const NotificationsPage: React.FC = () => {
       {/* Grouped Notifications List */}
       <div className="space-y-6">
         {Object.keys(groupedNotifications).length === 0 ? (
-          <div className="py-20 text-center bg-surface rounded-3xl border border-border p-8">
+          <div className="py-20 text-center bg-surface rounded-3xl p-8">
             <div className="w-14 h-14 rounded-2xl bg-surface-raised border border-border flex items-center justify-center mx-auto mb-3 text-muted">
-              <CheckCircle2 className="w-7 h-7 text-emerald-400" />
+              <CheckCircle2 className="w-7 h-7 text-ok" />
             </div>
             <h3 className="text-base font-bold text-primary">No Notifications Found</h3>
             <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
@@ -439,7 +421,7 @@ export const NotificationsPage: React.FC = () => {
           Object.entries(groupedNotifications).map(([dateKey, items]) => (
             <div key={dateKey} className="space-y-3">
               <div className="flex items-center gap-2 px-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted">{dateKey}</span>
+                <span className="text-xs font-bold text-muted">{dateKey}</span>
                 <div className="flex-1 h-px bg-border/60" />
               </div>
 
@@ -453,16 +435,16 @@ export const NotificationsPage: React.FC = () => {
                       layout
                       key={item.id}
                       className={cn(
-                        'p-4 rounded-2xl border transition-all flex items-start gap-4 group',
+                        'p-4 rounded-2xl border transition flex items-start gap-4 group',
                         item.isRead
                           ? 'bg-surface border-border opacity-85 hover:opacity-100 hover:border-border-dark'
-                          : 'bg-surface border-accent-blue/30 shadow-xs ring-1 ring-accent-blue/10'
+                          : 'bg-surface border-border ring-1 ring-link'
                       )}
                     >
                       {/* Icon */}
                       <div
                         className={cn(
-                          'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border shadow-xs',
+                          'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border',
                           visuals.colorClass
                         )}
                       >
@@ -472,20 +454,20 @@ export const NotificationsPage: React.FC = () => {
                       {/* Content */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className={cn('text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border', visuals.badgeClass)}>
+                          <span className={cn('text-xs font-bold px-2 py-0.5 rounded border', visuals.badgeClass)}>
                             {visuals.label}
                           </span>
                           <span className="text-xs text-muted font-medium">
                             {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                           {!item.isRead && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent-blue/15 text-accent-blue border border-accent-blue/20">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-accent-soft text-heading border border-border">
                               NEW
                             </span>
                           )}
                         </div>
 
-                        <h3 className={cn('text-sm font-bold text-primary leading-snug', !item.isRead && 'font-black')}>
+                        <h3 className={cn('text-sm font-bold text-primary leading-snug', !item.isRead && 'font-bold')}>
                           {item.title}
                         </h3>
 
@@ -500,7 +482,7 @@ export const NotificationsPage: React.FC = () => {
                                 if (!item.isRead) markAsRead(item.id);
                                 navigate(item.link!);
                               }}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-blue hover:text-accent-blue/80 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-link hover:text-link cursor-pointer"
                             >
                               <span>View Associated Record</span>
                               <ArrowRight className="w-3.5 h-3.5" />
@@ -518,7 +500,7 @@ export const NotificationsPage: React.FC = () => {
                             'p-2 rounded-xl transition-colors cursor-pointer',
                             item.isRead
                               ? 'text-muted hover:text-primary hover:bg-surface-raised'
-                              : 'text-accent-blue bg-accent-blue/10 hover:bg-accent-blue/20'
+                              : 'text-heading bg-accent-soft hover:bg-accent-soft'
                           )}
                         >
                           <Check className="w-4 h-4" />
@@ -530,7 +512,7 @@ export const NotificationsPage: React.FC = () => {
                             showToast('Notification deleted.');
                           }}
                           title="Delete notification"
-                          className="p-2 rounded-xl text-muted hover:text-rose-500 hover:bg-surface-raised transition-colors cursor-pointer"
+                          className="p-2 rounded-xl text-muted hover:text-risk hover:bg-surface-raised transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -547,16 +529,16 @@ export const NotificationsPage: React.FC = () => {
       {/* Broadcast Modal (Teachers & Admins) */}
       <AnimatePresence>
         {isDispatchModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-backdrop">
             <motion.div
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
-              className="w-full max-w-lg bg-surface border border-border rounded-3xl shadow-2xl overflow-hidden p-6 space-y-5"
+              className="w-full max-w-lg bg-surface rounded-3xl shadow-float overflow-hidden p-6 space-y-5"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-accent-blue/10 text-accent-blue">
+                  <div className="p-2.5 rounded-xl bg-accent-soft text-heading">
                     <Radio className="w-5 h-5" />
                   </div>
                   <div>
@@ -575,13 +557,13 @@ export const NotificationsPage: React.FC = () => {
               <form onSubmit={handleDispatchSubmit} className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-muted uppercase tracking-wider block mb-1">
+                    <label className="text-xs font-bold text-muted block mb-1">
                       Alert Category
                     </label>
                     <select
                       value={newType}
                       onChange={(e) => setNewType(e.target.value as NotificationType)}
-                      className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+                      className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-primary"
                     >
                       <option value="ACADEMIC">Academic / Homework</option>
                       <option value="FEE">Fee Notice</option>
@@ -592,13 +574,13 @@ export const NotificationsPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-muted uppercase tracking-wider block mb-1">
+                    <label className="text-xs font-bold text-muted block mb-1">
                       Target Audience
                     </label>
                     <select
                       value={newTarget}
                       onChange={(e) => setNewTarget(e.target.value as any)}
-                      className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+                      className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-primary"
                     >
                       <option value="ALL">Entire Campus (All Users)</option>
                       <option value="STUDENTS">Students &amp; Parents</option>
@@ -608,7 +590,7 @@ export const NotificationsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-muted uppercase tracking-wider block mb-1">
+                  <label className="text-xs font-bold text-muted block mb-1">
                     Alert Title
                   </label>
                   <input
@@ -617,12 +599,12 @@ export const NotificationsPage: React.FC = () => {
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder="e.g. Science Fair Project Submissions Due Tomorrow"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-primary"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-muted uppercase tracking-wider block mb-1">
+                  <label className="text-xs font-bold text-muted block mb-1">
                     Message Body
                   </label>
                   <textarea
@@ -631,12 +613,12 @@ export const NotificationsPage: React.FC = () => {
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     placeholder="Provide clear instructions, deadlines, or details for students and staff..."
-                    className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30 resize-none"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-primary resize-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-muted uppercase tracking-wider block mb-1">
+                  <label className="text-xs font-bold text-muted block mb-1">
                     Action Link (Optional)
                   </label>
                   <input
@@ -644,7 +626,7 @@ export const NotificationsPage: React.FC = () => {
                     value={newLink}
                     onChange={(e) => setNewLink(e.target.value)}
                     placeholder="e.g. /my-subjects or /finance or /attendance"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-primary"
                   />
                 </div>
 
@@ -659,7 +641,7 @@ export const NotificationsPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isDispatching}
-                    className="px-5 py-2 rounded-xl bg-accent-blue text-white text-xs font-bold hover:bg-accent-blue/90 shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="px-5 py-2 rounded-lg bg-accent text-on-accent text-xs font-bold hover:brightness-95 transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{isDispatching ? 'Dispatching...' : 'Dispatch Broadcast'}</span>
@@ -673,3 +655,5 @@ export const NotificationsPage: React.FC = () => {
     </div>
   );
 };
+
+export default NotificationsPage;

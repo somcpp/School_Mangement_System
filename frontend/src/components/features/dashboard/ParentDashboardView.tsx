@@ -15,7 +15,6 @@ import {
   CheckCircle2,
   X,
   Wallet,
-  Sparkles,
   Phone,
   Mail,
   ChevronRight,
@@ -138,14 +137,14 @@ function getStatusBadgeClass(status?: string | null): string {
   const normalized = (status ?? '').toUpperCase();
 
   if (['PRESENT', 'SUBMITTED', 'PAID', 'COMPLETED', 'PASS', 'ACTIVE'].includes(normalized)) {
-    return 'bg-accent-green-subtle text-accent-green border border-emerald-500/20';
+    return 'bg-ok-soft text-ok border border-ok/30';
   }
 
   if (['ABSENT', 'OVERDUE', 'FAILED', 'NOT_SUBMITTED'].includes(normalized)) {
-    return 'bg-rose-500/10 text-rose-600 border border-rose-500/20 dark:text-rose-400';
+    return 'bg-risk-soft text-risk border border-risk/30';
   }
 
-  return 'bg-accent-amber-subtle text-accent-amber border border-amber-500/20';
+  return 'bg-second-soft text-on-second border border-border';
 }
 
 const errorText = (error: unknown, fallback: string) => (error instanceof Error && error.message ? error.message : fallback);
@@ -171,7 +170,7 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
   if (loadingChildren) {
     return (
       <div className="flex min-h-64 items-center justify-center gap-3 text-secondary font-medium">
-        <RefreshCw className="animate-spin text-accent-blue" size={20} />
+        <RefreshCw className="animate-spin text-link" size={20} />
         Loading your children...
       </div>
     );
@@ -179,14 +178,14 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
 
   if (childrenError) {
     return (
-      <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-card">
-        <AlertCircle className="mx-auto mb-3 text-rose-500" size={36} />
+      <div className="rounded-3xl bg-surface p-8 text-center">
+        <AlertCircle className="mx-auto mb-3 text-risk" size={36} />
         <h2 className="text-lg font-bold text-primary">Could not load your children</h2>
         <p className="mt-2 text-sm text-secondary font-medium">{childrenError}</p>
         <button
           type="button"
           onClick={retry}
-          className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-brand-sky px-5 py-2.5 text-xs font-bold text-white shadow-md hover:bg-sky-600 transition-all cursor-pointer active:scale-95"
+          className="mt-5 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-xs font-bold text-on-accent hover:brightness-95 transition cursor-pointer active:scale-[0.98]"
         >
           <RefreshCw size={14} />
           Try again
@@ -197,7 +196,7 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
 
   if (children.length === 0) {
     return (
-      <div className="rounded-3xl border border-border bg-surface p-10 text-center shadow-card">
+      <div className="rounded-3xl bg-surface p-10 text-center">
         <GraduationCap className="mx-auto mb-3 text-muted" size={40} />
         <h2 className="text-xl font-bold text-primary">No linked children found</h2>
         <p className="mt-2 text-sm text-secondary max-w-md mx-auto">
@@ -206,7 +205,7 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
         <button
           type="button"
           onClick={retry}
-          className="mt-6 inline-flex items-center gap-2 rounded-2xl border border-border bg-surface px-5 py-2.5 text-xs font-bold text-primary shadow-sm hover:bg-canvas transition-all cursor-pointer active:scale-95"
+          className="mt-6 inline-flex items-center gap-2 rounded-3xl bg-surface px-5 py-2.5 text-xs font-bold text-primary hover:bg-canvas transition cursor-pointer active:scale-[0.98]"
         >
           <RefreshCw size={14} />
           Try again
@@ -247,21 +246,16 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
     <div className="space-y-6 pb-8">
       {/* Top Header Row with Refresh and Switcher */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-primary tracking-tight">Parent Dashboard</h1>
-          <p className="mt-0.5 text-xs text-muted font-medium">
-            Welcome back, {user.name || 'Parent'}. Monitor your child&apos;s attendance, fees, and academic progress.
-          </p>
-        </div>
+        <p className="text-sm text-muted">Your child's attendance, homework, results and fees.</p>
 
         <div className="flex items-center gap-3">
           {children.length > 1 && (
-            <div className="inline-flex rounded-2xl border border-border bg-surface p-1 shadow-sm">
+            <div className="inline-flex rounded-3xl bg-surface p-1">
               <select
                 id="parent-child"
                 value={selectedChildId}
                 onChange={(e) => setSelectedChildId(e.target.value)}
-                className="bg-transparent px-3 py-1.5 text-xs font-bold text-primary focus:outline-none cursor-pointer"
+                className="bg-transparent px-3 py-1.5 text-xs font-bold text-primary cursor-pointer"
               >
                 {children.map((child) => (
                   <option key={child.id} value={child.id} className="bg-surface text-primary">
@@ -276,7 +270,7 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
             type="button"
             onClick={retry}
             disabled={loadingDashboard || loadingChildren}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-surface px-4 py-2 text-xs font-bold text-primary shadow-sm hover:bg-canvas transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-3xl bg-surface px-4 py-2 text-xs font-bold text-primary hover:bg-canvas transition cursor-pointer active:scale-[0.98] disabled:opacity-50"
           >
             <RefreshCw size={14} className={loadingDashboard ? 'animate-spin' : ''} />
             <span>Refresh</span>
@@ -285,23 +279,23 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
       </div>
 
       {loadingDashboard && (
-        <div className="flex min-h-64 items-center justify-center gap-3 rounded-3xl border border-border bg-surface text-secondary shadow-card font-medium">
-          <RefreshCw className="animate-spin text-accent-blue" size={22} />
+        <div className="flex min-h-64 items-center justify-center gap-3 rounded-3xl bg-surface text-secondary font-medium">
+          <RefreshCw className="animate-spin text-link" size={22} />
           Loading academic information...
         </div>
       )}
 
       {!loadingDashboard && dashboardError && (
-        <div className="rounded-3xl border border-border bg-surface p-6 shadow-card">
+        <div className="rounded-3xl bg-surface p-6">
           <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 text-rose-500" size={24} />
+            <AlertCircle className="mt-0.5 text-risk" size={24} />
             <div>
               <h2 className="font-bold text-primary">Could not load the dashboard</h2>
               <p className="mt-1 text-xs text-secondary font-medium">{dashboardError}</p>
               <button
                 type="button"
                 onClick={retry}
-                className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-accent-blue hover:underline cursor-pointer"
+                className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-link hover:underline cursor-pointer"
               >
                 <RefreshCw size={13} />
                 Try again
@@ -317,11 +311,10 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-3xl bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] p-8 text-white shadow-card relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+            className="rounded-3xl bg-second p-8 text-on-second relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
           >
             <div className="relative z-10 space-y-3 max-w-xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/20 backdrop-blur-md text-xs font-semibold text-sky-100">
-                <Sparkles className="w-3.5 h-3.5 text-accent-amber" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/20 text-xs font-semibold text-on-second">
                 <span>
                   Tracking:{' '}
                   <span className="font-bold">
@@ -330,20 +323,20 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
                   • {classNameClean} • Section {sectionClean}
                 </span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
-                {getTimeGreeting()}, {user?.name || 'Parent'}! 👨‍👩‍👦
+              <h2 className="text-2xl font-bold tracking-tight leading-snug">
+                {getTimeGreeting()}, {user?.name || 'Parent'}! ‍‍
               </h2>
-              <p className="text-xs sm:text-sm text-sky-100 font-medium">
+              <p className="text-xs sm:text-sm text-on-second font-medium">
                 Monitor {dashboard.student.firstName}&apos;s daily attendance, academic scores, homework submissions, and fee ledger.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-                <span className="bg-surface/15 px-3 py-1 rounded-full border border-white/20">
+                <span className="bg-surface/15 px-3 py-1 rounded-full border border-border">
                   Admission No: {dashboard.student.admissionNo || 'Not available'}
                 </span>
-                <span className="bg-surface/15 px-3 py-1 rounded-full border border-white/20">
+                <span className="bg-surface/15 px-3 py-1 rounded-full border border-border">
                   Status: {dashboard.student.status || 'Active Student'}
                 </span>
-                <span className="bg-surface/15 px-3 py-1 rounded-full border border-white/20">
+                <span className="bg-surface/15 px-3 py-1 rounded-full border border-border">
                   Today: {dashboard.attendance.todayStatus || 'Not recorded'}
                 </span>
               </div>
@@ -357,18 +350,18 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
                     setSelectedInvoice(firstVisibleUnpaidInvoice);
                     setPaymentModalOpen(true);
                   }}
-                  className="px-5 py-3 rounded-2xl bg-surface text-accent-blue font-bold text-xs shadow-md hover:bg-sky-50 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+                  className="px-5 py-3 rounded-3xl bg-surface text-link font-bold text-xs hover:bg-accent-soft transition flex items-center gap-2 cursor-pointer active:scale-[0.98]"
                 >
-                  <CreditCard className="w-4 h-4 text-accent-blue" />
+                  <CreditCard className="w-4 h-4 text-link" />
                   <span>Pay {formatCurrency(dashboard.fees.outstandingDues)} (UPI)</span>
                 </button>
               )}
-              <div className="w-24 h-24 rounded-2xl bg-surface/15 backdrop-blur-md border border-white/25 flex flex-col items-center justify-center text-center p-2">
-                <GraduationCap className="w-7 h-7 text-accent-amber mb-0.5" />
+              <div className="w-24 h-24 rounded-2xl bg-surface/15 border border-border flex flex-col items-center justify-center text-center p-2">
+                <GraduationCap className="w-7 h-7 text-on-second mb-0.5" />
                 <span className="text-lg font-bold">
                   {resultAverage === null ? 'N/A' : `${resultAverage.toFixed(0)}%`}
                 </span>
-                <span className="text-[10px] text-sky-100 font-medium">Avg Marks</span>
+                <span className="text-xs text-on-second font-medium">Avg Marks</span>
               </div>
             </div>
           </motion.div>
@@ -376,16 +369,16 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
           {/* Child Switcher Pills if parent has multiple children */}
           {children.length > 1 && (
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              <span className="text-xs font-bold text-muted uppercase tracking-wider mr-1">Switch Child:</span>
+              <span className="text-xs font-bold text-muted mr-1">Switch Child:</span>
               {children.map((child) => (
                 <button
                   key={child.id}
                   type="button"
                   onClick={() => setSelectedChildId(child.id)}
-                  className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                  className={`px-4 py-2 rounded-2xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                     child.id === selectedChildId
-                      ? 'bg-brand-sky text-white shadow-sm'
-                      : 'bg-surface text-secondary hover:text-primary border border-border shadow-sm'
+                      ? 'bg-accent text-on-accent'
+                      : 'bg-surface text-secondary hover:text-primary border border-border'
                   }`}
                 >
                   <GraduationCap className="w-3.5 h-3.5" />
@@ -398,21 +391,21 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
           {/* 4 Stat Cards Row Matching Student Dashboard Benchmark */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* Card 1: Attendance */}
-            <div className="bg-surface rounded-3xl p-5 border border-border shadow-card flex flex-col justify-between">
+            <div className="bg-surface rounded-3xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted uppercase tracking-wider">Overall Attendance</span>
+                <span className="text-xs font-bold text-muted">Overall Attendance</span>
                 <span
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                     attendancePercentage >= 75
-                      ? 'bg-accent-green-subtle text-accent-green'
-                      : 'bg-rose-500/10 text-rose-500'
+                      ? 'bg-ok-soft text-ok'
+                      : 'bg-risk-soft text-risk'
                   }`}
                 >
                   {attendancePercentage >= 75 ? 'Safe >75%' : 'Below 75%'}
                 </span>
               </div>
               <div className="mt-3">
-                <span className="text-3xl font-extrabold text-primary">{attendancePercentage.toFixed(1)}%</span>
+                <span className="text-2xl font-bold text-primary">{attendancePercentage.toFixed(1)}%</span>
                 <p className="text-xs text-secondary mt-1">
                   {dashboard.attendance.presentDays} / {dashboard.attendance.totalDays} Days Attended (CBSE Compliant)
                 </p>
@@ -420,15 +413,15 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
             </div>
 
             {/* Card 2: Outstanding Fees */}
-            <div className="bg-surface rounded-3xl p-5 border border-border shadow-card flex flex-col justify-between">
+            <div className="bg-surface rounded-3xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted uppercase tracking-wider">Outstanding Fees</span>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-accent-amber-subtle text-accent-amber">
+                <span className="text-xs font-bold text-muted">Outstanding Fees</span>
+                <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-second-soft text-on-second">
                   {dashboard.fees.unpaidInvoiceCount} Due
                 </span>
               </div>
               <div className="mt-3">
-                <span className="text-3xl font-extrabold text-primary">
+                <span className="text-2xl font-bold text-primary">
                   {formatCurrency(dashboard.fees.outstandingDues)}
                 </span>
                 <p className="text-xs text-secondary mt-1">
@@ -438,15 +431,15 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
             </div>
 
             {/* Card 3: Academic Average */}
-            <div className="bg-surface rounded-3xl p-5 border border-border shadow-card flex flex-col justify-between">
+            <div className="bg-surface rounded-3xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted uppercase tracking-wider">Academic Average</span>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-accent-blue-subtle text-accent-blue">
+                <span className="text-xs font-bold text-muted">Academic Average</span>
+                <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-accent-soft text-heading">
                   Top 5%
                 </span>
               </div>
               <div className="mt-3">
-                <span className="text-3xl font-extrabold text-primary">
+                <span className="text-2xl font-bold text-primary">
                   {resultAverage === null ? 'N/A' : `${resultAverage.toFixed(1)}%`}
                 </span>
                 <p className="text-xs text-secondary mt-1">
@@ -456,16 +449,16 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
             </div>
 
             {/* Card 4: Upcoming Exams */}
-            <div className="bg-surface rounded-3xl p-5 border border-border shadow-card flex flex-col justify-between">
+            <div className="bg-surface rounded-3xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted uppercase tracking-wider">Upcoming Exams</span>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-accent-violet-subtle text-accent-violet flex items-center gap-1">
+                <span className="text-xs font-bold text-muted">Upcoming Exams</span>
+                <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-second-soft text-on-second flex items-center gap-1">
                   {dashboard.upcomingExams.length > 0 ? `In ${dashboard.upcomingExams.length} Exams` : 'None'}
                   <ChevronRight className="w-3 h-3" />
                 </span>
               </div>
               <div className="mt-3">
-                <span className="text-3xl font-extrabold text-primary">{dashboard.upcomingExams.length}</span>
+                <span className="text-2xl font-bold text-primary">{dashboard.upcomingExams.length}</span>
                 <p className="text-xs text-secondary mt-1">Scheduled examinations</p>
               </div>
             </div>
@@ -474,11 +467,11 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
           {/* Main Grid: Attendance & Fee Ledger Sections */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Attendance Progress Card */}
-            <section className="bg-surface rounded-3xl p-6 border border-border shadow-card flex flex-col justify-between">
+            <section className="bg-surface rounded-3xl p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-2 rounded-xl bg-accent-green-subtle text-accent-green">
+                    <div className="p-2 rounded-xl bg-ok-soft text-ok">
                       <CalendarCheck className="w-5 h-5" />
                     </div>
                     <div>
@@ -489,8 +482,8 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-bold ${
                       attendancePercentage >= 75
-                        ? 'bg-accent-green-subtle text-accent-green'
-                        : 'bg-rose-500/10 text-rose-500'
+                        ? 'bg-ok-soft text-ok'
+                        : 'bg-risk-soft text-risk'
                     }`}
                   >
                     {attendancePercentage >= 75 ? 'Threshold Met' : 'Below 75%'}
@@ -499,16 +492,16 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
 
                 <div className="mt-4">
                   <div className="flex items-center justify-between text-xs font-bold mb-2">
-                    <span className="text-muted uppercase tracking-wider">Overall Attendance</span>
+                    <span className="text-muted">Overall Attendance</span>
                     <span className="text-primary">{attendancePercentage.toFixed(1)}%</span>
                   </div>
 
                   <div className="h-3 w-full rounded-full bg-border overflow-hidden p-0.5">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${
+                      className={`h-full rounded-full transition duration-500 ${
                         attendancePercentage >= 75
-                          ? 'bg-gradient-to-r from-emerald-500 to-green-400'
-                          : 'bg-gradient-to-r from-rose-500 to-amber-500'
+                          ? 'bg-second'
+                          : 'bg-second'
                       }`}
                       style={{ width: `${attendancePercentage}%` }}
                     />
@@ -532,18 +525,18 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
 
               <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
                 <span className="text-xs text-muted font-medium">Daily register synced with class teacher</span>
-                <span className="text-xs font-bold text-accent-blue hover:underline cursor-pointer">
+                <span className="text-xs font-bold text-link hover:underline cursor-pointer">
                   Detailed Almanac &rarr;
                 </span>
               </div>
             </section>
 
             {/* Fee Summary Card */}
-            <section className="bg-surface rounded-3xl p-6 border border-border shadow-card flex flex-col justify-between">
+            <section className="bg-surface rounded-3xl p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-2 rounded-xl bg-accent-blue-subtle text-accent-blue">
+                    <div className="p-2 rounded-xl bg-accent-soft text-heading">
                       <Wallet className="w-5 h-5" />
                     </div>
                     <div>
@@ -551,13 +544,13 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
                       <p className="text-xs text-muted font-medium">Tuition &amp; term installments</p>
                     </div>
                   </div>
-                  <span className="text-xs font-bold text-accent-amber bg-accent-amber-subtle px-3 py-1 rounded-full">
+                  <span className="text-xs font-bold text-on-second bg-second-soft px-3 py-1 rounded-full">
                     {dashboard.fees.unpaidInvoiceCount} Pending
                   </span>
                 </div>
 
                 <div className="mt-2">
-                  <p className="text-2xl font-extrabold text-primary">
+                  <p className="text-2xl font-bold text-primary">
                     {formatCurrency(dashboard.fees.outstandingDues)}
                   </p>
                   <p className="text-xs text-secondary font-medium mt-0.5">
@@ -567,25 +560,25 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
 
                 {visibleInvoices.length === 0 ? (
                   <div className="mt-4 p-4 rounded-2xl bg-canvas border border-border text-center text-xs text-secondary font-medium">
-                    No unpaid invoices. All academic fees are up to date! 🎉
+                    No unpaid invoices. All academic fees are up to date! 
                   </div>
                 ) : (
                   <div className="mt-4 space-y-2.5">
                     {visibleInvoices.map((invoice) => (
                       <div
                         key={invoice.id}
-                        className="flex items-center justify-between p-3.5 rounded-2xl bg-canvas border border-border hover:border-accent-blue/40 transition-all"
+                        className="flex items-center justify-between p-3.5 rounded-2xl bg-canvas border border-border hover:border-border transition"
                       >
                         <div>
                           <p className="text-xs font-bold text-primary">{invoice.invoiceNumber}</p>
-                          <p className="text-[11px] text-muted mt-0.5">Due: {formatDate(invoice.dueDate)}</p>
+                          <p className="text-xs text-muted mt-0.5">Due: {formatDate(invoice.dueDate)}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-xs font-bold text-primary">
                             {formatCurrency(invoice.balanceAmount)}
                           </p>
                           <span
-                            className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${getStatusBadgeClass(
+                            className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${getStatusBadgeClass(
                               invoice.status,
                             )}`}
                           >
@@ -608,7 +601,7 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
                     }
                   }}
                   disabled={!firstVisibleUnpaidInvoice}
-                  className="w-full rounded-2xl bg-brand-sky hover:bg-sky-600 px-4 py-3 text-xs font-bold text-white shadow-md transition-all cursor-pointer active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full rounded-lg bg-accent hover:brightness-95 px-4 py-3 text-xs font-bold text-on-accent transition cursor-pointer active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <CreditCard size={15} />
                   <span>View Fee Payment &amp; Receipts</span>
@@ -620,10 +613,10 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
           {/* Secondary Grid: Upcoming Exams & Latest Results */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Upcoming Exams Card */}
-            <section className="bg-surface rounded-3xl p-6 border border-border shadow-card flex flex-col justify-between">
+            <section className="bg-surface rounded-3xl p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2.5 mb-4">
-                  <div className="p-2 rounded-xl bg-accent-violet-subtle text-accent-violet">
+                  <div className="p-2 rounded-xl bg-second-soft text-on-second">
                     <ClipboardList className="w-5 h-5" />
                   </div>
                   <div>
@@ -645,13 +638,13 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
                       >
                         <div>
                           <p className="text-xs font-bold text-primary">{exam.exam.name}</p>
-                          <p className="text-[11px] text-muted mt-0.5">
+                          <p className="text-xs text-muted mt-0.5">
                             {exam.subject.name}
                             {exam.exam.term ? ` • ${exam.exam.term}` : ''}
                           </p>
                         </div>
                         <div className="text-right">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-accent-violet bg-accent-violet-subtle px-2.5 py-1 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-on-second bg-second-soft px-2.5 py-1 rounded-full">
                             <Clock size={12} />
                             {formatDate(exam.examDate)}
                           </span>
@@ -664,10 +657,10 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
             </section>
 
             {/* Latest Exam Results Card */}
-            <section className="bg-surface rounded-3xl p-6 border border-border shadow-card flex flex-col justify-between">
+            <section className="bg-surface rounded-3xl p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2.5 mb-4">
-                  <div className="p-2 rounded-xl bg-accent-amber-subtle text-accent-amber">
+                  <div className="p-2 rounded-xl bg-second-soft text-on-second">
                     <Award className="w-5 h-5" />
                   </div>
                   <div>
@@ -689,13 +682,13 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
                       >
                         <div>
                           <p className="text-xs font-bold text-primary">{result.examSubject.subject.name}</p>
-                          <p className="text-[11px] text-muted mt-0.5">{result.examSubject.exam.name}</p>
+                          <p className="text-xs text-muted mt-0.5">{result.examSubject.exam.name}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-xs font-bold text-primary">
                             {result.marksObtained} / {result.maxMarks}
                           </p>
-                          <span className="mt-0.5 inline-flex items-center text-[10px] font-bold text-accent-green bg-accent-green-subtle px-2 py-0.5 rounded-full">
+                          <span className="mt-0.5 inline-flex items-center text-xs font-bold text-ok bg-ok-soft px-2 py-0.5 rounded-full">
                             {(
                               result.percentage ??
                               (result.maxMarks > 0 ? (result.marksObtained / result.maxMarks) * 100 : 0)
@@ -714,10 +707,10 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
           {/* Tertiary Grid: Recent Homework, Class Teacher & Circulars */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Homework Card */}
-            <section className="bg-surface rounded-3xl p-6 border border-border shadow-card flex flex-col justify-between">
+            <section className="bg-surface rounded-3xl p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-4">
-                  <BookOpen className="w-4 h-4 text-accent-blue" />
+                  <BookOpen className="w-4 h-4 text-link" />
                   <h2 className="text-sm font-bold text-primary">Recent Homework</h2>
                 </div>
 
@@ -732,15 +725,15 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
                         <div className="flex items-start justify-between gap-2">
                           <p className="text-xs font-bold text-primary leading-snug">{assignment.title}</p>
                           <span
-                            className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold ${getStatusBadgeClass(
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${getStatusBadgeClass(
                               assignment.submissionStatus,
                             )}`}
                           >
                             {assignment.submissionStatus.replaceAll('_', ' ')}
                           </span>
                         </div>
-                        <p className="text-[11px] text-muted mt-1">{assignment.subject}</p>
-                        <p className="text-[10px] text-secondary mt-0.5 font-medium">
+                        <p className="text-xs text-muted mt-1">{assignment.subject}</p>
+                        <p className="text-xs text-secondary mt-0.5 font-medium">
                           Due: {formatDate(assignment.dueDate)}
                         </p>
                       </div>
@@ -751,22 +744,22 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
             </section>
 
             {/* Class Teacher Contact Card */}
-            <section className="bg-surface rounded-3xl p-6 border border-border shadow-card flex flex-col justify-between">
+            <section className="bg-surface rounded-3xl p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-4">
-                  <UserRound className="w-4 h-4 text-accent-blue" />
+                  <UserRound className="w-4 h-4 text-link" />
                   <h2 className="text-sm font-bold text-primary">Class Teacher</h2>
                 </div>
 
                 {teacher ? (
                   <div className="p-4 rounded-2xl bg-canvas border border-border space-y-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-accent-blue-subtle text-accent-blue flex items-center justify-center font-bold text-sm">
+                      <div className="w-10 h-10 rounded-full bg-accent-soft text-heading flex items-center justify-center font-bold text-sm">
                         {teacher.name ? teacher.name.charAt(0) : 'T'}
                       </div>
                       <div>
                         <p className="text-xs font-bold text-primary">{teacher.name || 'Class Teacher'}</p>
-                        <p className="text-[11px] text-muted">Class In-charge • {classNameClean}</p>
+                        <p className="text-xs text-muted">Class In-charge • {classNameClean}</p>
                       </div>
                     </div>
 
@@ -794,10 +787,10 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
             </section>
 
             {/* Circulars / Notice Card */}
-            <section className="bg-surface rounded-3xl p-6 border border-border shadow-card flex flex-col justify-between">
+            <section className="bg-surface rounded-3xl p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-4">
-                  <Bell className="w-4 h-4 text-accent-blue" />
+                  <Bell className="w-4 h-4 text-link" />
                   <h2 className="text-sm font-bold text-primary">Recent Circulars</h2>
                 </div>
 
@@ -812,17 +805,17 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
                         <div className="flex items-start justify-between gap-2">
                           <p className="text-xs font-bold text-primary leading-snug">{circular.title}</p>
                           <span
-                            className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold ${
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${
                               circular.priority === 'HIGH' || circular.priority === 'URGENT'
-                                ? 'bg-rose-500/10 text-rose-500'
-                                : 'bg-accent-blue-subtle text-accent-blue'
+                                ? 'bg-risk-soft text-risk'
+                                : 'bg-accent-soft text-heading'
                             }`}
                           >
                             {circular.priority}
                           </span>
                         </div>
-                        <p className="text-[11px] text-muted line-clamp-2 mt-1">{circular.content}</p>
-                        <p className="text-[10px] text-secondary mt-1 font-medium">{formatDate(circular.createdAt)}</p>
+                        <p className="text-xs text-muted line-clamp-2 mt-1">{circular.content}</p>
+                        <p className="text-xs text-secondary mt-1 font-medium">{formatDate(circular.createdAt)}</p>
                       </div>
                     ))}
                   </div>
@@ -836,19 +829,19 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
       {/* Payment Details Dialog */}
       {paymentModalOpen && selectedInvoice && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4"
           onClick={() => setPaymentModalOpen(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="payment-modal-title"
-            className="w-full max-w-md rounded-3xl border border-border bg-surface p-6 shadow-2xl space-y-5"
+            className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-float space-y-5"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-accent-blue-subtle text-accent-blue">
+                <div className="p-2 rounded-xl bg-accent-soft text-heading">
                   <CreditCard className="w-5 h-5" />
                 </div>
                 <h2 id="payment-modal-title" className="text-lg font-bold text-primary">
@@ -860,7 +853,7 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
                 type="button"
                 aria-label="Close payment details"
                 onClick={() => setPaymentModalOpen(false)}
-                className="rounded-full p-1.5 text-muted hover:text-primary hover:bg-canvas transition-all"
+                className="rounded-full p-1.5 text-muted hover:text-primary hover:bg-canvas transition"
               >
                 <X size={18} />
               </button>
@@ -877,20 +870,20 @@ export const ParentDashboardView: React.FC<ParentDashboardViewProps> = ({ user }
               </div>
               <div className="pt-2 border-t border-border flex items-center justify-between">
                 <span className="text-xs font-bold text-primary">Outstanding Balance</span>
-                <span className="text-lg font-extrabold text-accent-blue">
+                <span className="text-lg font-bold text-link">
                   {formatCurrency(selectedInvoice.balanceAmount)}
                 </span>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-accent-amber-subtle border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
+            <div className="p-3.5 rounded-2xl bg-second-soft border border-border text-xs text-on-second font-medium leading-relaxed">
               Online UPI gateway integration is active in sandbox. For bank challan or cash collection receipts, contact the school accounts desk.
             </div>
 
             <button
               type="button"
               onClick={() => setPaymentModalOpen(false)}
-              className="w-full rounded-2xl bg-brand-sky hover:bg-sky-600 px-4 py-3 text-xs font-bold text-white shadow-md transition-all cursor-pointer active:scale-95"
+              className="w-full rounded-lg bg-accent hover:brightness-95 px-4 py-3 text-xs font-bold text-on-accent transition cursor-pointer active:scale-[0.98]"
             >
               Close
             </button>

@@ -9,8 +9,8 @@ import type { Student, AdmitStudentInput } from '../types';
 
 export const studentService = {
   /** List students with optional search and filters */
-  getStudents: async (params?: { search?: string; classId?: string; sectionId?: string; limit?: number }): Promise<Student[]> => {
-    const res = await api.get('/students', { params: { limit: 100, ...params } });
+  getStudents: async (params?: { search?: string; classId?: string; sectionId?: string; pageSize?: number }): Promise<Student[]> => {
+    const res = await api.get('/students', { params: { pageSize: 100, ...params } });
     const raw = Array.isArray(res.data?.data) ? res.data.data : [];
     // Map only fields the list API actually returns — never invent values
     return raw.map((s: any) => {

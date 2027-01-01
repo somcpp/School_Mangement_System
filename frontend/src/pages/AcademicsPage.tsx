@@ -5,9 +5,9 @@
  */
 
 import React, { useState } from 'react';
-import { Plus, Sparkles } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useClasses, useSubjects } from '../hooks';
+import { useMyClasses, useSubjects } from '../hooks';
+import { useAuth } from '../context/AuthContext';
 import { academicService } from '../services/academic.service';
 import {
   ClassList,
@@ -20,8 +20,9 @@ export const AcademicsPage: React.FC = () => {
   const [initializing, setInitializing] = useState(false);
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
 
+  const { user } = useAuth();
   const queryClient = useQueryClient();
-  const { data: classes = [], isLoading: classesLoading } = useClasses();
+  const { data: classes = [], isLoading: classesLoading } = useMyClasses();
   const { data: subjects = [], isLoading: subjectsLoading } = useSubjects();
 
   const handleInitStarterPack = async () => {
@@ -42,49 +43,36 @@ export const AcademicsPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {bannerMessage && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+        <div className="p-4 rounded-2xl bg-ok-soft border border-ok/30 text-xs font-bold text-ok">
           {bannerMessage}
         </div>
       )}
 
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Academics &amp; Curriculum</h1>
-          <p className="text-sm text-secondary">
-            Configure classes, streams, sections, and subject syllabi.
-          </p>
-        </div>
+        <p className="text-sm text-muted">Classes, sections and the subjects each one studies.</p>
         <div className="flex items-center gap-3">
-          {!classesLoading && classes.length === 0 && (
+          {user?.role === 'SCHOOL_ADMIN' && !classesLoading && classes.length === 0 && (
             <button
               type="button"
               onClick={handleInitStarterPack}
               disabled={initializing}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent-blue text-white font-semibold text-xs shadow-card hover:bg-brand-sky-dark transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-on-accent font-semibold text-xs hover:brightness-95 transition cursor-pointer active:scale-[0.98] disabled:opacity-50"
             >
-              <Sparkles className="w-4 h-4 text-accent-amber" />
-              <span>{initializing ? 'Provisioning...' : '1-Click CBSE Starter Kit'}</span>
+              <span>{initializing ? 'Adding' : 'Add Classes 1 to 10 and main subjects'}</span>
             </button>
           )}
-          <button
-            type="button"
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-raised border border-border text-primary font-semibold text-xs shadow-card hover:bg-surface transition-all cursor-pointer active:scale-95"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Class</span>
-          </button>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 bg-surface p-1.5 rounded-2xl border border-border shadow-card w-fit">
+      <div className="flex items-center gap-2 bg-surface p-1.5 rounded-3xl w-fit">
         <button
           type="button"
           onClick={() => setSelectedTab('CLASSES')}
-          className={`px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`px-5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             selectedTab === 'CLASSES'
-              ? 'bg-accent-blue text-white shadow-card'
+              ? 'bg-accent text-on-accent'
               : 'text-secondary hover:text-primary'
           }`}
         >
@@ -93,9 +81,9 @@ export const AcademicsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setSelectedTab('SUBJECTS')}
-          className={`px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`px-5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             selectedTab === 'SUBJECTS'
-              ? 'bg-accent-blue text-white shadow-card'
+              ? 'bg-accent text-on-accent'
               : 'text-secondary hover:text-primary'
           }`}
         >
@@ -104,9 +92,9 @@ export const AcademicsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setSelectedTab('CURRICULUM')}
-          className={`px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`px-5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             selectedTab === 'CURRICULUM'
-              ? 'bg-accent-blue text-white shadow-card'
+              ? 'bg-accent text-on-accent'
               : 'text-secondary hover:text-primary'
           }`}
         >

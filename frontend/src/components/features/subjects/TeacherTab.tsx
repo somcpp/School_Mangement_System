@@ -12,7 +12,7 @@ export const TeacherTab: React.FC<{ subject: MySubject; schoolName?: string }> =
 
   if (!teacher) {
     return (
-      <div className="bg-surface rounded-3xl p-10 border border-border shadow-card text-center max-w-3xl">
+      <div className="bg-surface rounded-3xl p-10 text-center max-w-3xl">
         <UserX className="w-10 h-10 mx-auto mb-3 text-muted" />
         <h3 className="text-base font-bold text-primary">No teacher assigned yet</h3>
         <p className="text-sm text-secondary mt-1">
@@ -23,14 +23,14 @@ export const TeacherTab: React.FC<{ subject: MySubject; schoolName?: string }> =
   }
 
   return (
-    <div className="bg-surface rounded-3xl p-8 border border-border shadow-card space-y-6 max-w-3xl">
+    <div className="bg-surface rounded-3xl p-8 space-y-6 max-w-3xl">
       <div className="flex items-start gap-5">
-        <div className="w-16 h-16 rounded-3xl bg-accent-blue text-white flex items-center justify-center text-2xl font-extrabold shadow-card shrink-0">
+        <div className="w-16 h-16 rounded-3xl bg-accent text-on-accent flex items-center justify-center text-2xl font-bold shrink-0">
           {teacher.name.charAt(0)}
         </div>
         <div className="space-y-1">
           <h3 className="text-xl font-bold text-primary">{teacher.name}</h3>
-          {teacher.designation && <p className="text-xs font-semibold text-accent-blue">{teacher.designation}</p>}
+          {teacher.designation && <p className="text-xs font-semibold text-link">{teacher.designation}</p>}
           {schoolName && <p className="text-xs text-secondary">{schoolName} Faculty</p>}
         </div>
       </div>
@@ -38,21 +38,21 @@ export const TeacherTab: React.FC<{ subject: MySubject; schoolName?: string }> =
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
         <div className="p-4 rounded-2xl bg-surface-raised border border-border space-y-1">
           <span className="text-muted font-bold flex items-center gap-1.5">
-            <Mail className="w-3.5 h-3.5 text-accent-blue" />
+            <Mail className="w-3.5 h-3.5 text-link" />
             <span>Official Email:</span>
           </span>
           <p className="font-bold text-primary break-all">{teacher.email}</p>
         </div>
         <div className="p-4 rounded-2xl bg-surface-raised border border-border space-y-1">
           <span className="text-muted font-bold flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-accent-blue" />
+            <MapPin className="w-3.5 h-3.5 text-link" />
             <span>Classroom / Lab:</span>
           </span>
           <p className="font-bold text-primary">{subject.rooms.join(', ') || '—'}</p>
         </div>
         <div className="p-4 rounded-2xl bg-surface-raised border border-border space-y-1 sm:col-span-2">
           <span className="text-muted font-bold flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-accent-blue" />
+            <Calendar className="w-3.5 h-3.5 text-link" />
             <span>Weekly Lectures:</span>
           </span>
           <p className="font-bold text-primary">
@@ -64,7 +64,7 @@ export const TeacherTab: React.FC<{ subject: MySubject; schoolName?: string }> =
       <div className="pt-2 flex items-center justify-end">
         <a
           href={`mailto:${teacher.email}?subject=${encodeURIComponent(`${subject.name} query`)}`}
-          className="px-6 py-2.5 rounded-full bg-accent-blue text-white font-bold text-xs shadow-card hover:bg-brand-sky-dark transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+          className="px-6 py-2.5 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 transition flex items-center gap-2 cursor-pointer active:scale-[0.98]"
         >
           <Mail className="w-4 h-4" />
           <span>Email {teacher.name.split(' ')[0]}</span>

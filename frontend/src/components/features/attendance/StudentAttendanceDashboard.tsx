@@ -17,11 +17,11 @@ const MINIMUM = 75;
 
 const STATUS_STYLES: Record<string, string> = {
   PRESENT:
-    'bg-emerald-50/70 border-emerald-200 text-emerald-900 dark:bg-emerald-950/30 dark:border-emerald-800/60 dark:text-emerald-200',
-  ABSENT: 'bg-rose-50/70 border-rose-200 text-rose-900 dark:bg-rose-950/30 dark:border-rose-800/60 dark:text-rose-200',
-  LATE: 'bg-amber-50/70 border-amber-200 text-amber-900 dark:bg-amber-950/30 dark:border-amber-800/60 dark:text-amber-200',
+    'bg-ok-soft border-ok/30 text-ok',
+  ABSENT: 'bg-risk-soft border-risk/30 text-risk',
+  LATE: 'bg-second-soft border-border text-on-second',
 };
-const STATUS_DOT: Record<string, string> = { PRESENT: 'bg-emerald-500', ABSENT: 'bg-rose-500', LATE: 'bg-amber-500' };
+const STATUS_DOT: Record<string, string> = { PRESENT: 'bg-ok', ABSENT: 'bg-risk', LATE: 'bg-second' };
 
 const monthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
@@ -58,19 +58,7 @@ export const StudentAttendanceDashboard: React.FC<StudentAttendanceDashboardProp
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary flex items-center gap-2 flex-wrap">
-            <span>My Attendance Record</span>
-            {enrollment?.class?.name && (
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-accent-blue-subtle text-accent-blue">
-                {enrollment.class.name} - Section {enrollment.section?.name}
-              </span>
-            )}
-          </h1>
-          <p className="text-xs text-secondary mt-1">
-            Your official roll-call record and CBSE {MINIMUM}% attendance compliance. Absences are recorded by your class teacher.
-          </p>
-        </div>
+        <p className="text-sm text-muted">Every school day, as your class teacher recorded it. You need {MINIMUM}% for board exams.</p>
       </div>
 
       {query.isLoading ? (
@@ -83,19 +71,19 @@ export const StudentAttendanceDashboard: React.FC<StudentAttendanceDashboardProp
           </div>
         </div>
       ) : query.isError ? (
-        <div className="bg-surface rounded-3xl p-10 border border-border shadow-card text-center">
-          <AlertCircle className="w-10 h-10 mx-auto mb-3 text-rose-500" />
+        <div className="bg-surface rounded-3xl p-10 text-center">
+          <AlertCircle className="w-10 h-10 mx-auto mb-3 text-risk" />
           <h3 className="text-base font-bold text-primary">Could not load your attendance</h3>
           <button
             type="button"
             onClick={() => query.refetch()}
-            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-accent-blue text-white font-bold text-xs shadow-md hover:bg-brand-sky-dark transition-all cursor-pointer active:scale-95"
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 transition cursor-pointer active:scale-[0.98]"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Retry
           </button>
         </div>
       ) : !hasRecords ? (
-        <div className="bg-surface rounded-3xl p-10 border border-border shadow-card text-center">
+        <div className="bg-surface rounded-3xl p-10 text-center">
           <CalendarX2 className="w-10 h-10 mx-auto mb-3 text-muted" />
           <h3 className="text-base font-bold text-primary">No attendance recorded yet</h3>
           <p className="text-sm text-secondary mt-1">Your record will appear here once your class teacher marks the roll call.</p>
@@ -106,41 +94,41 @@ export const StudentAttendanceDashboard: React.FC<StudentAttendanceDashboardProp
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-3xl bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] p-8 text-white shadow-card relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+            className="rounded-3xl bg-second p-8 text-on-second relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
           >
             <div className="relative z-10 space-y-3 max-w-xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold text-sky-50">
-                <ShieldCheck className="w-4 h-4 text-amber-200" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/60 text-xs font-semibold text-on-second">
+                <ShieldCheck className="w-4 h-4 text-on-second" />
                 <span>CBSE Norm Compliance Meter</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">{percentage}% Attendance</h2>
-              <p className="text-xs sm:text-sm text-sky-50 font-medium leading-relaxed">
+              <h2 className="text-2xl font-bold tracking-tight">{percentage}% Attendance</h2>
+              <p className="text-xs sm:text-sm text-on-second font-medium leading-relaxed">
                 {safe ? 'Meets' : 'Below'} the CBSE {MINIMUM}% requirement. You attended{' '}
-                <strong className="text-white">{summary!.presentDays}</strong> of{' '}
-                <strong className="text-white">{totalDays}</strong> recorded school days.
+                <strong className="text-on-second">{summary!.presentDays}</strong> of{' '}
+                <strong className="text-on-second">{totalDays}</strong> recorded school days.
               </p>
               <div className="space-y-1.5 pt-2 max-w-md">
-                <div className="flex justify-between text-xs font-bold text-sky-50">
+                <div className="flex justify-between text-xs font-bold text-on-second">
                   <span>Required: {MINIMUM}%</span>
-                  <span className="text-white font-extrabold">
+                  <span className="text-on-second font-bold">
                     {percentage}% {safe ? '(Safe)' : '(Shortage)'}
                   </span>
                 </div>
-                <div className="w-full h-3 rounded-full bg-white/20 overflow-hidden relative">
-                  <div className="absolute top-0 bottom-0 left-[75%] w-0.5 bg-amber-200 z-10" />
+                <div className="w-full h-3 rounded-full bg-surface/60 overflow-hidden relative">
+                  <div className="absolute top-0 bottom-0 left-[75%] w-0.5 bg-second z-10" />
                   <div
-                    className={`h-full rounded-full transition-all duration-700 ${safe ? 'bg-emerald-300' : 'bg-rose-300'}`}
+                    className={`h-full rounded-full transition duration-700 ${safe ? 'bg-ok' : 'bg-risk'}`}
                     style={{ width: `${Math.min(100, percentage)}%` }}
                   />
                 </div>
               </div>
             </div>
-            <div className="relative z-10 w-36 h-36 rounded-3xl bg-white/15 backdrop-blur-md border border-white/25 flex flex-col items-center justify-center text-center p-3 shrink-0">
-              <GraduationCap className="w-9 h-9 text-amber-200 mb-1" />
-              <span className="text-2xl font-extrabold">
+            <div className="relative z-10 w-36 h-36 rounded-3xl bg-surface/60 border border-border flex flex-col items-center justify-center text-center p-3 shrink-0">
+              <GraduationCap className="w-9 h-9 text-on-second mb-1" />
+              <span className="text-2xl font-bold">
                 {summary!.presentDays} / {totalDays}
               </span>
-              <span className="text-[10px] text-sky-50 font-bold uppercase tracking-wider mt-0.5">Days Attended</span>
+              <span className="text-xs text-on-second font-bold mt-0.5">Days Attended</span>
             </div>
           </motion.div>
 
@@ -148,13 +136,13 @@ export const StudentAttendanceDashboard: React.FC<StudentAttendanceDashboardProp
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               { label: 'Recorded Days', value: totalDays, tone: 'text-primary', hint: 'Roll calls taken so far' },
-              { label: 'Days Present', value: summary!.presentDays, tone: 'text-emerald-600 dark:text-emerald-400', hint: 'Marked present' },
-              { label: 'Days Absent', value: summary!.absentDays, tone: 'text-rose-600 dark:text-rose-400', hint: 'Marked absent' },
-              { label: 'Late Arrivals', value: summary!.lateDays, tone: 'text-amber-600 dark:text-amber-400', hint: 'Marked late' },
+              { label: 'Days Present', value: summary!.presentDays, tone: 'text-ok', hint: 'Marked present' },
+              { label: 'Days Absent', value: summary!.absentDays, tone: 'text-risk', hint: 'Marked absent' },
+              { label: 'Late Arrivals', value: summary!.lateDays, tone: 'text-on-second', hint: 'Marked late' },
             ].map((c) => (
-              <div key={c.label} className="bg-surface rounded-3xl p-5 border border-border shadow-card">
-                <span className="text-[11px] font-bold text-muted uppercase tracking-wider">{c.label}</span>
-                <h3 className={`text-3xl font-extrabold mt-2 ${c.tone}`}>
+              <div key={c.label} className="bg-surface rounded-3xl p-5">
+                <span className="text-xs font-bold text-muted">{c.label}</span>
+                <h3 className={`text-2xl font-bold mt-2 ${c.tone}`}>
                   {c.value} Day{c.value === 1 ? '' : 's'}
                 </h3>
                 <p className="text-xs text-muted mt-1">{c.hint}</p>
@@ -163,7 +151,7 @@ export const StudentAttendanceDashboard: React.FC<StudentAttendanceDashboardProp
           </div>
 
           {/* Monthly history */}
-          <div className="bg-surface rounded-3xl p-6 border border-border shadow-card space-y-5">
+          <div className="bg-surface rounded-3xl p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
               <div className="flex items-center gap-2">
                 <button
@@ -171,7 +159,7 @@ export const StudentAttendanceDashboard: React.FC<StudentAttendanceDashboardProp
                   aria-label="Previous month"
                   disabled={monthIndex >= months.length - 1}
                   onClick={() => setMonthIndex((i) => i + 1)}
-                  className="p-2 rounded-xl bg-surface-raised text-secondary hover:bg-accent-blue-subtle transition-all disabled:opacity-40 cursor-pointer"
+                  className="p-2 rounded-xl bg-surface-raised text-secondary hover:bg-accent-soft transition disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -184,7 +172,7 @@ export const StudentAttendanceDashboard: React.FC<StudentAttendanceDashboardProp
                   aria-label="Next month"
                   disabled={monthIndex === 0}
                   onClick={() => setMonthIndex((i) => Math.max(0, i - 1))}
-                  className="p-2 rounded-xl bg-surface-raised text-secondary hover:bg-accent-blue-subtle transition-all disabled:opacity-40 cursor-pointer"
+                  className="p-2 rounded-xl bg-surface-raised text-secondary hover:bg-accent-soft transition disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -207,18 +195,18 @@ export const StudentAttendanceDashboard: React.FC<StudentAttendanceDashboardProp
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-primary">
+                    <span className="text-xs font-bold text-primary">
                       {rec.date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
                     </span>
-                    <span className="text-[10px] uppercase font-bold text-muted">
+                    <span className="text-xs font-bold text-muted">
                       {rec.date.toLocaleDateString('en-IN', { weekday: 'short' })}
                     </span>
                   </div>
                   <div className="mt-2">
-                    <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-surface-raised">
+                    <span className="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-surface-raised">
                       {rec.status.replaceAll('_', ' ')}
                     </span>
-                    {rec.reason && <span className="text-[10px] block mt-1 opacity-80">{rec.reason}</span>}
+                    {rec.reason && <span className="text-xs block mt-1 opacity-80">{rec.reason}</span>}
                   </div>
                 </div>
               ))}

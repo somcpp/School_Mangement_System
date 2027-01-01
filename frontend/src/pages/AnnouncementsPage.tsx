@@ -12,10 +12,14 @@ import {
   NoticeCard,
   PublishNoticeModal,
 } from '../components/features/announcements';
+import { Button, PageHeader } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
 import type { Announcement } from '../types';
 
 
 export const AnnouncementsPage: React.FC = () => {
+  const { user } = useAuth();
+  const canPublish = user?.role === 'SCHOOL_ADMIN' || user?.role === 'TEACHER';
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
@@ -40,23 +44,18 @@ export const AnnouncementsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Notice Board &amp; Announcements</h1>
-          <p className="text-sm text-secondary">
-            School circulars, exam notifications, and campus event updates.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setIsPublishModalOpen(true)}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent-blue text-white font-semibold text-sm shadow-card hover:bg-brand-sky-dark transition-all self-start sm:self-auto cursor-pointer active:scale-95"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Publish Notice</span>
-        </button>
-      </div>
+      <PageHeader
+        actions={
+          canPublish && (
+            <Button onClick={() => setIsPublishModalOpen(true)}>
+              <Plus aria-hidden />
+              New notice
+            </Button>
+          )
+        }
+      >
+        What the school has told you.
+      </PageHeader>
 
       {/* Filters */}
       <NoticeFilters
@@ -68,23 +67,23 @@ export const AnnouncementsPage: React.FC = () => {
 
       {/* Notices List */}
       {isLoading ? (
-        <div className="bg-surface rounded-3xl border border-border shadow-card p-12 text-center">
-          <div className="w-8 h-8 border-4 border-accent-blue border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        <div className="bg-surface rounded-3xl p-12 text-center">
+          <div className="w-8 h-8 border-4 border-link border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-xs text-muted font-medium">Loading school circulars...</p>
         </div>
       ) : noticesQuery.isError ? (
-        <div className="bg-surface rounded-3xl border border-border shadow-card p-12 text-center">
+        <div className="bg-surface rounded-3xl p-12 text-center">
           <p className="text-sm font-bold text-primary">Could not load the notice board</p>
           <button
             type="button"
             onClick={() => noticesQuery.refetch()}
-            className="mt-3 px-4 py-2 rounded-xl bg-accent-blue text-white text-xs font-bold shadow-sm cursor-pointer active:scale-95"
+            className="mt-3 px-4 py-2 rounded-lg bg-accent text-on-accent text-xs font-bold cursor-pointer active:scale-[0.98]"
           >
             Retry
           </button>
         </div>
       ) : filteredNotices.length === 0 ? (
-        <div className="bg-surface rounded-3xl border border-border shadow-card p-12 text-center">
+        <div className="bg-surface rounded-3xl p-12 text-center">
           <p className="text-sm font-bold text-primary">No circulars found</p>
           <p className="text-xs text-muted mt-1">Try selecting a different filter or search term.</p>
         </div>

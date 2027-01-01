@@ -1,10 +1,10 @@
 /**
  * @file StudentsPage.tsx
- * @description Comprehensive Student Admissions & Directory Orchestrator.
- * Powered by TanStack Query (caching & optimistic mutations) and layered component architecture.
+ * @description The list of students, with a drawer for one and a form to admit another.
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { useStudents, useMyClasses } from '../hooks';
 import {
@@ -13,20 +13,36 @@ import {
   StudentAdmissionModal,
   StudentProfileDrawer,
 } from '../components/features/students';
+import { Button, ErrorNote, PageHeader } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
 import type { Student } from '../types';
 
 
 export const StudentsPage: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const { user } = useAuth();
+  // Search in the top bar opens this page with ?find=<admission number>
+  const [params, setParams] = useSearchParams();
+  const find = params.get('find') ?? '';
+  const [searchTerm, setSearchTerm] = useState(find);
   const [selectedClass, setSelectedClass] = useState('ALL');
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [showAdmissionModal, setShowAdmissionModal] = useState(false);
 
   // TanStack Query Hooks
-  const studentsQuery = useStudents();
+  const studentsQuery = useStudents(find ? { search: find } : undefined);
   const { isLoading } = studentsQuery;
   const { data: classesList = [] } = useMyClasses();
   const students = useMemo(() => studentsQuery.data ?? [], [studentsQuery.data]);
+
+  useEffect(() => {
+    setSearchTerm(find);
+    setSelectedStudent((find && studentsQuery.data?.find((s) => s.admissionNo === find)) || null);
+  }, [find, studentsQuery.data]);
+
+  const search = (text: string) => {
+    if (find) setParams({}, { replace: true });
+    setSearchTerm(text);
+  };
 
   // Filter students by search term and selected class
   const filteredStudents = useMemo(() => {
@@ -45,50 +61,30 @@ export const StudentsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary flex items-center gap-2">
-            <span>Student Admissions &amp; Directory</span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-blue-subtle text-accent-blue">
-              {students.length} Enrolled
-            </span>
-          </h1>
-          <p className="text-xs text-secondary mt-1">
-            Manage student registrations, academic records, and parent contacts.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowAdmissionModal(true)}
-          className="px-5 py-2.5 rounded-full bg-accent-blue text-white font-semibold text-xs shadow-card hover:bg-brand-sky-dark transition-all flex items-center gap-2 cursor-pointer active:scale-95"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Admit New Student</span>
-        </button>
-      </div>
+      <PageHeader
+        actions={
+          user?.role === 'SCHOOL_ADMIN' && (
+            <Button onClick={() => setShowAdmissionModal(true)}>
+              <Plus aria-hidden />
+              Admit student
+            </Button>
+          )
+        }
+      >
+        {user?.role === 'TEACHER' ? 'Everyone in the classes you teach.' : 'Everyone admitted to the school.'}
+      </PageHeader>
 
       {/* Filter Bar */}
       <StudentFilters
         searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
+        onSearchChange={search}
         selectedClass={selectedClass}
         onClassChange={setSelectedClass}
         classes={classesList}
       />
 
       {studentsQuery.isError && (
-        <div className="p-4 rounded-2xl bg-accent-rose-subtle border border-border text-accent-rose text-xs font-bold flex items-center justify-between gap-3">
-          <span>Could not load the student directory.</span>
-          <button
-            type="button"
-            onClick={() => studentsQuery.refetch()}
-            className="px-3 py-1.5 rounded-xl bg-surface border border-border text-primary hover:bg-surface-raised transition-all cursor-pointer active:scale-95"
-          >
-            Retry
-          </button>
-        </div>
+        <ErrorNote error={studentsQuery.error} what="students" onRetry={studentsQuery.refetch} />
       )}
 
       {/* Roster Table */}

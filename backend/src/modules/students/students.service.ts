@@ -126,18 +126,25 @@ export class StudentsService {
     },
     requester?: Requester
   ) {
-    const where: Prisma.StudentWhereInput = { schoolId };
+    // All of these must hold
+    const every: Prisma.StudentWhereInput[] = [];
+    const where: Prisma.StudentWhereInput = { schoolId, AND: every };
 
     if (filters.status) {
       where.status = filters.status;
     }
 
+    // Every word must match somewhere, so "Aarav Sharma" finds the full name
     if (filters.search) {
-      where.OR = [
-        { firstName: { contains: filters.search, mode: 'insensitive' } },
-        { lastName: { contains: filters.search, mode: 'insensitive' } },
-        { admissionNo: { contains: filters.search, mode: 'insensitive' } },
-      ];
+      for (const word of filters.search.trim().split(/\s+/)) {
+        every.push({
+          OR: [
+            { firstName: { contains: word, mode: 'insensitive' } },
+            { lastName: { contains: word, mode: 'insensitive' } },
+            { admissionNo: { contains: word, mode: 'insensitive' } },
+          ],
+        });
+      }
     }
 
     // Filter by enrollment class/section/year if provided
@@ -154,7 +161,7 @@ export class StudentsService {
 
     // Teachers see the students in their own classes, and no fee information
     const taught = await taughtClassesFilter(schoolId, requester);
-    if (taught) where.AND = { enrollments: { some: { status: 'ACTIVE', ...taught } } };
+    if (taught) every.push({ enrollments: { some: { status: 'ACTIVE', ...taught } } });
     const showFees = requester?.role !== UserRole.TEACHER;
 
     const [total, students] = await Promise.all([

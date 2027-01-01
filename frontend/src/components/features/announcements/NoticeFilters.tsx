@@ -29,7 +29,7 @@ export const NoticeFilters: React.FC<NoticeFiltersProps> = ({
   onSearchChange,
 }) => {
   return (
-    <div className="bg-surface p-4 rounded-3xl border border-border shadow-card flex flex-col md:flex-row items-center justify-between gap-4">
+    <div className="bg-surface p-4 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-4">
       <div className="relative w-full md:w-80">
         <Search className="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2" />
         <input
@@ -37,7 +37,7 @@ export const NoticeFilters: React.FC<NoticeFiltersProps> = ({
           placeholder="Search circulars, exams, events..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full pl-11 pr-4 py-2 bg-surface-raised border border-border rounded-full text-xs text-primary placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-sky/20"
+          className="w-full pl-11 pr-4 py-2 bg-surface-raised border border-border rounded-full text-xs text-primary placeholder:text-muted"
         />
       </div>
 
@@ -47,9 +47,9 @@ export const NoticeFilters: React.FC<NoticeFiltersProps> = ({
             key={cat.id}
             type="button"
             onClick={() => onSelectCategory(cat.id)}
-            className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+            className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${
               selectedCategory === cat.id
-                ? 'bg-accent-blue text-white shadow-card'
+                ? 'bg-accent text-on-accent'
                 : 'bg-surface-raised text-secondary hover:bg-surface-raised/80'
             }`}
           >

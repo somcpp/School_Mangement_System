@@ -125,10 +125,6 @@ describe('ParentDashboardView', () => {
 
     renderView(<ParentDashboardView user={{ name: 'Rahul Sharma Parent' }} />);
 
-    expect(
-      await screen.findByRole('heading', { name: 'Parent Dashboard' }),
-    ).toBeDefined();
-
     expect(await screen.findByText('Rahul Sharma')).toBeDefined();
     expect(screen.getAllByText('88.0%')).toHaveLength(2);
     expect(screen.getAllByText(/14,500/).length).toBeGreaterThan(0);

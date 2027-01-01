@@ -22,7 +22,6 @@ import {
   MoreHorizontal,
   LayoutDashboard,
   CreditCard,
-  Sparkles,
   Server,
   Activity,
   Layers,
@@ -141,16 +140,16 @@ export const SuperAdminPage: React.FC = () => {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className={`fixed top-6 right-6 z-50 p-4 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold border ${
+            className={`fixed top-6 right-6 z-50 p-4 rounded-2xl shadow-float flex items-center gap-3 text-sm font-semibold border ${
               toastMessage.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                : 'bg-rose-50 text-rose-800 border-rose-200'
+                ? 'bg-ok-soft text-ok border-ok/30'
+                : 'bg-risk-soft text-risk border-risk/30'
             }`}
           >
             {toastMessage.type === 'success' ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-ok shrink-0" />
             ) : (
-              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+              <AlertCircle className="w-5 h-5 text-risk shrink-0" />
             )}
             <span>{toastMessage.text}</span>
           </motion.div>
@@ -159,25 +158,12 @@ export const SuperAdminPage: React.FC = () => {
 
       {/* Global Super Admin Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-extrabold text-primary tracking-tight">
-              SaaS Super Admin Command Center
-            </h1>
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/15 text-purple-600 border border-purple-500/30 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Multi-Tenant Platform</span>
-            </span>
-          </div>
-          <p className="text-sm text-secondary mt-1">
-            Manage institutional tenants, onboard new school branches, monitor MRR growth, and oversee SaaS subscriptions.
-          </p>
-        </div>
+        <p className="text-sm text-muted">Every school on SchoolHub, its plan and its status.</p>
 
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowProvisionModal(true)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-accent-blue text-white font-bold text-sm shadow-md hover:bg-brand-sky-dark transition-all transform active:scale-95"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-on-accent font-bold text-sm hover:brightness-95 transition transform active:scale-[0.98]"
           >
             <Plus className="w-4 h-4" />
             <span>Provision School Tenant</span>
@@ -186,7 +172,7 @@ export const SuperAdminPage: React.FC = () => {
       </div>
 
       {loadError && (
-        <div className="p-4 rounded-2xl bg-accent-rose-subtle border border-border text-accent-rose text-xs font-bold flex items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-risk-soft border border-border text-risk text-xs font-bold flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             {loadError}
@@ -195,7 +181,7 @@ export const SuperAdminPage: React.FC = () => {
             type="button"
             onClick={loadData}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border text-primary hover:bg-surface-raised transition-all cursor-pointer active:scale-95 disabled:opacity-60"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border text-primary hover:bg-surface-raised transition cursor-pointer active:scale-[0.98] disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Retry
@@ -204,7 +190,7 @@ export const SuperAdminPage: React.FC = () => {
       )}
       {loading && !loadError && (
         <div className="h-1 w-full rounded-full bg-surface-raised overflow-hidden" aria-busy="true">
-          <div className="h-full w-1/3 bg-accent-blue/60 animate-pulse rounded-full" />
+          <div className="h-full w-1/3 bg-accent animate-pulse rounded-full" />
         </div>
       )}
 
@@ -212,9 +198,9 @@ export const SuperAdminPage: React.FC = () => {
       <div className="flex items-center gap-2 border-b border-border pb-3 overflow-x-auto">
         <button
           onClick={() => handleTabChange('dashboard')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition ${
             activeTab === 'dashboard'
-              ? 'bg-accent-blue text-white shadow-md'
+              ? 'bg-accent text-on-accent'
               : 'text-secondary hover:text-primary hover:bg-surface-raised'
           }`}
         >
@@ -224,9 +210,9 @@ export const SuperAdminPage: React.FC = () => {
 
         <button
           onClick={() => handleTabChange('schools')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition ${
             activeTab === 'schools'
-              ? 'bg-accent-blue text-white shadow-md'
+              ? 'bg-accent text-on-accent'
               : 'text-secondary hover:text-primary hover:bg-surface-raised'
           }`}
         >
@@ -236,9 +222,9 @@ export const SuperAdminPage: React.FC = () => {
 
         <button
           onClick={() => handleTabChange('subscriptions')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition ${
             activeTab === 'subscriptions'
-              ? 'bg-accent-blue text-white shadow-md'
+              ? 'bg-accent text-on-accent'
               : 'text-secondary hover:text-primary hover:bg-surface-raised'
           }`}
         >
@@ -254,63 +240,63 @@ export const SuperAdminPage: React.FC = () => {
         <div className="space-y-8">
           {/* KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-6 rounded-3xl bg-surface border border-border shadow-card flex items-center justify-between">
+            <div className="p-6 rounded-3xl bg-surface flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-muted uppercase tracking-wider block mb-1">
+                <span className="text-xs font-bold text-muted block mb-1">
                   Active Tenants
                 </span>
-                <p className="text-3xl font-black text-primary">{activeTenants}</p>
-                <span className="text-[11px] font-bold text-accent-green bg-accent-green-subtle px-2.5 py-0.5 rounded-full mt-2 inline-block">
+                <p className="text-2xl font-bold text-primary">{activeTenants}</p>
+                <span className="text-xs font-bold text-ok bg-ok-soft px-2.5 py-0.5 rounded-full mt-2 inline-block">
                   {schools.length} Total Registered
                 </span>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-accent-blue-subtle text-accent-blue flex items-center justify-center font-bold">
+              <div className="w-12 h-12 rounded-2xl bg-accent-soft text-heading flex items-center justify-center font-bold">
                 <Building2 className="w-6 h-6" />
               </div>
             </div>
 
-            <div className="p-6 rounded-3xl bg-surface border border-border shadow-card flex items-center justify-between">
+            <div className="p-6 rounded-3xl bg-surface flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-muted uppercase tracking-wider block mb-1">
+                <span className="text-xs font-bold text-muted block mb-1">
                   Global Enrolled Students
                 </span>
-                <p className="text-3xl font-black text-primary">{totalStudents.toLocaleString()}</p>
-                <span className="text-[11px] font-bold text-accent-blue bg-accent-blue-subtle px-2.5 py-0.5 rounded-full mt-2 inline-block">
+                <p className="text-2xl font-bold text-primary">{totalStudents.toLocaleString()}</p>
+                <span className="text-xs font-bold text-heading bg-accent-soft px-2.5 py-0.5 rounded-full mt-2 inline-block">
                   Across all campuses
                 </span>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center font-bold">
+              <div className="w-12 h-12 rounded-2xl bg-ok-soft text-ok flex items-center justify-center font-bold">
                 <Users className="w-6 h-6" />
               </div>
             </div>
 
-            <div className="p-6 rounded-3xl bg-surface border border-border shadow-card flex items-center justify-between">
+            <div className="p-6 rounded-3xl bg-surface flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-muted uppercase tracking-wider block mb-1">
+                <span className="text-xs font-bold text-muted block mb-1">
                   Monthly Platform MRR
                 </span>
-                <p className="text-3xl font-black text-emerald-600">₹{totalMrrInr.toLocaleString('en-IN')}</p>
-                <span className="text-[11px] font-bold text-emerald-600 bg-emerald-500/15 px-2.5 py-0.5 rounded-full mt-2 inline-block">
+                <p className="text-2xl font-bold text-ok">₹{totalMrrInr.toLocaleString('en-IN')}</p>
+                <span className="text-xs font-bold text-ok bg-ok-soft px-2.5 py-0.5 rounded-full mt-2 inline-block">
                   +24% YoY Growth
                 </span>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-600 flex items-center justify-center font-bold">
+              <div className="w-12 h-12 rounded-2xl bg-second-soft text-on-second flex items-center justify-center font-bold">
                 <DollarSign className="w-6 h-6" />
               </div>
             </div>
 
-            <div className="p-6 rounded-3xl bg-surface border border-border shadow-card flex items-center justify-between">
+            <div className="p-6 rounded-3xl bg-surface flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-muted uppercase tracking-wider block mb-1">
+                <span className="text-xs font-bold text-muted block mb-1">
                   Cloud Infrastructure
                 </span>
-                <p className="text-3xl font-black text-primary">99.98%</p>
-                <span className="text-[11px] font-bold text-accent-green bg-accent-green-subtle px-2.5 py-0.5 rounded-full mt-2 inline-block flex items-center gap-1">
+                <p className="text-2xl font-bold text-primary">99.98%</p>
+                <span className="text-xs font-bold text-ok bg-ok-soft px-2.5 py-0.5 rounded-full mt-2 inline-block flex items-center gap-1">
                   <Activity className="w-3 h-3" />
                   <span>All Clusters Online</span>
                 </span>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-purple-500/15 text-purple-600 flex items-center justify-center font-bold">
+              <div className="w-12 h-12 rounded-2xl bg-second-soft text-on-second flex items-center justify-center font-bold">
                 <Server className="w-6 h-6" />
               </div>
             </div>
@@ -319,8 +305,8 @@ export const SuperAdminPage: React.FC = () => {
           {/* Platform Performance & Tenant Tiers */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Subscription Distribution */}
-            <div className="p-6 rounded-3xl bg-surface border border-border shadow-card space-y-4">
-              <h3 className="font-extrabold text-primary text-base flex items-center justify-between">
+            <div className="p-6 rounded-3xl bg-surface space-y-4">
+              <h3 className="font-bold text-primary text-base flex items-center justify-between">
                 <span>Tenant Plan Distribution</span>
                 <span className="text-xs text-muted font-bold">SaaS Breakdown</span>
               </h3>
@@ -328,37 +314,37 @@ export const SuperAdminPage: React.FC = () => {
               <div className="space-y-4 pt-2">
                 <div>
                   <div className="flex justify-between text-xs font-bold mb-1">
-                    <span className="text-purple-600">Enterprise Multi-Campus</span>
+                    <span className="text-on-second">Enterprise Multi-Campus</span>
                     <span className="text-primary">
                       {schools.filter((s) => s.subscriptions?.[0]?.plan === 'ENTERPRISE').length} Schools (25%)
                     </span>
                   </div>
                   <div className="w-full h-2.5 rounded-full bg-surface-raised overflow-hidden">
-                    <div className="h-full bg-purple-500 rounded-full" style={{ width: '25%' }} />
+                    <div className="h-full bg-second rounded-full" style={{ width: '25%' }} />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-xs font-bold mb-1">
-                    <span className="text-accent-blue">Professional Academy</span>
+                    <span className="text-link">Professional Academy</span>
                     <span className="text-primary">
                       {schools.filter((s) => s.subscriptions?.[0]?.plan === 'PRO').length} Schools (50%)
                     </span>
                   </div>
                   <div className="w-full h-2.5 rounded-full bg-surface-raised overflow-hidden">
-                    <div className="h-full bg-accent-blue rounded-full" style={{ width: '50%' }} />
+                    <div className="h-full bg-accent rounded-full" style={{ width: '50%' }} />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-xs font-bold mb-1">
-                    <span className="text-amber-600">Basic Starter / Trials</span>
+                    <span className="text-on-second">Basic Starter / Trials</span>
                     <span className="text-primary">
                       {schools.filter((s) => !s.subscriptions?.[0] || s.subscriptions?.[0]?.plan === 'BASIC').length} Schools (25%)
                     </span>
                   </div>
                   <div className="w-full h-2.5 rounded-full bg-surface-raised overflow-hidden">
-                    <div className="h-full bg-amber-500 rounded-full" style={{ width: '25%' }} />
+                    <div className="h-full bg-second rounded-full" style={{ width: '25%' }} />
                   </div>
                 </div>
               </div>
@@ -366,7 +352,7 @@ export const SuperAdminPage: React.FC = () => {
               <div className="pt-4 border-t border-border mt-4">
                 <button
                   onClick={() => handleTabChange('subscriptions')}
-                  className="w-full py-2.5 rounded-xl bg-surface-raised text-primary text-xs font-bold hover:bg-slate-200 transition-all flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 rounded-xl bg-surface-raised text-primary text-xs font-bold hover:bg-border transition flex items-center justify-center gap-1.5"
                 >
                   <span>Manage SaaS Tiers & Pricing</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -375,15 +361,15 @@ export const SuperAdminPage: React.FC = () => {
             </div>
 
             {/* Recent School Registrations List */}
-            <div className="lg:col-span-2 p-6 rounded-3xl bg-surface border border-border shadow-card space-y-4">
+            <div className="lg:col-span-2 p-6 rounded-3xl bg-surface space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-extrabold text-primary text-base">Recent School Registrations</h3>
+                  <h3 className="font-bold text-primary text-base">Recent School Registrations</h3>
                   <p className="text-xs text-secondary">Newly onboarded educational tenants across India</p>
                 </div>
                 <button
                   onClick={() => handleTabChange('schools')}
-                  className="text-xs font-bold text-accent-blue hover:underline"
+                  className="text-xs font-bold text-link hover:underline"
                 >
                   View All ({schools.length})
                 </button>
@@ -393,26 +379,26 @@ export const SuperAdminPage: React.FC = () => {
                 {schools.slice(0, 4).map((s) => (
                   <div key={s.id} className="py-3.5 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-accent-blue-subtle text-accent-blue flex items-center justify-center font-extrabold shrink-0">
+                      <div className="w-10 h-10 rounded-2xl bg-accent-soft text-heading flex items-center justify-center font-bold shrink-0">
                         <Building2 className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-extrabold text-primary">{s.name}</p>
+                        <p className="text-sm font-bold text-primary">{s.name}</p>
                         <p className="text-xs text-muted">
-                          Code: <span className="font-mono">{s.code}</span> • {s.email}
+                          Code: <span className="">{s.code}</span> • {s.email}
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-accent-blue-subtle text-accent-blue">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-accent-soft text-heading">
                         {s.subscriptions?.[0]?.plan || 'BASIC'}
                       </span>
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                        className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                           s.status === 'ACTIVE'
-                            ? 'bg-emerald-500/15 text-emerald-600'
-                            : 'bg-amber-500/15 text-amber-600'
+                            ? 'bg-ok-soft text-ok'
+                            : 'bg-second-soft text-on-second'
                         }`}
                       >
                         {s.status}
@@ -432,7 +418,7 @@ export const SuperAdminPage: React.FC = () => {
       {activeTab === 'schools' && (
         <div className="space-y-6">
           {/* Search & Filter Toolbar */}
-          <div className="bg-surface rounded-3xl p-6 border border-border shadow-card flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="bg-surface rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -440,7 +426,7 @@ export const SuperAdminPage: React.FC = () => {
                 placeholder="Search by school name, code, email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-surface-raised border border-border rounded-2xl text-xs font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue/20"
+                className="w-full pl-10 pr-4 py-2.5 bg-surface-raised border border-border rounded-2xl text-xs font-semibold text-primary"
               />
             </div>
 
@@ -469,7 +455,7 @@ export const SuperAdminPage: React.FC = () => {
 
               <button
                 onClick={() => setShowProvisionModal(true)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent-blue text-white font-bold text-xs shadow-md hover:bg-brand-sky-dark transition-all shrink-0"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-on-accent font-bold text-xs hover:brightness-95 transition shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Onboard School</span>
@@ -478,10 +464,10 @@ export const SuperAdminPage: React.FC = () => {
           </div>
 
           {/* Tenants Table */}
-          <div className="bg-surface rounded-3xl border border-border shadow-card overflow-hidden">
+          <div className="bg-surface rounded-3xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-surface-raised/70 border-b border-border text-[11px] font-bold text-muted uppercase tracking-wider">
+                <thead className="bg-surface-raised/70 border-b border-border text-xs font-bold text-muted">
                   <tr>
                     <th className="py-4 px-6">School Tenant</th>
                     <th className="py-4 px-6">Code & City</th>
@@ -501,28 +487,28 @@ export const SuperAdminPage: React.FC = () => {
                       <tr key={s.id} className="hover:bg-surface-raised/50 transition-colors">
                         <td className="py-4 px-6">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-2xl bg-accent-blue-subtle text-accent-blue font-black flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 rounded-2xl bg-accent-soft text-heading font-bold flex items-center justify-center shrink-0">
                               <Building2 className="w-5 h-5" />
                             </div>
                             <div>
-                              <p className="font-extrabold text-primary text-sm">{s.name}</p>
-                              <p className="text-[11px] text-muted">{s.email}</p>
+                              <p className="font-bold text-primary text-sm">{s.name}</p>
+                              <p className="text-xs text-muted">{s.email}</p>
                             </div>
                           </div>
                         </td>
                         <td className="py-4 px-6">
-                          <span className="font-mono font-bold text-primary block">{s.code}</span>
-                          <span className="text-[10px] text-muted">{s.address?.split(',').slice(-1)[0] || 'India'}</span>
+                          <span className="font-bold text-primary block">{s.code}</span>
+                          <span className="text-xs text-muted">{s.address?.split(',').slice(-1)[0] || 'India'}</span>
                         </td>
                         <td className="py-4 px-6">
                           <div className="space-y-1">
-                            <span className="font-extrabold text-primary">
+                            <span className="font-bold text-primary">
                               {studentCount.toLocaleString()} / {s.maxStudents.toLocaleString()}
                             </span>
-                            <div className="w-24 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                            <div className="w-24 h-1.5 rounded-full bg-border overflow-hidden">
                               <div
                                 className={`h-full rounded-full ${
-                                  capacityPct > 85 ? 'bg-amber-500' : 'bg-accent-blue'
+                                  capacityPct > 85 ? 'bg-second' : 'bg-accent'
                                 }`}
                                 style={{ width: `${capacityPct}%` }}
                               />
@@ -531,18 +517,18 @@ export const SuperAdminPage: React.FC = () => {
                         </td>
                         <td className="py-4 px-6 font-bold text-primary">{s._count?.teachers || 0} Faculty</td>
                         <td className="py-4 px-6">
-                          <span className="px-3 py-1 rounded-full text-[10px] font-extrabold bg-purple-500/15 text-purple-600 border border-purple-500/20">
+                          <span className="px-3 py-1 rounded-full text-xs font-bold bg-second-soft text-on-second border border-border">
                             {s.subscriptions?.[0]?.plan || 'BASIC'}
                           </span>
                         </td>
                         <td className="py-4 px-6">
                           <span
-                            className={`px-3 py-1 rounded-full text-[10px] font-extrabold border ${
+                            className={`px-3 py-1 rounded-full text-xs font-bold border ${
                               s.status === 'ACTIVE'
-                                ? 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30'
+                                ? 'bg-ok-soft text-ok border-ok/30'
                                 : s.status === 'SUSPENDED'
-                                ? 'bg-rose-500/15 text-rose-600 border-rose-500/30'
-                                : 'bg-amber-500/15 text-amber-600 border-amber-500/30'
+                                ? 'bg-risk-soft text-risk border-risk/30'
+                                : 'bg-second-soft text-on-second border-border'
                             }`}
                           >
                             {s.status}
@@ -553,10 +539,10 @@ export const SuperAdminPage: React.FC = () => {
                             <button
                               onClick={() => handleToggleStatus(s)}
                               title={s.status === 'ACTIVE' ? 'Suspend School Access' : 'Reactivate School Access'}
-                              className={`px-3 py-1.5 rounded-xl font-bold text-xs transition-all flex items-center gap-1 ${
+                              className={`px-3 py-1.5 rounded-xl font-bold text-xs transition flex items-center gap-1 ${
                                 s.status === 'ACTIVE'
-                                  ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
-                                  : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+                                  ? 'bg-risk-soft text-risk hover:bg-risk-soft border border-risk/30'
+                                  : 'bg-ok-soft text-ok hover:bg-ok-soft border border-ok/30'
                               }`}
                             >
                               {s.status === 'ACTIVE' ? (
@@ -574,7 +560,7 @@ export const SuperAdminPage: React.FC = () => {
 
                             <button
                               onClick={() => setSelectedSchoolDetails(s)}
-                              className="p-1.5 rounded-xl bg-surface-raised hover:bg-slate-200 text-secondary"
+                              className="p-1.5 rounded-xl bg-surface-raised hover:bg-border text-secondary"
                             >
                               <ExternalLink className="w-4 h-4" />
                             </button>
@@ -596,7 +582,7 @@ export const SuperAdminPage: React.FC = () => {
       {activeTab === 'subscriptions' && (
         <div className="space-y-8">
           <div>
-            <h2 className="text-xl font-extrabold text-primary">SaaS Subscription Tiers & Capabilities</h2>
+            <h2 className="text-xl font-bold text-primary">SaaS Subscription Tiers & Capabilities</h2>
             <p className="text-xs text-secondary mt-0.5">
               Available packages for educational institutions with automated billing limits and feature tiers.
             </p>
@@ -607,37 +593,37 @@ export const SuperAdminPage: React.FC = () => {
             {plans.map((p) => (
               <div
                 key={p.id}
-                className={`p-8 rounded-3xl bg-surface border relative flex flex-col justify-between shadow-card ${
+                className={`p-8 rounded-3xl bg-surface relative flex flex-col justify-between ${
                   p.popular
-                    ? 'border-accent-blue ring-2 ring-accent-blue/20 shadow-xl'
+                    ? 'border-link ring-2 ring-link shadow-float'
                     : 'border-border'
                 }`}
               >
                 {p.popular && (
-                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-accent-blue text-white shadow-md">
+                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-bold bg-accent text-on-accent">
                     Most Popular Tier
                   </span>
                 )}
 
                 <div>
-                  <h3 className="text-lg font-black text-primary">{p.name}</h3>
+                  <h3 className="text-lg font-bold text-primary">{p.name}</h3>
                   <p className="text-xs text-secondary mt-1 min-h-[32px]">{p.description}</p>
 
                   <div className="my-6 pb-6 border-b border-border">
-                    <span className="text-4xl font-black text-primary">
+                    <span className="text-2xl font-bold text-primary">
                       ₹{p.id === 'ENTERPRISE' ? '24,500' : p.id === 'PRO' ? '7,500' : '2,500'}
                     </span>
                     <span className="text-xs text-muted font-bold ml-1">/ month</span>
-                    <p className="text-[11px] text-muted mt-1">Billed annually or ₹{(p.monthlyPrice * 85).toLocaleString()}/mo</p>
+                    <p className="text-xs text-muted mt-1">Billed annually or ₹{(p.monthlyPrice * 85).toLocaleString()}/mo</p>
                   </div>
 
                   <div className="space-y-3 mb-6">
-                    <span className="text-[11px] font-bold text-muted uppercase tracking-wider block">
+                    <span className="text-xs font-bold text-muted block">
                       Included Capabilities
                     </span>
                     {p.features.map((feat, idx) => (
                       <div key={idx} className="flex items-start gap-2.5 text-xs text-secondary font-semibold">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-ok shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </div>
                     ))}
@@ -647,7 +633,7 @@ export const SuperAdminPage: React.FC = () => {
                 <div className="pt-6 border-t border-border">
                   <div className="flex items-center justify-between text-xs font-bold text-muted mb-3">
                     <span>Active Campuses</span>
-                    <span className="text-primary font-black">
+                    <span className="text-primary font-bold">
                       {schools.filter((s) => s.subscriptions?.[0]?.plan === p.id).length} Tenants
                     </span>
                   </div>
@@ -655,10 +641,10 @@ export const SuperAdminPage: React.FC = () => {
                     onClick={() => {
                       showToast(`Configuring settings for ${p.name}`);
                     }}
-                    className={`w-full py-2.5 rounded-2xl text-xs font-bold transition-all ${
+                    className={`w-full py-2.5 rounded-2xl text-xs font-bold transition ${
                       p.popular
-                        ? 'bg-accent-blue text-white shadow-md hover:bg-brand-sky-dark'
-                        : 'bg-surface-raised text-primary hover:bg-slate-200'
+                        ? 'bg-accent text-on-accent hover:brightness-95'
+                        : 'bg-surface-raised text-primary hover:bg-border'
                     }`}
                   >
                     Configure Plan Parameters
@@ -669,14 +655,14 @@ export const SuperAdminPage: React.FC = () => {
           </div>
 
           {/* Active Subscriptions Ledger */}
-          <div className="bg-surface rounded-3xl p-6 sm:p-8 border border-border shadow-card space-y-4">
-            <h3 className="font-extrabold text-primary text-base">Active Tenant Subscriptions Ledger</h3>
+          <div className="bg-surface rounded-3xl p-6 sm:p-8 space-y-4">
+            <h3 className="font-bold text-primary text-base">Active Tenant Subscriptions Ledger</h3>
             <p className="text-xs text-secondary">Billing renewals, cycle tracking, and revenue contributions</p>
 
             <div className="overflow-x-auto pt-2">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-border text-muted uppercase text-[10px] font-bold tracking-wider">
+                  <tr className="border-b border-border text-muted text-xs font-bold">
                     <th className="pb-3 px-4">School Tenant</th>
                     <th className="pb-3 px-4">Active Plan</th>
                     <th className="pb-3 px-4">Billing Cycle</th>
@@ -692,14 +678,14 @@ export const SuperAdminPage: React.FC = () => {
 
                     return (
                       <tr key={s.id} className="hover:bg-surface-raised/40 transition-colors">
-                        <td className="py-3 px-4 font-extrabold text-primary">{s.name}</td>
+                        <td className="py-3 px-4 font-bold text-primary">{s.name}</td>
                         <td className="py-3 px-4">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-accent-blue-subtle text-accent-blue">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-soft text-heading">
                             {plan}
                           </span>
                         </td>
                         <td className="py-3 px-4 text-secondary">Annual Contract</td>
-                        <td className="py-3 px-4 font-bold text-emerald-600">{amount}</td>
+                        <td className="py-3 px-4 font-bold text-ok">{amount}</td>
                         <td className="py-3 px-4 text-muted">
                           {new Date(s.subscriptions?.[0]?.currentPeriodEnd || '2026-12-31').toLocaleDateString('en-IN', {
                             day: 'numeric',
@@ -708,7 +694,7 @@ export const SuperAdminPage: React.FC = () => {
                           })}
                         </td>
                         <td className="py-3 px-4 text-right">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-ok-soft text-ok">
                             AUTO-RENEW ENABLED
                           </span>
                         </td>
@@ -726,15 +712,15 @@ export const SuperAdminPage: React.FC = () => {
       {/* MODAL: PROVISION NEW SCHOOL TENANT                                       */}
       {/* ========================================================================= */}
       {showProvisionModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-backdrop">
           <motion.div
             initial={{ scale: 0.98, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-xl bg-surface rounded-3xl p-6 sm:p-8 border border-border shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-xl bg-surface rounded-3xl p-6 sm:p-8 shadow-float space-y-6 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between pb-4 border-b border-border">
               <div>
-                <h3 className="text-lg font-extrabold text-primary">Provision New School Tenant</h3>
+                <h3 className="text-lg font-bold text-primary">Provision New School Tenant</h3>
                 <p className="text-xs text-secondary">Create school database isolation, domain code, and admin credentials</p>
               </div>
               <button
@@ -779,7 +765,7 @@ export const SuperAdminPage: React.FC = () => {
               className="space-y-4 text-xs"
             >
               <div>
-                <h4 className="font-extrabold text-primary text-xs uppercase tracking-wider mb-2">
+                <h4 className="font-bold text-primary text-xs mb-2">
                   1. Institutional Information
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
@@ -798,7 +784,7 @@ export const SuperAdminPage: React.FC = () => {
                       name="code"
                       required
                       placeholder="e.g. MCS-DELHI"
-                      className="w-full px-3 py-2 bg-surface-raised border border-border rounded-xl font-mono uppercase font-bold text-primary"
+                      className="w-full px-3 py-2 bg-surface-raised border border-border rounded-xl font-bold text-primary"
                     />
                   </div>
                 </div>
@@ -835,7 +821,7 @@ export const SuperAdminPage: React.FC = () => {
               </div>
 
               <div className="pt-2 border-t border-border">
-                <h4 className="font-extrabold text-primary text-xs uppercase tracking-wider mb-2">
+                <h4 className="font-bold text-primary text-xs mb-2">
                   2. Plan & Capacity Allocation
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
@@ -863,7 +849,7 @@ export const SuperAdminPage: React.FC = () => {
               </div>
 
               <div className="pt-2 border-t border-border">
-                <h4 className="font-extrabold text-primary text-xs uppercase tracking-wider mb-2">
+                <h4 className="font-bold text-primary text-xs mb-2">
                   3. Primary School Admin Credentials
                 </h4>
                 <div className="grid grid-cols-3 gap-3">
@@ -893,7 +879,7 @@ export const SuperAdminPage: React.FC = () => {
                       name="adminPassword"
                       required
                       defaultValue="Admin@12345"
-                      className="w-full px-3 py-2 bg-surface-raised border border-border rounded-xl font-mono text-primary"
+                      className="w-full px-3 py-2 bg-surface-raised border border-border rounded-xl text-primary"
                     />
                   </div>
                 </div>
@@ -909,7 +895,7 @@ export const SuperAdminPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 rounded-xl bg-accent-blue text-white font-bold shadow-md hover:bg-brand-sky-dark transition-all"
+                  className="px-6 py-2 rounded-lg bg-accent text-on-accent font-bold hover:brightness-95 transition"
                 >
                   Onboard & Provision School
                 </button>
@@ -923,20 +909,20 @@ export const SuperAdminPage: React.FC = () => {
       {/* DRAWER / DETAILS MODAL FOR A SCHOOL                                      */}
       {/* ========================================================================= */}
       {selectedSchoolDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-backdrop">
           <motion.div
             initial={{ scale: 0.98, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-lg bg-surface rounded-3xl p-6 sm:p-8 border border-border shadow-2xl space-y-6"
+            className="w-full max-w-lg bg-surface rounded-3xl p-6 sm:p-8 shadow-float space-y-6"
           >
             <div className="flex items-center justify-between pb-4 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-accent-blue-subtle text-accent-blue flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-2xl bg-accent-soft text-heading flex items-center justify-center font-bold">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-primary">{selectedSchoolDetails.name}</h3>
-                  <p className="text-xs text-muted font-mono">{selectedSchoolDetails.code}</p>
+                  <h3 className="text-base font-bold text-primary">{selectedSchoolDetails.name}</h3>
+                  <p className="text-xs text-muted">{selectedSchoolDetails.code}</p>
                 </div>
               </div>
               <button
@@ -950,44 +936,44 @@ export const SuperAdminPage: React.FC = () => {
             <div className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-surface-raised">
                 <div>
-                  <span className="text-muted block text-[10px] uppercase font-bold">Official Email</span>
+                  <span className="text-muted block text-xs font-bold">Official Email</span>
                   <span className="font-semibold text-primary">{selectedSchoolDetails.email}</span>
                 </div>
                 <div>
-                  <span className="text-muted block text-[10px] uppercase font-bold">Phone</span>
+                  <span className="text-muted block text-xs font-bold">Phone</span>
                   <span className="font-semibold text-primary">{selectedSchoolDetails.phone || 'N/A'}</span>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-muted block text-[10px] uppercase font-bold">Campus Address</span>
+                  <span className="text-muted block text-xs font-bold">Campus Address</span>
                   <span className="font-semibold text-primary">{selectedSchoolDetails.address || 'India'}</span>
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="p-3 rounded-2xl bg-surface border border-border">
-                  <span className="text-muted block text-[10px] uppercase font-bold">Students</span>
-                  <span className="text-lg font-black text-primary">
+                  <span className="text-muted block text-xs font-bold">Students</span>
+                  <span className="text-lg font-bold text-primary">
                     {selectedSchoolDetails._count?.students || 0}
                   </span>
                 </div>
                 <div className="p-3 rounded-2xl bg-surface border border-border">
-                  <span className="text-muted block text-[10px] uppercase font-bold">Teachers</span>
-                  <span className="text-lg font-black text-primary">
+                  <span className="text-muted block text-xs font-bold">Teachers</span>
+                  <span className="text-lg font-bold text-primary">
                     {selectedSchoolDetails._count?.teachers || 0}
                   </span>
                 </div>
                 <div className="p-3 rounded-2xl bg-surface border border-border">
-                  <span className="text-muted block text-[10px] uppercase font-bold">Capacity Cap</span>
-                  <span className="text-lg font-black text-primary">{selectedSchoolDetails.maxStudents}</span>
+                  <span className="text-muted block text-xs font-bold">Capacity Cap</span>
+                  <span className="text-lg font-bold text-primary">{selectedSchoolDetails.maxStudents}</span>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-700">
+              <div className="p-4 rounded-2xl bg-second-soft border border-border text-on-second">
                 <div className="flex items-center justify-between font-bold">
                   <span>Current SaaS Tier</span>
-                  <span className="uppercase">{selectedSchoolDetails.subscriptions?.[0]?.plan || 'BASIC'}</span>
+                  <span className="">{selectedSchoolDetails.subscriptions?.[0]?.plan || 'BASIC'}</span>
                 </div>
-                <p className="text-[11px] text-purple-600/80 mt-1">
+                <p className="text-xs text-on-second mt-1">
                   Database isolation active. Tenant renewal scheduled for{' '}
                   {new Date(
                     selectedSchoolDetails.subscriptions?.[0]?.currentPeriodEnd || '2026-12-31'
@@ -999,7 +985,7 @@ export const SuperAdminPage: React.FC = () => {
             <div className="pt-2 flex items-center justify-end">
               <button
                 onClick={() => setSelectedSchoolDetails(null)}
-                className="px-5 py-2 rounded-xl bg-accent-blue text-white font-bold text-xs"
+                className="px-5 py-2 rounded-lg bg-accent text-on-accent font-bold text-xs"
               >
                 Close Details
               </button>
@@ -1010,3 +996,5 @@ export const SuperAdminPage: React.FC = () => {
     </div>
   );
 };
+
+export default SuperAdminPage;

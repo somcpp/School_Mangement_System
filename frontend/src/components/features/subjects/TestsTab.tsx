@@ -80,37 +80,37 @@ export const TestsTab: React.FC<TestsTabProps> = ({ subject, classId, studentId 
   return (
     <div className="space-y-6">
       {loadFailed && (
-        <div className="p-4 rounded-2xl bg-accent-rose-subtle border border-border text-accent-rose text-xs font-bold">
+        <div className="p-4 rounded-2xl bg-risk-soft border border-border text-risk text-xs font-bold">
           Some exam schedules could not be loaded. Please refresh to try again.
         </div>
       )}
 
       <section className="space-y-3">
-        <h3 className="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2 px-1">
-          <Calendar className="w-4 h-4 text-accent-blue" />
+        <h3 className="text-sm font-bold text-primary flex items-center gap-2 px-1">
+          <Calendar className="w-4 h-4 text-link" />
           <span>Upcoming Scheduled Assessments ({upcoming.length})</span>
         </h3>
         {upcoming.length === 0 ? (
-          <div className="p-8 rounded-3xl bg-surface border border-border text-center text-xs text-muted">
+          <div className="p-8 rounded-3xl bg-surface text-center text-xs text-muted">
             No upcoming exams are scheduled for {subject.name}.
           </div>
         ) : (
           upcoming.map((t) => (
             <div
               key={t.key}
-              className="p-6 rounded-3xl bg-surface border-2 border-accent-blue/20 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="p-6 rounded-3xl bg-surface border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 flex-wrap">
                   {t.term && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-accent-blue-subtle text-accent-blue uppercase">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-soft text-heading">
                       {t.term}
                     </span>
                   )}
                   <span className="text-xs text-muted">{formatDate(t.date)}</span>
                 </div>
                 <h4 className="text-base font-bold text-primary">{t.examName}</h4>
-                <div className="flex items-center gap-3 text-[11px] text-muted">
+                <div className="flex items-center gap-3 text-xs text-muted">
                   {t.time && (
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3" /> {t.time}
@@ -123,7 +123,7 @@ export const TestsTab: React.FC<TestsTabProps> = ({ subject, classId, studentId 
                   )}
                 </div>
               </div>
-              <span className="px-4 py-2 rounded-2xl bg-surface-raised font-extrabold text-primary text-sm shrink-0">
+              <span className="px-4 py-2 rounded-2xl bg-surface-raised font-bold text-primary text-sm shrink-0">
                 Max Marks: {t.maxMarks}
               </span>
             </div>
@@ -132,21 +132,21 @@ export const TestsTab: React.FC<TestsTabProps> = ({ subject, classId, studentId 
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2 px-1">
-          <Award className="w-4 h-4 text-accent-green" />
+        <h3 className="text-sm font-bold text-primary flex items-center gap-2 px-1">
+          <Award className="w-4 h-4 text-ok" />
           <span>Past Assessments &amp; Scores ({past.length})</span>
         </h3>
         {past.length === 0 ? (
-          <div className="p-8 rounded-3xl bg-surface border border-border text-center text-xs text-muted">
+          <div className="p-8 rounded-3xl bg-surface text-center text-xs text-muted">
             No past assessments for {subject.name} yet.
           </div>
         ) : (
-          <div className="bg-surface rounded-3xl border border-border shadow-card divide-y divide-border">
+          <div className="bg-surface rounded-3xl divide-y divide-border">
             {past.map((t) => (
               <div key={t.key} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h4 className="text-sm font-bold text-primary">{t.examName}</h4>
-                  <span className="text-[11px] text-muted">
+                  <span className="text-xs text-muted">
                     {formatDate(t.date)}
                     {t.term ? ` • ${t.term}` : ''}
                   </span>
@@ -154,18 +154,18 @@ export const TestsTab: React.FC<TestsTabProps> = ({ subject, classId, studentId 
                 {t.result ? (
                   <div className="flex items-center gap-3">
                     <span
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold ${
-                        t.result.passed ? 'bg-accent-green-subtle text-accent-green' : 'bg-accent-rose-subtle text-accent-rose'
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                        t.result.passed ? 'bg-ok-soft text-ok' : 'bg-risk-soft text-risk'
                       }`}
                     >
                       Grade {t.result.grade || '—'}
                     </span>
                     <div className="text-right">
-                      <span className="text-base font-extrabold text-primary block">
+                      <span className="text-base font-bold text-primary block">
                         {t.result.marksObtained} / {t.maxMarks}
                       </span>
                       {t.maxMarks > 0 && (
-                        <span className="text-[10px] text-muted">
+                        <span className="text-xs text-muted">
                           {Math.round((t.result.marksObtained / t.maxMarks) * 100)}%
                         </span>
                       )}

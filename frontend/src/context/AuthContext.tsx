@@ -3,8 +3,10 @@
  * @description Global Authentication & Tenant State Context for React.
  */
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import { SESSION_ENDED, session } from '../lib/session';
 
 export type UserRole = 'SUPER_ADMIN' | 'SCHOOL_ADMIN' | 'TEACHER' | 'STUDENT' | 'PARENT';
 
@@ -23,112 +25,137 @@ export interface AuthUser {
   role: UserRole;
   avatarUrl?: string | null;
   school?: UserSchool | null;
-  studentProfile?: any | null;
-  teacherProfile?: any | null;
+  studentProfile?: {
+    id: string;
+    admissionNo: string;
+    enrollments?: {
+      classId: string;
+      sectionId: string;
+      rollNumber?: string | null;
+      class: { id: string; name: string };
+      section: { id: string; name: string };
+      academicYear?: { id: string; name: string } | null;
+    }[];
+  } | null;
+  teacherProfile?: { id: string; employeeId: string; designation?: string | null } | null;
+}
+
+export interface RegisterSchoolInput {
+  schoolName: string;
+  schoolCode: string;
+  schoolEmail: string;
+  schoolPhone?: string;
+  schoolAddress?: string;
+  adminName: string;
+  adminEmail: string;
+  adminPassword: string;
+  plan: 'BASIC' | 'PRO' | 'ENTERPRISE';
+  billingCycle: 'MONTHLY' | 'ANNUALLY';
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  razorpaySignature?: string;
 }
 
 interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
+  /** True when the session ran out, so the sign-in page can say why they are there. */
+  sessionEnded: boolean;
   login: (email: string, password: string) => Promise<AuthUser>;
-  registerSchool: (payload: any) => Promise<AuthUser>;
+  registerSchool: (payload: RegisterSchoolInput) => Promise<AuthUser>;
   logout: () => Promise<void>;
-  setUser: React.Dispatch<React.SetStateAction<AuthUser | null>>;
+  /** Updates the name or photo shown in the app after the server has saved it. */
+  updateUser: (change: Partial<AuthUser>) => void;
 }
+
+const toUser = (profile: AuthUser): AuthUser => ({
+  id: profile.id,
+  name: profile.name,
+  email: profile.email,
+  role: profile.role,
+  avatarUrl: profile.avatarUrl,
+  school: profile.school,
+  studentProfile: profile.studentProfile,
+  teacherProfile: profile.teacherProfile,
+});
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<AuthUser | null>(() => {
-    const saved = localStorage.getItem('schoolhub_user');
-    return saved ? JSON.parse(saved) : null;
-  });
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const [user, setUser] = useState<AuthUser | null>(() => session.readUser<AuthUser>());
+  // Nobody signed in last time means there is nothing to check
+  const [loading, setLoading] = useState(() => session.readUser() !== null);
+  const [sessionEnded, setSessionEnded] = useState(false);
 
-  // Check current session on initial load
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const res = await api.get('/auth/me');
-        if (res.data?.data) {
-          const profile = res.data.data;
-          const authUser: AuthUser = {
-            id: profile.id,
-            name: profile.name,
-            email: profile.email,
-            role: profile.role,
-            avatarUrl: profile.avatarUrl,
-            school: profile.school,
-            studentProfile: profile.studentProfile,
-            teacherProfile: profile.teacherProfile,
-          };
-          setUser(authUser);
-          localStorage.setItem('schoolhub_user', JSON.stringify(authUser));
-        }
-      } catch {
-        setUser(null);
-        localStorage.removeItem('schoolhub_user');
-        localStorage.removeItem('schoolhub_token');
-      } finally {
-        setLoading(false);
-      }
-    };
+  /** Everything one person loaded is gone before the next person signs in. */
+  const forget = useCallback(() => {
+    session.clear();
+    queryClient.clear();
+    setUser(null);
+  }, [queryClient]);
 
-    checkAuth();
+  const remember = useCallback((next: AuthUser) => {
+    session.saveUser(next);
+    setUser(next);
+    setSessionEnded(false);
   }, []);
+
+  useEffect(() => {
+    const onEnded = () => {
+      forget();
+      setSessionEnded(true);
+    };
+    window.addEventListener(SESSION_ENDED, onEnded);
+    return () => window.removeEventListener(SESSION_ENDED, onEnded);
+  }, [forget]);
+
+  // Check who is signed in when the app opens
+  useEffect(() => {
+    if (!session.readUser()) return;
+    api
+      .get('/auth/me')
+      .then((res) => remember(toUser(res.data.data)))
+      .catch(() => {
+        // A refused session is handled by SESSION_ENDED. With no connection, keep the saved person
+        // and let each screen show its own error.
+      })
+      .finally(() => setLoading(false));
+  }, [remember]);
 
   const login = async (email: string, password: string): Promise<AuthUser> => {
     const res = await api.post('/auth/login', { email, password });
-    const { user: loginUser, accessToken } = res.data.data;
-    if (accessToken) {
-      localStorage.setItem('schoolhub_token', accessToken);
-    }
-    // The login payload omits role profiles (student enrollment, teacher id) that
-    // pages like Timetable/Attendance rely on — hydrate them from /auth/me.
-    let loggedInUser: AuthUser = loginUser;
-    try {
-      const me = await api.get('/auth/me');
-      const profile = me.data?.data;
-      if (profile) {
-        loggedInUser = {
-          ...loginUser,
-          studentProfile: profile.studentProfile,
-          teacherProfile: profile.teacherProfile,
-        };
-      }
-    } catch {
-      // Non-fatal: the profile is fetched again on next app load
-    }
-    localStorage.setItem('schoolhub_user', JSON.stringify(loggedInUser));
-    setUser(loggedInUser);
-    return loggedInUser;
+    const { user: signedIn, accessToken } = res.data.data;
+    queryClient.clear();
+    session.token = accessToken;
+    // The sign-in answer has no class or staff details; /auth/me does
+    const me = await api.get('/auth/me').catch(() => null);
+    const next = me ? toUser(me.data.data) : (signedIn as AuthUser);
+    remember(next);
+    return next;
   };
 
-  const registerSchool = async (payload: any): Promise<AuthUser> => {
+  const registerSchool = async (payload: RegisterSchoolInput): Promise<AuthUser> => {
     const res = await api.post('/auth/register-school', payload);
-    const { user: registeredUser, accessToken } = res.data.data;
-    if (accessToken) {
-      localStorage.setItem('schoolhub_token', accessToken);
-    }
-    localStorage.setItem('schoolhub_user', JSON.stringify(registeredUser));
-    setUser(registeredUser);
-    return registeredUser;
+    const { user: registered, accessToken } = res.data.data;
+    queryClient.clear();
+    session.token = accessToken;
+    remember(registered);
+    return registered;
   };
 
   const logout = async () => {
-    try {
-      await api.post('/auth/logout');
-    } catch {
-      // Ignore logout failure
-    } finally {
-      setUser(null);
-      localStorage.removeItem('schoolhub_user');
-      localStorage.removeItem('schoolhub_token');
-    }
+    await api.post('/auth/logout').catch(() => undefined);
+    forget();
+    setSessionEnded(false);
+  };
+
+  const updateUser = (change: Partial<AuthUser>) => {
+    if (user) remember({ ...user, ...change });
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, registerSchool, logout, setUser }}>
+    <AuthContext.Provider value={{ user, loading, sessionEnded, login, registerSchool, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

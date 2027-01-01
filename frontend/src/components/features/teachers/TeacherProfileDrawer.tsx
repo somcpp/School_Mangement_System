@@ -21,13 +21,13 @@ export const TeacherProfileDrawer: React.FC<TeacherProfileDrawerProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-end">
+      <div className="fixed inset-0 z-50 bg-backdrop flex items-center justify-end">
         <motion.div
           initial={{ x: '100%' }}
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-md h-full bg-surface shadow-2xl p-6 sm:p-8 flex flex-col justify-between overflow-y-auto border-l border-border"
+          className="w-full max-w-md h-full bg-surface shadow-float p-6 sm:p-8 flex flex-col justify-between overflow-y-auto border-l border-border"
         >
           <div>
             <div className="flex items-center justify-between pb-6 border-b border-border">
@@ -47,17 +47,17 @@ export const TeacherProfileDrawer: React.FC<TeacherProfileDrawerProps> = ({
             <img
               src={teacher.avatarUrl}
               alt={teacher.name}
-              className="w-16 h-16 rounded-2xl object-cover border-2 border-brand-sky-light shadow-sm"
+              className="w-16 h-16 rounded-2xl object-cover border-2 border-border"
             />
           ) : (
-            <div className="w-16 h-16 rounded-2xl bg-accent-blue-subtle text-accent-blue flex items-center justify-center text-lg font-extrabold shrink-0" aria-hidden="true">
+            <div className="w-16 h-16 rounded-2xl bg-accent-soft text-heading flex items-center justify-center text-lg font-bold shrink-0" aria-hidden="true">
               {teacher.name.charAt(0)}
             </div>
           )}
               <div>
                 <h4 className="text-base font-bold text-primary">{teacher.name}</h4>
-                <p className="text-xs text-accent-blue font-semibold">{teacher.designation}</p>
-                <span className="font-mono text-xs font-bold text-muted">{teacher.employeeId}</span>
+                <p className="text-xs text-link font-semibold">{teacher.designation}</p>
+                <span className="text-xs font-bold text-muted">{teacher.employeeId}</span>
               </div>
             </div>
 
@@ -84,7 +84,7 @@ export const TeacherProfileDrawer: React.FC<TeacherProfileDrawerProps> = ({
                   {teacher.subjects.map((s, idx) => (
                     <span
                       key={idx}
-                      className="px-2.5 py-0.5 rounded-lg bg-surface border border-border font-bold text-secondary text-[11px]"
+                      className="px-2.5 py-0.5 rounded-lg bg-surface border border-border font-bold text-secondary text-xs"
                     >
                       {s}
                     </span>
@@ -98,7 +98,7 @@ export const TeacherProfileDrawer: React.FC<TeacherProfileDrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-full py-2.5 rounded-full bg-surface-raised text-secondary text-xs font-bold hover:bg-surface-raised/80 transition-all cursor-pointer"
+              className="w-full py-2.5 rounded-full bg-surface-raised text-secondary text-xs font-bold hover:bg-surface-raised/80 transition cursor-pointer"
             >
               Close Drawer
             </button>

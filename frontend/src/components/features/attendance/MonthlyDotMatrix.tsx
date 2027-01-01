@@ -20,7 +20,7 @@ export const MonthlyDotMatrix: React.FC<MonthlyDotMatrixProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`bg-surface rounded-3xl border border-border shadow-card overflow-hidden ${className}`}>
+    <div className={`bg-surface rounded-3xl overflow-hidden ${className}`}>
       <div className="p-6 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h3 className="font-bold text-primary text-base">Monthly Attendance Matrix</h3>
@@ -28,20 +28,20 @@ export const MonthlyDotMatrix: React.FC<MonthlyDotMatrixProps> = ({
         </div>
         <div className="flex items-center gap-4 text-xs font-semibold text-secondary">
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-accent-blue"></span> Present
+            <span className="w-3 h-3 rounded-full bg-accent"></span> Present
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-accent-rose"></span> Absent
+            <span className="w-3 h-3 rounded-full bg-risk"></span> Absent
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-slate-300"></span> Weekend / Holiday
+            <span className="w-3 h-3 rounded-full bg-border-dark"></span> Weekend / Holiday
           </span>
         </div>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-center text-xs">
-          <thead className="bg-surface-raised/70 border-b border-border text-[11px] font-bold text-muted uppercase tracking-wider">
+          <thead className="bg-surface-raised/70 border-b border-border text-xs font-bold text-muted">
             <tr>
               <th className="py-4 px-6 text-left">Student Name</th>
               {matrixDays.map((d) => (
@@ -55,7 +55,7 @@ export const MonthlyDotMatrix: React.FC<MonthlyDotMatrixProps> = ({
             {roster.map((student, idx) => (
               <tr key={student.id} className="hover:bg-surface-raised/60 transition-colors">
                 <td className="py-3 px-6 text-left font-bold text-primary flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-full bg-surface-raised text-secondary flex items-center justify-center text-[10px] font-bold">
+                  <div className="w-7 h-7 rounded-full bg-surface-raised text-secondary flex items-center justify-center text-xs font-bold">
                     {student.name.charAt(0)}
                   </div>
                   <span>{student.name}</span>
@@ -69,9 +69,9 @@ export const MonthlyDotMatrix: React.FC<MonthlyDotMatrixProps> = ({
                       {isOff ? (
                         <span className="text-muted font-bold">-</span>
                       ) : isAbsent ? (
-                        <span className="w-3.5 h-3.5 rounded-full bg-accent-rose inline-block shadow-sm"></span>
+                        <span className="w-3.5 h-3.5 rounded-full bg-risk inline-block"></span>
                       ) : (
-                        <span className="w-3.5 h-3.5 rounded-full bg-accent-blue inline-block shadow-sm"></span>
+                        <span className="w-3.5 h-3.5 rounded-full bg-accent inline-block"></span>
                       )}
                     </td>
                   );

@@ -28,12 +28,12 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ subjects = [], isL
       : defaultSubjectNames.map((name) => ({ name, code: 'Core Credit' }));
 
   return (
-    <div className="bg-surface rounded-3xl p-6 border border-border shadow-card">
+    <div className="bg-surface rounded-3xl p-6">
       <h3 className="text-lg font-bold text-primary mb-4">Core Academic Subjects</h3>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {displaySubjects.map((s, i) => (
           <div key={i} className="p-4 rounded-2xl bg-surface-raised border border-border flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-accent-blue-subtle text-accent-blue flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-accent-soft text-heading flex items-center justify-center font-bold">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>

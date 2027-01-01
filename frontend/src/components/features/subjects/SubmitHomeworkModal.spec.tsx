@@ -17,7 +17,6 @@ vi.mock('../../../hooks', () => ({
 vi.mock('../../../services/upload.service', () => ({
   uploadService: { uploadFile: vi.fn(), deleteFile: vi.fn(), getFileUrl: (u: string) => u },
 }));
-vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 
 const item: HomeworkItem = {
   id: 'asg-1',

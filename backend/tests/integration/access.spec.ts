@@ -65,6 +65,24 @@ describe('each role stays inside its own area', () => {
   });
 });
 
+describe('finding a student', () => {
+  const find = async (who: TestSchool['admin'], search: string) =>
+    (await who.api.get('/students').query({ search })).body.data.map((s: { id: string }) => s.id);
+
+  it('matches a full name, a part of one, or an admission number', async () => {
+    const { firstName, lastName, admissionNo } = await prisma.student.findUniqueOrThrow({ where: { id: school.asha.id } });
+    for (const words of [`${firstName} ${lastName}`, `${lastName} ${firstName}`, firstName.slice(0, 3).toUpperCase(), admissionNo]) {
+      expect([words, await find(school.admin, words)]).toEqual([words, expect.arrayContaining([school.asha.id])]);
+    }
+    expect(await find(school.admin, `${firstName} nobody`)).toEqual([]);
+  });
+
+  it('a teacher finds only students they teach', async () => {
+    expect(await find(school.teacher, 'asha')).toEqual([school.asha.id]);
+    expect(await find(school.teacher, 'ravi')).toEqual([]);
+  });
+});
+
 describe('two schools', () => {
   it('an admin sees only their own people and bills', async () => {
     await Promise.all([createInvoice(school, school.asha.id), createInvoice(other, other.asha.id)]);

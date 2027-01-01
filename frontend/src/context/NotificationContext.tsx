@@ -1,7 +1,6 @@
 /**
  * @file NotificationContext.tsx
- * @description Senior-developer real-time notification engine with synthesized audio chimes,
- * unread counter management, browser desktop push notifications, and global state sync.
+ * @description Notifications for the signed-in person: the list, the unread count, and an optional sound.
  */
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
@@ -10,7 +9,6 @@ import type {
   NotificationItem,
   CreateNotificationPayload,
 } from '../types/notification.types';
-import { useUIStore } from '../store/useUIStore';
 import { useAuth } from './AuthContext';
 
 interface NotificationContextType {
@@ -78,7 +76,7 @@ function playWebAudioChime() {
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [unreadCount, setUnreadCountState] = useState<number>(0);
+  const [unreadCount, setUnreadCount] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
     return localStorage.getItem('schoolhub_sound_enabled') !== 'false';
@@ -88,7 +86,6 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   });
 
   const isInitialMount = useRef(true);
-  const setStoreUnread = useUIStore((state) => state.setUnreadCount);
 
   // Play chime helper
   const playChime = useCallback(() => {
@@ -121,7 +118,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       const granted = permission === 'granted';
       setBrowserPushEnabled(granted);
       if (granted) {
-        new Notification('SchoolHub Notifications Enabled 🔔', {
+        new Notification('SchoolHub Notifications Enabled ', {
           body: 'You will receive real-time alerts for homework, exam schedules, and attendance updates.',
           icon: '/favicon.ico',
         });
@@ -131,15 +128,6 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return false;
     }
   }, []);
-
-  // Sync state & UI store
-  const updateUnreadState = useCallback(
-    (count: number) => {
-      setUnreadCountState(count);
-      setStoreUnread(count);
-    },
-    [setStoreUnread]
-  );
 
   // Refresh notifications list from the server
   const refreshNotifications = useCallback(async () => {
@@ -153,21 +141,27 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         playChime();
       }
 
-      updateUnreadState(count);
+      setUnreadCount(count);
     } catch {
       // ignore
     } finally {
       setLoading(false);
       isInitialMount.current = false;
     }
-  }, [playChime, unreadCount, updateUnreadState]);
+  }, [playChime, unreadCount]);
 
   // Initial load + periodic polling (every 40 seconds) — only while signed in,
   // otherwise every public page fires 401s at /notifications
   const { user } = useAuth();
   const userId = user?.id;
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) {
+      // Signed out: the next person must not see these
+      setNotifications([]);
+      setUnreadCount(0);
+      isInitialMount.current = true;
+      return;
+    }
     refreshNotifications();
 
     const interval = setInterval(() => {
@@ -192,26 +186,26 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const markAsRead = useCallback(
     async (id: string) => {
       setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
-      updateUnreadState(Math.max(0, unreadCount - 1));
+      setUnreadCount(Math.max(0, unreadCount - 1));
       await saveOrReload(notificationService.markAsRead(id));
     },
-    [saveOrReload, unreadCount, updateUnreadState]
+    [saveOrReload, unreadCount]
   );
 
   const markAllAsRead = useCallback(async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    updateUnreadState(0);
+    setUnreadCount(0);
     await saveOrReload(notificationService.markAllAsRead());
-  }, [saveOrReload, updateUnreadState]);
+  }, [saveOrReload]);
 
   const deleteNotification = useCallback(
     async (id: string) => {
       const wasUnread = notifications.some((n) => n.id === id && !n.isRead);
       setNotifications((prev) => prev.filter((n) => n.id !== id));
-      if (wasUnread) updateUnreadState(Math.max(0, unreadCount - 1));
+      if (wasUnread) setUnreadCount(Math.max(0, unreadCount - 1));
       await saveOrReload(notificationService.deleteNotification(id));
     },
-    [notifications, saveOrReload, unreadCount, updateUnreadState]
+    [notifications, saveOrReload, unreadCount]
   );
 
   const dispatchNotification = useCallback(

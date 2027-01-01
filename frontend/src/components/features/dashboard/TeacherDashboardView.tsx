@@ -6,9 +6,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import confetti from 'canvas-confetti';
 import {
-  Sparkles,
   UserCheck,
   BookOpen,
   Calendar,
@@ -193,18 +191,6 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
 
       await createAssignment.mutateAsync(payload as never);
 
-
-      // Trigger Confetti Celebration
-      try {
-        confetti({
-          particleCount: 50,
-          spread: 60,
-          origin: { y: 0.65 },
-        });
-      } catch {
-        // ignore if canvas-confetti is not loaded
-      }
-
       // Reset form
       setTitle('');
       setDescription('');
@@ -227,20 +213,19 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-3xl bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] p-8 text-white shadow-card relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+        className="rounded-3xl bg-second p-8 text-on-second relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
       >
         <div className="relative z-10 space-y-3 max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/20 backdrop-blur-md text-xs font-semibold text-sky-100">
-            <Sparkles className="w-3.5 h-3.5 text-accent-amber" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/20 text-xs font-semibold text-on-second">
             <span>
               {user?.teacherProfile?.department ? `${user.teacherProfile.department} Faculty` : 'Academic Faculty'} •{' '}
               {user?.school?.name || 'Campus Faculty'}
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
-            {getTimeGreeting()}, {user?.name || 'Teacher'}! 👨‍🏫
+          <h2 className="text-2xl font-bold tracking-tight leading-snug">
+            {getTimeGreeting()}, {user?.name || 'Teacher'}! ‍
           </h2>
-          <p className="text-xs sm:text-sm text-sky-100 font-medium">
+          <p className="text-xs sm:text-sm text-on-second font-medium">
             Daily instructional agenda, attendance tracking, and student evaluations ready for your classes.
           </p>
         </div>
@@ -249,7 +234,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
           <button
             type="button"
             onClick={() => navigate('/attendance')}
-            className="px-5 py-3 rounded-2xl bg-surface text-accent-blue font-bold text-xs shadow-md hover:bg-sky-50 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+            className="px-5 py-3 rounded-3xl bg-surface text-link font-bold text-xs hover:bg-accent-soft transition flex items-center gap-2 cursor-pointer active:scale-[0.98]"
           >
             <UserCheck className="w-4 h-4" />
             <span>Mark Daily Roll Call</span>
@@ -261,7 +246,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
               const el = document.getElementById('homework-publisher-card');
               el?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="px-5 py-3 rounded-2xl bg-surface/20 backdrop-blur-md text-white border border-white/30 font-bold text-xs shadow-md hover:bg-surface/30 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+            className="px-5 py-3 rounded-2xl bg-surface/20 text-on-second border border-border font-bold text-xs hover:bg-surface/30 transition flex items-center gap-2 cursor-pointer active:scale-[0.98]"
           >
             <Send className="w-4 h-4" />
             <span>Broadcast Homework</span>
@@ -271,39 +256,39 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
 
       {/* 4 Teacher Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-surface rounded-3xl p-5 border border-border shadow-card">
-          <span className="text-xs font-bold text-muted uppercase tracking-wider">Weekly Load</span>
+        <div className="bg-surface rounded-3xl p-5">
+          <span className="text-xs font-bold text-muted">Weekly Load</span>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-primary">{timetableQuery.isLoading ? '…' : weeklyPeriods}</span>
-            <span className="text-xs font-bold text-accent-green">Periods</span>
+            <span className="text-2xl font-bold text-primary">{timetableQuery.isLoading ? '…' : weeklyPeriods}</span>
+            <span className="text-xs font-bold text-ok">Periods</span>
           </div>
           <p className="text-xs text-muted mt-1">From your timetable, Mon – Sat</p>
         </div>
 
-        <div className="bg-surface rounded-3xl p-5 border border-border shadow-card">
-          <span className="text-xs font-bold text-muted uppercase tracking-wider">Lectures Today</span>
+        <div className="bg-surface rounded-3xl p-5">
+          <span className="text-xs font-bold text-muted">Lectures Today</span>
           <div className="mt-3">
-            <span className="text-3xl font-extrabold text-primary">
+            <span className="text-2xl font-bold text-primary">
               {timetableQuery.isLoading ? '…' : `${teacherLectures.length} Period${teacherLectures.length === 1 ? '' : 's'}`}
             </span>
             <p className="text-xs text-muted mt-1 truncate">{todaysClasses.length ? todaysClasses.join(', ') : 'No classes today'}</p>
           </div>
         </div>
 
-        <div className="bg-surface rounded-3xl p-5 border border-border shadow-card">
-          <span className="text-xs font-bold text-muted uppercase tracking-wider">Active Homework</span>
+        <div className="bg-surface rounded-3xl p-5">
+          <span className="text-xs font-bold text-muted">Active Homework</span>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-primary">{assignmentsQuery.isLoading ? '…' : activeHomework}</span>
-            <span className="text-xs font-bold text-accent-blue">Open</span>
+            <span className="text-2xl font-bold text-primary">{assignmentsQuery.isLoading ? '…' : activeHomework}</span>
+            <span className="text-xs font-bold text-link">Open</span>
           </div>
-          <p className="text-xs text-accent-amber font-medium mt-1">{recentAssignments.length} published in total</p>
+          <p className="text-xs text-on-second font-medium mt-1">{recentAssignments.length} published in total</p>
         </div>
 
-        <div className="bg-surface rounded-3xl p-5 border border-border shadow-card">
-          <span className="text-xs font-bold text-muted uppercase tracking-wider">Submissions Received</span>
+        <div className="bg-surface rounded-3xl p-5">
+          <span className="text-xs font-bold text-muted">Submissions Received</span>
           <div className="mt-3">
-            <span className="text-3xl font-extrabold text-primary">{assignmentsQuery.isLoading ? '…' : totalSubmissions}</span>
-            <p className="text-xs text-accent-green font-medium mt-1">Across your homework</p>
+            <span className="text-2xl font-bold text-primary">{assignmentsQuery.isLoading ? '…' : totalSubmissions}</span>
+            <p className="text-xs text-ok font-medium mt-1">Across your homework</p>
           </div>
         </div>
       </div>
@@ -311,10 +296,10 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
       {/* Teaching Schedule & Quick Homework Engine */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: Schedule */}
-        <div className="lg:col-span-1 xl:col-span-1 bg-surface rounded-3xl p-6 border border-border shadow-card">
+        <div className="lg:col-span-1 xl:col-span-1 bg-surface rounded-3xl p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-bold text-primary">Today’s Teaching Schedule</h3>
-            <span className="text-[10px] font-bold text-muted px-2.5 py-1 rounded-full bg-surface-raised border border-border">
+            <span className="text-xs font-bold text-muted px-2.5 py-1 rounded-full bg-surface-raised border border-border">
               CBSE TIMETABLE
             </span>
           </div>
@@ -335,7 +320,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                 <button
                   type="button"
                   onClick={() => navigate('/timetable')}
-                  className="mt-3 px-3 py-1.5 rounded-xl bg-accent-blue text-white text-xs font-bold shadow-sm"
+                  className="mt-3 px-3 py-1.5 rounded-xl bg-accent text-on-accent text-xs font-bold"
                 >
                   Open Timetable
                 </button>
@@ -344,29 +329,29 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
             {teacherLectures.map((lec, i) => (
               <div
                 key={i}
-                className={`p-3.5 rounded-2xl border flex items-center justify-between transition-all ${
+                className={`p-3.5 rounded-2xl border flex items-center justify-between transition ${
                   lec.status === 'Next' || lec.status === 'Live'
-                    ? 'bg-accent-blue-subtle/60 border-brand-sky'
+                    ? 'bg-accent-soft border-link'
                     : 'bg-surface-raised border-border'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-surface border border-border flex flex-col items-center justify-center font-bold text-xs shrink-0">
-                    <span className="text-muted text-[9px] leading-none">P</span>
-                    <span className="text-primary font-extrabold">{lec.period}</span>
+                    <span className="text-muted text-xs leading-none">P</span>
+                    <span className="text-primary font-bold">{lec.period}</span>
                   </div>
                   <div>
                     <h4 className="font-bold text-xs text-primary leading-tight">{lec.class} — {lec.subject}</h4>
-                    <p className="text-[11px] text-muted mt-0.5">{lec.time} • {lec.room}</p>
+                    <p className="text-xs text-muted mt-0.5">{lec.time} • {lec.room}</p>
                   </div>
                 </div>
                 <span
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${
                     lec.status === 'Completed'
-                      ? 'bg-accent-green-subtle text-accent-green'
+                      ? 'bg-ok-soft text-ok'
                       : lec.status === 'Next' || lec.status === 'Live'
-                      ? 'bg-accent-blue text-white'
-                      : 'bg-slate-200 text-secondary'
+                      ? 'bg-accent text-on-accent'
+                      : 'bg-border text-secondary'
                   }`}
                 >
                   {lec.status}
@@ -379,14 +364,14 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
         {/* Right 2 Cols: Interactive Homework Engine */}
         <div
           id="homework-publisher-card"
-          className="lg:col-span-2 xl:col-span-2 bg-surface rounded-3xl p-6 border border-border shadow-card flex flex-col justify-between"
+          className="lg:col-span-2 xl:col-span-2 bg-surface rounded-3xl p-6 flex flex-col justify-between"
         >
           {/* Header & Tabs */}
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h3 className="text-base font-bold text-primary flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-accent-blue" />
+                  <BookOpen className="w-4 h-4 text-link" />
                   <span>Homework &amp; Assignment Hub</span>
                 </h3>
                 <p className="text-xs text-muted">Broadcast tasks, worksheets, and deadlines directly to student portals</p>
@@ -397,9 +382,9 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                 <button
                   type="button"
                   onClick={() => setActiveTab('create')}
-                  className={`px-3 py-1.5 rounded-xl transition-all ${
+                  className={`px-3 py-1.5 rounded-xl transition ${
                     activeTab === 'create'
-                      ? 'bg-surface text-accent-blue font-bold shadow-sm'
+                      ? 'bg-surface text-link font-bold'
                       : 'text-secondary hover:text-primary'
                   }`}
                 >
@@ -408,9 +393,9 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                 <button
                   type="button"
                   onClick={() => setActiveTab('recent')}
-                  className={`px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-all ${
+                  className={`px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition ${
                     activeTab === 'recent'
-                      ? 'bg-surface text-accent-blue font-bold shadow-sm'
+                      ? 'bg-surface text-link font-bold'
                       : 'text-secondary hover:text-primary'
                   }`}
                 >
@@ -427,13 +412,13 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  className="mb-4 p-3.5 rounded-2xl bg-accent-green-subtle text-accent-green border border-accent-green/20 text-xs font-medium flex items-center justify-between"
+                  className="mb-4 p-3.5 rounded-2xl bg-ok-soft text-ok border border-ok/30 text-xs font-medium flex items-center justify-between"
                 >
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>{successBanner}</span>
                   </div>
-                  <button onClick={() => setSuccessBanner(null)} className="text-accent-green/60 hover:text-accent-green">
+                  <button onClick={() => setSuccessBanner(null)} className="text-ok hover:text-ok">
                     <X className="w-4 h-4" />
                   </button>
                 </motion.div>
@@ -444,13 +429,13 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  className="mb-4 p-3.5 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium flex items-center justify-between"
+                  className="mb-4 p-3.5 rounded-2xl bg-risk-soft text-risk border border-risk/30 text-xs font-medium flex items-center justify-between"
                 >
                   <div className="flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>{errorMessage}</span>
                   </div>
-                  <button onClick={() => setErrorMessage(null)} className="text-rose-500 hover:text-rose-700">
+                  <button onClick={() => setErrorMessage(null)} className="text-risk hover:text-risk">
                     <X className="w-4 h-4" />
                   </button>
                 </motion.div>
@@ -468,7 +453,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                       value={selectedClassId}
                       onChange={(e) => handleClassChange(e.target.value)}
                       required
-                      className="w-full p-2.5 rounded-xl bg-surface-raised border border-border font-medium text-primary text-xs focus:outline-none focus:ring-2 focus:ring-brand-sky/20"
+                      className="w-full p-2.5 rounded-xl bg-surface-raised border border-border font-medium text-primary text-xs"
                     >
                       {classes.length > 0 ? (
                         classes.map((cls) => (
@@ -492,7 +477,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                     <select
                       value={selectedSectionId}
                       onChange={(e) => setSelectedSectionId(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-surface-raised border border-border font-medium text-primary text-xs focus:outline-none focus:ring-2 focus:ring-brand-sky/20"
+                      className="w-full p-2.5 rounded-xl bg-surface-raised border border-border font-medium text-primary text-xs"
                     >
                       {selectedClassObj?.sections && selectedClassObj.sections.length > 0 ? (
                         selectedClassObj.sections.map((sec) => (
@@ -516,7 +501,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                     <select
                       value={selectedSubjectId}
                       onChange={(e) => setSelectedSubjectId(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-surface-raised border border-border font-medium text-primary text-xs focus:outline-none focus:ring-2 focus:ring-brand-sky/20"
+                      className="w-full p-2.5 rounded-xl bg-surface-raised border border-border font-medium text-primary text-xs"
                     >
                       {subjects.map((sub) => (
                         <option key={sub.id} value={sub.id}>
@@ -536,7 +521,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. NCERT Exercise 4.3 — Quadratic Word Problems"
-                    className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-primary text-xs focus:outline-none focus:ring-2 focus:ring-brand-sky/20"
+                    className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-primary text-xs"
                   />
                 </div>
 
@@ -548,7 +533,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Solve problems 1 through 10 in your class notebook. Write down formulas and steps clearly before the deadline."
-                    className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-primary text-xs focus:outline-none focus:ring-2 focus:ring-brand-sky/20 resize-none"
+                    className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-primary text-xs resize-none"
                   />
                 </div>
 
@@ -564,7 +549,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                       required
                       value={dueDate}
                       onChange={(e) => setDueDate(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-primary text-xs focus:outline-none focus:ring-2 focus:ring-brand-sky/20"
+                      className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-primary text-xs"
                     />
                   </div>
 
@@ -577,7 +562,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                       max={500}
                       value={maxMarks}
                       onChange={(e) => setMaxMarks(Number(e.target.value))}
-                      className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-primary text-xs focus:outline-none focus:ring-2 focus:ring-brand-sky/20"
+                      className="w-full p-2.5 rounded-xl bg-surface-raised border border-border text-primary text-xs"
                     />
                   </div>
                 </div>
@@ -593,18 +578,18 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                   />
 
                   {attachedFile ? (
-                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-accent-blue-subtle/50 border border-brand-sky/30 text-xs text-primary">
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-accent-soft border border-border text-xs text-primary">
                       <div className="flex items-center gap-2 truncate">
-                        <FileText className="w-4 h-4 text-accent-blue shrink-0" />
+                        <FileText className="w-4 h-4 text-link shrink-0" />
                         <span className="truncate font-semibold">{attachedFile.name}</span>
-                        <span className="text-[10px] text-accent-green font-bold px-2 py-0.5 rounded-full bg-accent-green-subtle">
+                        <span className="text-xs text-ok font-bold px-2 py-0.5 rounded-full bg-ok-soft">
                           Uploaded
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setAttachedFile(null)}
-                        className="text-muted hover:text-rose-500 p-1"
+                        className="text-muted hover:text-risk p-1"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -614,9 +599,9 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                       type="button"
                       disabled={isUploading}
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-raised border border-dashed border-border text-xs text-secondary hover:text-primary hover:border-brand-sky transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-raised border border-dashed border-border text-xs text-secondary hover:text-primary hover:border-link transition cursor-pointer"
                     >
-                      <UploadCloud className="w-4 h-4 text-accent-blue" />
+                      <UploadCloud className="w-4 h-4 text-link" />
                       <span>{isUploading ? 'Uploading file...' : 'Attach Worksheet (PDF / DOC / Image)'}</span>
                     </button>
                   )}
@@ -627,7 +612,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                   <button
                     type="submit"
                     disabled={isSubmitting || isUploading}
-                    className="w-full py-3 rounded-2xl bg-accent-blue text-white font-bold text-xs shadow-card hover:bg-brand-sky-dark transition-all cursor-pointer active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-3 rounded-2xl bg-accent text-on-accent font-bold text-xs hover:brightness-95 transition cursor-pointer active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{isSubmitting ? 'Broadcasting to Student Portals...' : 'Broadcast Homework'}</span>
@@ -644,19 +629,19 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                         <div className="space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h4 className="font-bold text-xs text-primary">{assignment.title}</h4>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent-blue-subtle text-accent-blue">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-accent-soft text-heading">
                               {assignment.class?.name ?? '—'}{assignment.section?.name ? `-${assignment.section.name}` : ''}
                             </span>
                             {assignment.subject?.name && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-raised text-secondary">
+                              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-surface-raised text-secondary">
                                 {assignment.subject.name}
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-muted line-clamp-1">{assignment.description}</p>
-                          <div className="flex items-center gap-3 text-[10px] text-muted pt-0.5">
+                          <p className="text-xs text-muted line-clamp-1">{assignment.description}</p>
+                          <div className="flex items-center gap-3 text-xs text-muted pt-0.5">
                             <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-accent-amber" />
+                              <Clock className="w-3 h-3 text-on-second" />
                               Due: {new Date(assignment.dueDate).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}
                             </span>
                             <span>•</span>
@@ -665,7 +650,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                         </div>
 
                         <div className="shrink-0 text-right">
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-accent-green-subtle text-accent-green">
+                          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-ok-soft text-ok">
                             {assignment._count?.submissions || 0} Submissions
                           </span>
                         </div>
@@ -676,11 +661,11 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ user
                   <div className="text-center py-8 bg-surface-raised rounded-2xl border border-dashed border-border">
                     <BookOpen className="w-8 h-8 text-muted mx-auto mb-2 opacity-50" />
                     <p className="text-xs font-bold text-primary">No Broadcasts Yet</p>
-                    <p className="text-[11px] text-muted mt-0.5">Your published class assignments will appear here</p>
+                    <p className="text-xs text-muted mt-0.5">Your published class assignments will appear here</p>
                     <button
                       type="button"
                       onClick={() => setActiveTab('create')}
-                      className="mt-3 px-3 py-1.5 rounded-xl bg-accent-blue text-white text-xs font-bold shadow-sm"
+                      className="mt-3 px-3 py-1.5 rounded-xl bg-accent text-on-accent text-xs font-bold"
                     >
                       Create First Assignment
                     </button>

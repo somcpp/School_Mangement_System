@@ -24,7 +24,7 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({ invoices, loading, o
   );
 
   return (
-    <div className="bg-surface rounded-3xl border border-border shadow-card overflow-hidden">
+    <div className="bg-surface rounded-3xl overflow-hidden">
       <div className="p-6 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h3 className="font-bold text-primary text-base">Student Fee Invoices</h3>
         <div className="relative w-full sm:w-64">
@@ -34,14 +34,14 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({ invoices, loading, o
             placeholder="Search invoice or student..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 bg-surface-raised border border-border rounded-xl text-xs focus:outline-none"
+            className="w-full pl-9 pr-3 py-1.5 bg-surface-raised border border-border rounded-xl text-xs"
           />
         </div>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="bg-surface-raised/70 border-b border-border text-[11px] font-bold text-muted uppercase tracking-wider">
+          <thead className="bg-surface-raised/70 border-b border-border text-xs font-bold text-muted">
             <tr>
               <th className="py-4 px-6">Invoice #</th>
               <th className="py-4 px-6">Student</th>
@@ -53,11 +53,11 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({ invoices, loading, o
               <th className="py-4 px-6 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50 font-medium text-secondary">
+          <tbody className="divide-y divide-border font-medium text-secondary">
             {loading ? (
               <tr>
                 <td colSpan={8} className="py-8 text-center text-muted">
-                  <div className="w-6 h-6 border-2 border-accent-blue border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                  <div className="w-6 h-6 border-2 border-link border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
                   Loading fee ledger...
                 </td>
               </tr>
@@ -76,25 +76,25 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({ invoices, loading, o
 
                 return (
                   <tr key={inv.id} className="hover:bg-surface-raised/70 transition-colors">
-                    <td className="py-4 px-6 font-mono font-bold text-secondary">{invNo}</td>
+                    <td className="py-4 px-6 font-bold text-secondary">{invNo}</td>
                     <td className="py-4 px-6 font-bold text-primary">{inv.studentName}</td>
                     <td className="py-4 px-6">{inv.class}</td>
                     <td className="py-4 px-6 font-bold text-primary">₹{total.toLocaleString('en-IN')}</td>
-                    <td className="py-4 px-6 text-accent-green font-bold">₹{paid.toLocaleString('en-IN')}</td>
-                    <td className="py-4 px-6 text-accent-amber font-bold">₹{balance.toLocaleString('en-IN')}</td>
+                    <td className="py-4 px-6 text-ok font-bold">₹{paid.toLocaleString('en-IN')}</td>
+                    <td className="py-4 px-6 text-on-second font-bold">₹{balance.toLocaleString('en-IN')}</td>
                     <td className="py-4 px-6">
                       {inv.status === 'PAID' && (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-accent-green-subtle text-accent-green">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-ok-soft text-ok">
                           PAID
                         </span>
                       )}
                       {inv.status === 'PARTIAL' && (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-accent-amber-subtle text-accent-amber">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-second-soft text-on-second">
                           PARTIAL
                         </span>
                       )}
                       {inv.status !== 'PAID' && inv.status !== 'PARTIAL' && (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-accent-rose-subtle text-accent-rose">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-risk-soft text-risk">
                           UNPAID
                         </span>
                       )}
@@ -104,12 +104,12 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({ invoices, loading, o
                         <button
                           type="button"
                           onClick={() => onCollect(inv)}
-                          className="px-3 py-1.5 rounded-xl bg-surface-raised hover:bg-accent-blue-subtle hover:text-accent-blue font-bold text-[11px] transition-all cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-surface-raised hover:bg-accent-soft hover:text-link font-bold text-xs transition cursor-pointer"
                         >
                           Collect Fee
                         </button>
                       ) : (
-                        <span className="text-[11px] font-bold text-accent-green px-3 py-1.5">Cleared</span>
+                        <span className="text-xs font-bold text-ok px-3 py-1.5">Cleared</span>
                       )}
                     </td>
                   </tr>

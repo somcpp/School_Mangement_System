@@ -4,7 +4,7 @@ The only plan. It replaces every earlier roadmap, tracker and handover. Updated 
 
 **Goal:** a project that holds up when someone clicks anything and asks anything. Every screen is real, safe, and pleasant to use.
 
-**Status:** steps 0 and 1 done. Step 2 is next.
+**Status:** steps 0, 1 and 2 done. Step 3 is next.
 
 ## How it is ordered
 
@@ -66,20 +66,20 @@ Branch: `fix/security`
 ## Step 2. New look, and the frame around every screen
 Branch: `feat/new-look`
 
-- [ ] Colours, type and spacing from [DESIGN.md](DESIGN.md), light and dark
-- [ ] Theme switcher, pink by default
-- [ ] Shared parts: buttons, fields, dialogs, drawers, tables, empty and error states
-- [ ] Charts in the new style
-- [ ] Side menu, top bar, phone menu, with each role's items from [PRODUCT.md](PRODUCT.md)
-- [ ] Search that finds real students, teachers and pages
-- [ ] Sign-in page
-- [ ] Stay signed in: renew the session quietly, and go to sign-in when it ends
-- [ ] Each role can open only its own pages
-- [ ] Clear everything on sign-out
-- [ ] Show the server's real error messages
-- [ ] Load pages on demand and shrink large images
-- [ ] Hide Library, Messages and Settings until they are real
-- [ ] Remove invented customers, numbers, reviews and "AI" claims from the public page
+- [x] Colours, type and spacing from [DESIGN.md](DESIGN.md), light and dark
+- [x] Theme switcher, pink by default
+- [x] Shared parts: buttons, fields, dialogs, drawers, tables, empty and error states
+- [x] Charts in the new style
+- [x] Side menu, top bar, phone menu, with each role's items from [PRODUCT.md](PRODUCT.md)
+- [x] Search that finds real students, teachers and pages
+- [x] Sign-in page
+- [x] Stay signed in: renew the session quietly, and go to sign-in when it ends
+- [x] Each role can open only its own pages
+- [x] Clear everything on sign-out
+- [x] Show the server's real error messages
+- [x] Load pages on demand and shrink large images
+- [x] Hide Library, Messages and Settings until they are real
+- [x] Remove invented customers, numbers, reviews and "AI" claims from the public page
 
 ## Step 3. Attendance and home
 Branches: `feat/attendance`, `feat/home-staff`
@@ -112,7 +112,7 @@ Branches: `feat/students`, `feat/teachers`, `feat/classes`
 **Parents and accounts**
 - [ ] Create a parent login and link brothers and sisters
 - [ ] Forgot password, and reset by an admin
-- [ ] Profile page saves what it shows
+- [ ] People can edit their own phone and address on the Profile page (it now shows real details only)
 
 **Teachers**
 - [ ] List and details, with department and subjects saved
@@ -222,6 +222,7 @@ Branch: `chore/final`
 
 Newest first. One line per merged branch.
 
+- **1 Jan 2027:** step 2. New look in six colours, light and dark, with a new menu, search, sign-in, public page and profile. Sessions renew quietly and each role opens only its own pages. Older screens have the new colours; their layouts are redone in their own steps.
 - **1 Jan 2027:** step 1. Payments, access, accounts, files and the live connection made safe, with tests for two schools and every role. Also fixed: the attendance screen now shows the real class instead of made-up names. Messages shows "not ready yet" until step 9.
 - **1 Jan 2027:** one plan, product and design documents. Thirteen outdated documents removed.
 - **1 Jan 2027:** pull request #7 merged. Local database, first migration, demo data and package updates done.

@@ -4,18 +4,20 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SchoolHub — Modern School Management SaaS</title>
-    <!-- Google Fonts: Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <!-- Razorpay Checkout SDK -->
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <meta name="description" content="School management for Indian schools: attendance, timetable, exams, homework, fees and notices." />
+    <title>SchoolHub</title>
+    <script>
+      // Set the saved colours before the page is drawn, so it never flashes in the wrong ones
+      try {
+        var mode = localStorage.getItem('schoolhub-theme') || 'light';
+        if (mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        document.documentElement.dataset.theme = localStorage.getItem('schoolhub-colour') || 'pink';
+      } catch (e) {}
+    </script>
   </head>
-  <body class="bg-[#F4F7FC] text-slate-800 antialiased font-sans selection:bg-brand-sky-light selection:text-brand-sky-dark">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

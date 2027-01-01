@@ -35,11 +35,11 @@ interface CalendarEvent {
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const TYPE_STYLES: Record<string, string> = {
-  EXAM: 'bg-accent-violet-subtle text-accent-violet',
-  EVENT: 'bg-accent-green-subtle text-accent-green',
-  HOLIDAY: 'bg-accent-amber-subtle text-accent-amber',
-  URGENT: 'bg-accent-rose-subtle text-accent-rose',
-  GENERAL: 'bg-accent-blue-subtle text-accent-blue',
+  EXAM: 'bg-second-soft text-on-second',
+  EVENT: 'bg-ok-soft text-ok',
+  HOLIDAY: 'bg-second-soft text-on-second',
+  URGENT: 'bg-risk-soft text-risk',
+  GENERAL: 'bg-accent-soft text-heading',
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -154,15 +154,12 @@ export const CalendarPage: React.FC = () => {
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Academic Events & Calendar</h1>
-          <p className="text-sm text-secondary">Examination dates and school notices, straight from your school records.</p>
-        </div>
+        <p className="text-sm text-muted">Exam dates and notices.</p>
         {canPostNotice && (
           <button
             type="button"
             onClick={() => navigate('/announcements')}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent-blue text-white font-semibold text-sm shadow-card hover:bg-brand-sky-dark transition-all cursor-pointer active:scale-95"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-on-accent font-semibold text-sm hover:brightness-95 transition cursor-pointer active:scale-[0.98]"
           >
             <Plus className="w-4 h-4" />
             <span>Post a Notice</span>
@@ -171,7 +168,7 @@ export const CalendarPage: React.FC = () => {
       </div>
 
       {hasError && (
-        <div className="p-4 rounded-2xl bg-accent-rose-subtle border border-border text-accent-rose text-xs font-bold flex items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-risk-soft border border-border text-risk text-xs font-bold flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             Some calendar items could not be loaded.
@@ -182,7 +179,7 @@ export const CalendarPage: React.FC = () => {
               examsQuery.refetch();
               announcementsQuery.refetch();
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border text-primary hover:bg-surface-raised transition-all cursor-pointer active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border text-primary hover:bg-surface-raised transition cursor-pointer active:scale-[0.98]"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Retry
@@ -192,7 +189,7 @@ export const CalendarPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Monthly Calendar Grid (2 cols) */}
-        <div className="lg:col-span-2 bg-surface rounded-3xl p-6 border border-border shadow-card">
+        <div className="lg:col-span-2 bg-surface rounded-3xl p-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-bold text-primary">{monthLabel}</h2>
             <div className="flex items-center gap-2">
@@ -200,7 +197,7 @@ export const CalendarPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setViewMonth(new Date(today.getFullYear(), today.getMonth(), 1))}
-                  className="px-3 py-2 rounded-xl bg-surface-raised hover:bg-accent-blue-subtle text-secondary text-xs font-bold transition-all cursor-pointer"
+                  className="px-3 py-2 rounded-xl bg-surface-raised hover:bg-accent-soft text-secondary text-xs font-bold transition cursor-pointer"
                 >
                   Today
                 </button>
@@ -209,7 +206,7 @@ export const CalendarPage: React.FC = () => {
                 type="button"
                 aria-label="Previous month"
                 onClick={() => shiftMonth(-1)}
-                className="p-2 rounded-xl bg-surface-raised hover:bg-accent-blue-subtle text-secondary transition-all cursor-pointer active:scale-95"
+                className="p-2 rounded-xl bg-surface-raised hover:bg-accent-soft text-secondary transition cursor-pointer active:scale-[0.98]"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -217,7 +214,7 @@ export const CalendarPage: React.FC = () => {
                 type="button"
                 aria-label="Next month"
                 onClick={() => shiftMonth(1)}
-                className="p-2 rounded-xl bg-surface-raised hover:bg-accent-blue-subtle text-secondary transition-all cursor-pointer active:scale-95"
+                className="p-2 rounded-xl bg-surface-raised hover:bg-accent-soft text-secondary transition cursor-pointer active:scale-[0.98]"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -226,7 +223,7 @@ export const CalendarPage: React.FC = () => {
 
           <div className="grid grid-cols-7 gap-2 text-center mb-2">
             {WEEKDAYS.map((d) => (
-              <span key={d} className="text-xs font-bold uppercase tracking-wider text-muted py-1">
+              <span key={d} className="text-xs font-bold text-muted py-1">
                 {d}
               </span>
             ))}
@@ -243,15 +240,15 @@ export const CalendarPage: React.FC = () => {
               return (
                 <div
                   key={day}
-                  className={`min-h-[75px] p-2 rounded-2xl border transition-all flex flex-col gap-1 ${
+                  className={`min-h-[75px] p-2 rounded-2xl border transition flex flex-col gap-1 ${
                     isToday
-                      ? 'border-accent-blue bg-accent-blue-subtle/40'
+                      ? 'border-link bg-accent-soft'
                       : dayEvents.length
                         ? 'border-border bg-surface-raised/50'
                         : 'border-border/40 hover:bg-surface-raised/30'
                   }`}
                 >
-                  <span className={`text-xs font-bold ${isToday ? 'text-accent-blue' : 'text-secondary'}`}>{day}</span>
+                  <span className={`text-xs font-bold ${isToday ? 'text-link' : 'text-secondary'}`}>{day}</span>
                   {isLoading ? (
                     day % 6 === 0 && <span className="h-4 rounded-xl bg-surface-raised animate-pulse" />
                   ) : (
@@ -262,7 +259,7 @@ export const CalendarPage: React.FC = () => {
                           key={ev.id}
                           title={ev.title}
                           onClick={() => navigate(ev.href)}
-                          className={`text-[10px] font-bold px-1.5 py-1 rounded-xl truncate leading-tight text-left cursor-pointer hover:opacity-80 transition-opacity ${
+                          className={`text-xs font-bold px-1.5 py-1 rounded-xl truncate leading-tight text-left cursor-pointer hover:opacity-80 transition-opacity ${
                             TYPE_STYLES[ev.type] ?? TYPE_STYLES.GENERAL
                           }`}
                         >
@@ -270,7 +267,7 @@ export const CalendarPage: React.FC = () => {
                         </button>
                       ))}
                       {dayEvents.length > 2 && (
-                        <span className="text-[10px] font-bold text-muted">+{dayEvents.length - 2} more</span>
+                        <span className="text-xs font-bold text-muted">+{dayEvents.length - 2} more</span>
                       )}
                     </>
                   )}
@@ -281,7 +278,7 @@ export const CalendarPage: React.FC = () => {
         </div>
 
         {/* Month Agenda (1 col) */}
-        <div className="bg-surface rounded-3xl p-6 border border-border shadow-card flex flex-col">
+        <div className="bg-surface rounded-3xl p-6 flex flex-col">
           <h3 className="text-base font-bold text-primary mb-4">{monthLabel.split(' ')[0]} Highlights</h3>
           {isLoading ? (
             <div className="space-y-3">
@@ -304,10 +301,10 @@ export const CalendarPage: React.FC = () => {
                   type="button"
                   key={ev.id}
                   onClick={() => navigate(ev.href)}
-                  className="w-full text-left p-3.5 rounded-2xl bg-surface-raised border border-border space-y-1 hover:border-accent-blue/40 transition-all cursor-pointer"
+                  className="w-full text-left p-3.5 rounded-2xl bg-surface-raised border border-border space-y-1 hover:border-border transition cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${TYPE_STYLES[ev.type] ?? TYPE_STYLES.GENERAL}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${TYPE_STYLES[ev.type] ?? TYPE_STYLES.GENERAL}`}>
                       {TYPE_LABELS[ev.type] ?? ev.type}
                     </span>
                     <span className="text-xs font-bold text-secondary flex items-center gap-1">
@@ -316,7 +313,7 @@ export const CalendarPage: React.FC = () => {
                     </span>
                   </div>
                   <h4 className="text-xs font-bold text-primary">{ev.title}</h4>
-                  <div className="flex items-center gap-1 text-[11px] text-muted">
+                  <div className="flex items-center gap-1 text-xs text-muted">
                     <Clock className="w-3 h-3" />
                     <span>{ev.detail}</span>
                   </div>
@@ -329,3 +326,5 @@ export const CalendarPage: React.FC = () => {
     </div>
   );
 };
+
+export default CalendarPage;

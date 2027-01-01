@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Assignment } from '../../../types';
-import { dueLabel, getSubjectTheme, isUrgent, sortHomework, subjectPrefix, toHomework } from './subjectHelpers';
+import { dueLabel, isUrgent, sortHomework, toHomework } from './subjectHelpers';
 
 const NOW = new Date('2026-11-19T10:00:00');
 
@@ -20,18 +20,6 @@ const assignment = (over: Partial<Assignment> = {}): Assignment => ({
   createdAt: '',
   updatedAt: '',
   ...over,
-});
-
-describe('subject theme', () => {
-  it('derives the prefix from seeded and legacy codes', () => {
-    expect(subjectPrefix('MATH101')).toBe('MATH');
-    expect(subjectPrefix('MATH-10')).toBe('MATH');
-    expect(subjectPrefix('cs101')).toBe('CS');
-  });
-
-  it('falls back to a default theme for unknown subjects', () => {
-    expect(getSubjectTheme('XYZ900').gradient).toContain('from-blue-400');
-  });
 });
 
 describe('toHomework', () => {

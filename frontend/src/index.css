@@ -1,236 +1,214 @@
 @import "tailwindcss";
-@config "../tailwind.config.js";
 
-/* ========================================================================= */
-/* 🎨 DESIGN TOKEN SYSTEM — Single Source of Truth                           */
-/* All colors are defined here as CSS custom properties.                     */
-/* Tailwind config references these vars → components use semantic classes.  */
-/* Theme toggle flips :root → .dark → ALL colors change automatically.      */
-/* ========================================================================= */
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* ☀️ LIGHT MODE (Default) */
+/* -------------------------------------------------------------------------
+   Colours. docs/DESIGN.md explains each one.
+   A theme sets four values; everything else is worked out from them, so the
+   whole app changes when `data-theme` or `.dark` changes on <html>.
+   ------------------------------------------------------------------------- */
+/* Pink is the default */
+:root,
+[data-theme='pink'] { --t-accent: #fcccfc; --t-second: #cde9f0; --t-dark: #17446f; --t-chart: #5fb0cc; }
+
 :root {
-  /* --- Layout Backgrounds --- */
-  --color-canvas: 241 245 249;          /* #F1F5F9 — slate-100, main page bg */
-  --color-surface: 255 255 255;         /* #FFFFFF — card backgrounds */
-  --color-surface-raised: 248 250 252;  /* #F8FAFC — nested cards, table alt rows */
-  --color-surface-overlay: 255 255 255; /* modals, dropdowns */
-  
-  /* --- Sidebar --- */
-  --color-sidebar: 255 255 255;         /* #FFFFFF — clean light sidebar matching dashboard */
-  --color-sidebar-foreground: 100 116 139;  /* #64748B — slate-500 */
-  --color-sidebar-muted: 148 163 184;       /* #94A3B8 — slate-400 */
-  --color-sidebar-active-bg: 239 246 255;    /* #EFF6FF — subtle blue-50 */
-  --color-sidebar-hover: 248 250 252;       /* #F8FAFC — slate-50 */
-  
-  /* --- Text Hierarchy --- */
-  --color-text-primary: 15 23 42;       /* #0F172A — headings, primary text */
-  --color-text-secondary: 71 85 105;    /* #475569 — body text, descriptions */
-  --color-text-muted: 148 163 184;      /* #94A3B8 — labels, captions */
-  --color-text-inverse: 248 250 252;    /* #F8FAFC — text on dark backgrounds */
-  
-  /* --- Borders --- */
-  --color-border: 226 232 240;          /* #E2E8F0 — visible, not invisible */
-  --color-border-light: 241 245 249;    /* #F1F5F9 — subtle inner borders */
-  --color-border-dark: 203 213 225;     /* #CBD5E1 — emphasis borders */
-  
-  /* --- Accent / Brand Colors --- */
-  --color-accent-blue: 59 130 246;      /* #3B82F6 — primary actions */
-  --color-accent-blue-subtle: 219 234 254;  /* #DBEAFE — blue-100 */
-  --color-accent-green: 34 197 94;      /* #22C55E — success, present */
-  --color-accent-green-subtle: 220 252 231; /* #DCFCE7 — green-100 */
-  --color-accent-amber: 245 158 11;     /* #F59E0B — warning, pending */
-  --color-accent-amber-subtle: 254 243 199; /* #FEF3C7 — amber-100 */
-  --color-accent-rose: 239 68 68;       /* #EF4444 — error, absent */
-  --color-accent-rose-subtle: 254 226 226;  /* #FEE2E2 — red-100 */
-  --color-accent-violet: 139 92 246;    /* #8B5CF6 — badges, highlights */
-  --color-accent-violet-subtle: 237 233 254; /* #EDE9FE — violet-100 */
-  --color-accent-teal: 20 184 166;      /* #14B8A6 — info, secondary success */
-  --color-accent-teal-subtle: 204 251 241;  /* #CCFBF1 — teal-100 */
-  
-  /* --- Shadows (via box-shadow, not RGB triplets) --- */
-  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
-  --shadow-elevated: 0 4px 16px -2px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
-  --shadow-modal: 0 20px 60px -12px rgba(0, 0, 0, 0.2);
-  
-  /* --- Input / Form --- */
-  --color-input-bg: 255 255 255;
-  --color-input-border: 203 213 225;    /* #CBD5E1 */
-  --color-input-focus: 59 130 246;      /* blue-500 focus ring */
-  --color-input-placeholder: 148 163 184;
-  
-  /* --- Misc --- */
-  --color-ring: 59 130 246;             /* focus ring color */
-  --radius: 0.75rem;                    /* default border radius */
+  --canvas: #f8f8f8;
+  --surface: #ffffff;
+  --inset: #f7f7f8;
+  --line: #e3e5e8;
+  --line-strong: #b3b7bb;
+  --ink: #1a222c;
+  --quiet: #636b76;
+
+  --accent: var(--t-accent);
+  --accent-soft: color-mix(in oklab, var(--t-accent) 42%, #fff);
+  --on-accent: var(--t-dark);
+  --second: var(--t-second);
+  --second-soft: color-mix(in oklab, var(--t-second) 48%, #fff);
+  --on-second: #14202e;
+  --strong: var(--t-dark);
+  --on-strong: #ffffff;
+  --heading: var(--t-dark);
+  --chart-2: var(--t-chart);
+
+  --link: #0b7a94;
+  --ok: #1f8060;
+  --risk: #c93a3a;
+  --on-status: #ffffff;
+  --backdrop: rgb(12 22 38 / 0.42);
+  --float: 0 10px 30px rgb(20 40 70 / 0.14);
 }
 
-/* 🌙 DARK MODE */
+[data-theme='lavender'] { --t-accent: #d9ccff; --t-second: #cfeadb; --t-dark: #372f6e; --t-chart: #5fb585; }
+[data-theme='mint'] { --t-accent: #b4ead1; --t-second: #fbe5c6; --t-dark: #14503f; --t-chart: #e0a050; }
+[data-theme='peach'] { --t-accent: #ffcfb5; --t-second: #cfe2f7; --t-dark: #5a2f3c; --t-chart: #6fa6dc; }
+[data-theme='butter'] { --t-accent: #ffdf86; --t-second: #d3e4f6; --t-dark: #1f3a5f; --t-chart: #6fa6dc; }
+[data-theme='sky'] { --t-accent: #b7d7ff; --t-second: #e6dcf8; --t-dark: #1c3b78; --t-chart: #9a7edb; }
+
 .dark {
-  /* --- Layout Backgrounds --- */
-  --color-canvas: 11 17 32;             /* #0B1120 — deep navy */
-  --color-surface: 30 41 59;            /* #1E293B — slate-800 cards */
-  --color-surface-raised: 39 53 72;     /* #273548 — nested elements */
-  --color-surface-overlay: 39 53 72;    /* modals on dark */
-  
-  /* --- Sidebar --- */
-  --color-sidebar: 15 23 42;            /* #0F172A — slate-900 */
-  --color-sidebar-foreground: 226 232 240;  /* #E2E8F0 — light slate */
-  --color-sidebar-muted: 160 174 192;       /* #A0AEC0 — clear muted */
-  --color-sidebar-active-bg: 30 58 138;     /* #1E3A8A — subtle blue container */
-  --color-sidebar-hover: 30 41 59;          /* #1E293B — slate-800 */
-  
-  /* --- Text Hierarchy (Crisp & Whitish on Dark) --- */
-  --color-text-primary: 248 250 252;    /* #F8FAFC — crisp white */
-  --color-text-secondary: 203 213 225;  /* #CBD5E1 — slate-300, clear & whitish */
-  --color-text-muted: 160 174 192;      /* #A0AEC0 — slate-400, legible text */
-  --color-text-inverse: 15 23 42;       /* dark text for light badges */
-  
-  /* --- Borders --- */
-  --color-border: 51 65 85;             /* #334155 — slate-700 */
-  --color-border-light: 39 53 72;       /* subtle */
-  --color-border-dark: 71 85 105;       /* emphasis */
-  
-  /* --- Accent Colors (same hues, slightly adjusted for dark bg) --- */
-  --color-accent-blue: 96 165 250;      /* #60A5FA — blue-400, brighter on dark */
-  --color-accent-blue-subtle: 23 37 84;     /* blue-950 */
-  --color-accent-green: 74 222 128;     /* #4ADE80 — green-400 */
-  --color-accent-green-subtle: 5 46 22;     /* green-950 */
-  --color-accent-amber: 251 191 36;     /* #FBBF24 — amber-400 */
-  --color-accent-amber-subtle: 69 26 3;     /* amber-950 */
-  --color-accent-rose: 251 113 133;     /* #FB7185 — rose-400 */
-  --color-accent-rose-subtle: 76 5 25;      /* rose-950 */
-  --color-accent-violet: 167 139 250;   /* #A78BFA — violet-400 */
-  --color-accent-violet-subtle: 46 16 101;  /* violet-950 */
-  --color-accent-teal: 45 212 191;      /* #2DD4BF — teal-400 */
-  --color-accent-teal-subtle: 4 47 46;      /* teal-950 */
-  
-  /* --- Shadows (deeper for dark surfaces) --- */
-  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.25), 0 1px 2px -1px rgba(0, 0, 0, 0.2);
-  --shadow-elevated: 0 4px 16px -2px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-  --shadow-modal: 0 20px 60px -12px rgba(0, 0, 0, 0.6);
-  
-  /* --- Input / Form --- */
-  --color-input-bg: 30 41 59;
-  --color-input-border: 71 85 105;
-  --color-input-focus: 96 165 250;
-  --color-input-placeholder: 100 116 139;
-  
-  /* --- Misc --- */
-  --color-ring: 96 165 250;
+  --canvas: #0f1722;
+  --surface: #182231;
+  --inset: #1f2b3c;
+  --line: #2d3b50;
+  --line-strong: #75849a;
+  --ink: #e4eaf2;
+  --quiet: #a3b0c1;
+
+  --accent-soft: color-mix(in oklab, var(--t-accent) 24%, #182231);
+  --on-accent: oklch(from var(--t-dark) 0.27 0.06 h);
+  --second: color-mix(in oklab, var(--t-chart) 34%, #182231);
+  --second-soft: color-mix(in oklab, var(--t-chart) 17%, #182231);
+  --on-second: #e6eef6;
+  --strong: oklch(from var(--t-dark) 0.67 0.12 h);
+  --on-strong: #0f1722;
+  --heading: #dfe9f7;
+  --chart-2: oklch(from var(--t-chart) 0.51 c h);
+
+  --link: #7fcbe0;
+  --ok: #62c9a3;
+  --risk: #f08a84;
+  --on-status: #0f1722;
+  --float: 0 12px 34px rgb(0 0 0 / 0.5);
 }
 
-/* ========================================================================= */
-/* 🔧 GLOBAL BASE STYLES                                                     */
-/* ========================================================================= */
+/* The names used in class attributes: bg-surface, text-muted, bg-accent… */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--inset);
+  --color-border: var(--line);
+  --color-border-dark: var(--line-strong);
 
-* {
-  border-color: rgb(var(--color-border));
-}
+  --color-primary: var(--ink);
+  --color-secondary: var(--quiet);
+  --color-muted: var(--quiet);
+  --color-heading: var(--heading);
+  --color-link: var(--link);
 
-body {
-  background-color: rgb(var(--color-canvas));
-  color: rgb(var(--color-text-primary));
-  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-second: var(--second);
+  --color-second-soft: var(--second-soft);
+  --color-on-second: var(--on-second);
+  --color-strong: var(--strong);
+  --color-on-strong: var(--on-strong);
 
-/* Smooth theme transition */
-html.transitioning,
-html.transitioning *,
-html.transitioning *::before,
-html.transitioning *::after {
-  transition: background-color 0.3s ease, color 0.2s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
-}
+  --color-ok: var(--ok);
+  --color-ok-soft: color-mix(in oklab, var(--ok) 13%, var(--surface));
+  --color-risk: var(--risk);
+  --color-risk-soft: color-mix(in oklab, var(--risk) 12%, var(--surface));
+  --color-on-status: var(--on-status);
+  --color-backdrop: var(--backdrop);
 
-/* ========================================================================= */
-/* 🖱️ INTERACTIVE AFFORDANCE                                                 */
-/* ========================================================================= */
-
-button,
-[role="button"],
-select,
-summary,
-input[type="submit"],
-input[type="button"],
-input[type="reset"],
-input[type="checkbox"],
-input[type="radio"] {
-  cursor: pointer;
+  --shadow-float: var(--float);
 }
 
-/* ========================================================================= */
-/* 📜 CUSTOM SCROLLBARS                                                      */
-/* ========================================================================= */
+@theme {
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgb(var(--color-border-dark));
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--color-text-muted));
-}
+  --text-xs: 12.5px;
+  --text-xs--line-height: 1.45;
+  --text-sm: 14px;
+  --text-sm--line-height: 1.45;
+  --text-base: 16px;
+  --text-base--line-height: 1.4;
+  --text-lg: 17px;
+  --text-lg--line-height: 1.35;
+  --text-xl: 21px;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 23px;
+  --text-2xl--line-height: 1.2;
 
-/* ========================================================================= */
-/* 🃏 CARD COMPONENT STYLES                                                  */
-/* ========================================================================= */
+  --radius-md: 7px;
+  --radius-lg: 9px;
+  --radius-xl: 11px;
+  --radius-2xl: 13px;
+  --radius-3xl: 18px;
 
-.card-soft {
-  background-color: rgb(var(--color-surface));
-  border: 1px solid rgb(var(--color-border));
-  box-shadow: var(--shadow-card);
-  border-radius: var(--radius);
-}
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-pop: pop 0.2s var(--ease-out);
+  --animate-slide-in: slide-in 0.25s var(--ease-out);
 
-.card-hover {
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-elevated);
-  border-color: rgb(var(--color-border-dark));
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(40px); }
+  }
 }
 
-/* ========================================================================= */
-/* 🎯 FOCUS RING UTILITY                                                     */
-/* ========================================================================= */
+@layer base {
+  * {
+    border-color: var(--line);
+  }
 
-.focus-ring {
-  outline: none;
-}
-.focus-ring:focus-visible {
-  outline: 2px solid rgb(var(--color-ring));
-  outline-offset: 2px;
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--heading);
+    letter-spacing: -0.01em;
+  }
+
+  button,
+  [role='button'],
+  select,
+  summary,
+  input:is([type='submit'], [type='button'], [type='checkbox'], [type='radio'], [type='color']) {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+
+  input:is([type='checkbox'], [type='radio']) {
+    accent-color: var(--strong);
+  }
+  ::placeholder {
+    color: var(--quiet);
+    opacity: 1;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
 }
 
-/* ========================================================================= */
-/* 📊 STATUS PILL UTILITIES                                                  */
-/* ========================================================================= */
-
-.pill-success {
-  background-color: rgb(var(--color-accent-green-subtle));
-  color: rgb(var(--color-accent-green));
-}
-.pill-danger {
-  background-color: rgb(var(--color-accent-rose-subtle));
-  color: rgb(var(--color-accent-rose));
-}
-.pill-warning {
-  background-color: rgb(var(--color-accent-amber-subtle));
-  color: rgb(var(--color-accent-amber));
-}
-.pill-info {
-  background-color: rgb(var(--color-accent-blue-subtle));
-  color: rgb(var(--color-accent-blue));
-}
-.pill-violet {
-  background-color: rgb(var(--color-accent-violet-subtle));
-  color: rgb(var(--color-accent-violet));
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

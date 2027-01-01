@@ -6,14 +6,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { Calendar, UserCheck, CalendarCheck, Search, Check } from 'lucide-react';
-import { useAcademicStore } from '../../../store/useAcademicStore';
 import { useMyClasses, useAcademicYears, useAttendanceSheet } from '../../../hooks';
 import { DailyRollCallSheet } from './DailyRollCallSheet';
 import { MonthlyDotMatrix } from './MonthlyDotMatrix';
+import { todayInIndia } from '../../../lib/utils';
 import type { StudentRosterItem } from '../../../types';
 
 export const TeacherClassAttendanceView: React.FC = () => {
-  const { selectedDate, setSelectedDate } = useAcademicStore();
+  const [selectedDate, setSelectedDate] = useState(todayInIndia);
 
   const [activeTab, setActiveTab] = useState<'ROLL_CALL' | 'DOT_MATRIX'>('ROLL_CALL');
   const [selectedClassId, setSelectedClassId] = useState('');
@@ -79,26 +79,16 @@ export const TeacherClassAttendanceView: React.FC = () => {
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Top Header & View Toggles */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary flex items-center gap-2">
-            <span>Class Attendance Engine</span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-blue-subtle text-accent-blue">
-              CBSE &gt;75% Norm
-            </span>
-          </h1>
-          <p className="text-xs text-secondary mt-1">
-            Conduct daily morning roll calls or review institutional dot matrix attendance patterns.
-          </p>
-        </div>
+        <p className="text-sm text-muted">Take today's register, or look back over the month.</p>
 
         {/* View Switcher Pills */}
-        <div className="flex items-center gap-2 bg-surface p-1.5 rounded-2xl border border-border shadow-card">
+        <div className="flex items-center gap-2 bg-surface p-1.5 rounded-3xl">
           <button
             type="button"
             onClick={() => setActiveTab('ROLL_CALL')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'ROLL_CALL'
-                ? 'bg-accent-blue text-white shadow-card'
+                ? 'bg-accent text-on-accent'
                 : 'text-secondary hover:text-primary'
             }`}
           >
@@ -108,9 +98,9 @@ export const TeacherClassAttendanceView: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('DOT_MATRIX')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'DOT_MATRIX'
-                ? 'bg-accent-blue text-white shadow-card'
+                ? 'bg-accent text-on-accent'
                 : 'text-secondary hover:text-primary'
             }`}
           >
@@ -121,15 +111,15 @@ export const TeacherClassAttendanceView: React.FC = () => {
       </div>
 
       {/* Filters & Live Counters */}
-      <div className="bg-surface p-5 rounded-3xl border border-border shadow-card flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
+      <div className="bg-surface p-5 rounded-3xl flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-surface-raised border border-border text-xs font-bold text-secondary">
-            <Calendar className="w-4 h-4 text-accent-blue" />
+            <Calendar className="w-4 h-4 text-link" />
             <input
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="bg-transparent focus:outline-none cursor-pointer"
+              className="bg-transparent cursor-pointer"
             />
           </div>
 
@@ -143,7 +133,7 @@ export const TeacherClassAttendanceView: React.FC = () => {
                 setSelectedSectionId(cls.sections[0].id);
               }
             }}
-            className="px-4 py-2 rounded-2xl bg-surface-raised border border-border text-xs font-bold text-secondary focus:outline-none cursor-pointer"
+            className="px-4 py-2 rounded-2xl bg-surface-raised border border-border text-xs font-bold text-secondary cursor-pointer"
           >
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
@@ -155,7 +145,7 @@ export const TeacherClassAttendanceView: React.FC = () => {
           <select
             value={selectedSectionId}
             onChange={(e) => setSelectedSectionId(e.target.value)}
-            className="px-4 py-2 rounded-2xl bg-surface-raised border border-border text-xs font-bold text-secondary focus:outline-none cursor-pointer"
+            className="px-4 py-2 rounded-2xl bg-surface-raised border border-border text-xs font-bold text-secondary cursor-pointer"
           >
             {activeSections.map((s) => (
               <option key={s.id} value={s.id}>
@@ -171,7 +161,7 @@ export const TeacherClassAttendanceView: React.FC = () => {
               placeholder="Search by Roll No or Name..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-3 py-2 rounded-2xl bg-surface-raised border border-border text-xs focus:outline-none focus:ring-2 focus:ring-brand-sky/20"
+              className="w-full pl-10 pr-3 py-2 rounded-2xl bg-surface-raised border border-border text-xs"
             />
           </div>
         </div>
@@ -181,16 +171,16 @@ export const TeacherClassAttendanceView: React.FC = () => {
           <span className="px-3 py-1.5 rounded-2xl bg-surface-raised text-secondary font-bold text-xs">
             Total: {totalCount}
           </span>
-          <span className="px-3 py-1.5 rounded-2xl bg-accent-green-subtle text-accent-green font-bold text-xs flex items-center gap-1">
+          <span className="px-3 py-1.5 rounded-2xl bg-ok-soft text-ok font-bold text-xs flex items-center gap-1">
             <Check className="w-3.5 h-3.5" /> Present: {presentCount}
           </span>
-          <span className="px-3 py-1.5 rounded-2xl bg-accent-rose-subtle text-accent-rose font-bold text-xs">
+          <span className="px-3 py-1.5 rounded-2xl bg-risk-soft text-risk font-bold text-xs">
             Absent: {absentCount}
           </span>
-          <span className="px-3 py-1.5 rounded-2xl bg-accent-amber-subtle text-accent-amber font-bold text-xs">
+          <span className="px-3 py-1.5 rounded-2xl bg-second-soft text-on-second font-bold text-xs">
             Late: {lateCount}
           </span>
-          <span className="px-3 py-1.5 rounded-2xl bg-accent-blue-subtle text-accent-blue font-bold text-xs">
+          <span className="px-3 py-1.5 rounded-2xl bg-accent-soft text-heading font-bold text-xs">
             {attendanceRate}% Present
           </span>
         </div>
