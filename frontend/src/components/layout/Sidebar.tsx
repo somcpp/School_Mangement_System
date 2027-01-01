@@ -9,9 +9,10 @@ import { useAuth } from '../../context/AuthContext';
 import { menuFor } from '../../lib/navigation';
 import { cn } from '../../lib/utils';
 import { Logo } from '../ui';
+import { MenuNote } from './MenuNote';
 
 const item =
-  'flex h-10.5 w-full items-center gap-2.5 rounded-xl px-4 text-sm font-semibold text-muted transition-colors duration-200 hover:bg-surface-raised hover:text-heading [&_svg]:size-4.5 [&_svg]:shrink-0';
+  'flex h-10 w-full items-center gap-2.5 rounded-xl px-4 text-sm font-semibold text-deep-quiet transition-colors duration-200 hover:bg-deep-raised hover:text-on-deep [&_svg]:size-4.5 [&_svg]:shrink-0';
 
 export const SidebarContent: React.FC = () => {
   const { user, logout } = useAuth();
@@ -19,10 +20,9 @@ export const SidebarContent: React.FC = () => {
   return (
     <div className="flex h-full flex-col px-4 pt-6 pb-5">
       <div className="px-3.5 pb-6">
-        <Logo />
-        {user.school && <p className="mt-1 truncate text-xs text-muted">{user.school.name}</p>}
+        <Logo onDeep />
       </div>
-      <nav aria-label="Main menu" className="grid gap-1">
+      <nav aria-label="Main menu" className="grid gap-0.5">
         {menuFor(user.role).map(({ to, name, icon: Icon }) => (
           <NavLink key={to} to={to} className="group rounded-xl">
             {({ isActive }) => (
@@ -34,7 +34,8 @@ export const SidebarContent: React.FC = () => {
           </NavLink>
         ))}
       </nav>
-      <button type="button" onClick={logout} className={cn(item, 'mt-auto shrink-0')}>
+      <MenuNote role={user.role} />
+      <button type="button" onClick={logout} className={cn(item, 'mt-3 shrink-0')}>
         <LogOut aria-hidden />
         Sign out
       </button>

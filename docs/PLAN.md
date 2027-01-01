@@ -4,7 +4,7 @@ The only plan. It replaces every earlier roadmap, tracker and handover. Updated 
 
 **Goal:** a project that holds up when someone clicks anything and asks anything. Every screen is real, safe, and pleasant to use.
 
-**Status:** steps 0, 1 and 2 done. Step 3 is next.
+**Status:** steps 0, 1 and 2 done. The redesign (step 2b) is under way, then step 3.
 
 ## How it is ordered
 
@@ -80,6 +80,23 @@ Branch: `feat/new-look`
 - [x] Load pages on demand and shrink large images
 - [x] Hide Library, Messages and Settings until they are real
 - [x] Remove invented customers, numbers, reviews and "AI" claims from the public page
+
+## Step 2b. The redesign
+Branch: `feat/redesign`
+
+Step 2 changed the colours but left the old layouts. Every screen is now rebuilt on the approved preview. Features still come in their own steps; here each screen gets its real data in its new form.
+
+- [ ] Shared ways to show things, and colours with a meaning ([DESIGN.md](DESIGN.md))
+- [ ] Navy menu with a card for what is waiting
+- [ ] Home for every role
+- [ ] Attendance and timetable
+- [ ] Students, teachers and classes
+- [ ] Subject page for students: homework, notes, tests and teacher in one place
+- [ ] Homework page for teachers and families
+- [ ] Exams, results and reports
+- [ ] Fees
+- [ ] Notices, calendar and notifications
+- [ ] Platform screens and sign-in
 
 ## Step 3. Attendance and home
 Branches: `feat/attendance`, `feat/home-staff`

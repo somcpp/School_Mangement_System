@@ -1,6 +1,6 @@
 /**
  * @file Table.tsx
- * @description Table with a pale header, whole-row click, and page buttons.
+ * @description Table with a deep header, whole-row click, and page buttons.
  */
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -36,7 +36,7 @@ export function Table<T>({ label, columns, rows, rowKey, onRowClick }: TableProp
               <th
                 key={c.key}
                 scope="col"
-                className={cn(cellClass(c), 'bg-surface-raised py-2.5 font-semibold first:rounded-l-lg last:rounded-r-lg')}
+                className={cn(cellClass(c), 'bg-deep py-2.5 font-semibold text-on-deep first:rounded-l-lg last:rounded-r-lg')}
               >
                 {c.header}
               </th>

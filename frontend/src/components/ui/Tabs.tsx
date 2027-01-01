@@ -23,7 +23,7 @@ export function Tabs<T extends string>({ label, value, onChange, options, classN
           onClick={() => onChange(o.value)}
           className={cn(
             'h-9 shrink-0 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors',
-            o.value === value ? 'bg-second text-on-second' : 'text-muted hover:text-primary'
+            o.value === value ? 'bg-deep text-on-deep' : 'text-muted hover:text-primary'
           )}
         >
           {o.label}

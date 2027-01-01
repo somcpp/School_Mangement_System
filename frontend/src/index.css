@@ -31,6 +31,21 @@
   --heading: var(--t-dark);
   --chart-2: var(--t-chart);
 
+  /* Colours with a meaning of their own, checked for colour blindness in this order */
+  --hue-violet: #6d5bd9;
+  --hue-amber: #e0a030;
+  --hue-leaf: #2f8f68;
+  --hue-sky: #2f86c4;
+  --hue-coral: #d9603b;
+  --hue-rose: #cf4f8d;
+
+  /* Deep panels: the menu, the main panel of a screen, table headers, the main button */
+  --deep: var(--t-dark);
+  --deep-raised: color-mix(in oklab, var(--t-dark) 84%, #fff);
+  --deep-line: color-mix(in oklab, var(--t-dark) 64%, #fff);
+  --deep-quiet: color-mix(in oklab, var(--t-dark) 24%, #fff);
+  --on-deep: #ffffff;
+
   --link: #0b7a94;
   --ok: #1f8060;
   --risk: #c93a3a;
@@ -64,12 +79,52 @@
   --heading: #dfe9f7;
   --chart-2: oklch(from var(--t-chart) 0.51 c h);
 
+  --hue-violet: #7f6ee8;
+  --hue-amber: #c68a1e;
+  --hue-leaf: #2f9a70;
+  --hue-sky: #3a92d2;
+  --hue-coral: #d9603b;
+  --hue-rose: #d65a97;
+
+  --deep: oklch(from var(--t-dark) 0.34 0.075 h);
+  --deep-raised: oklch(from var(--t-dark) 0.42 0.075 h);
+  --deep-line: oklch(from var(--t-dark) 0.54 0.07 h);
+  --deep-quiet: oklch(from var(--t-dark) 0.86 0.03 h);
+
   --link: #7fcbe0;
   --ok: #62c9a3;
   --risk: #f08a84;
   --on-status: #0f1722;
   --float: 0 12px 34px rgb(0 0 0 / 0.5);
 }
+
+/* -------------------------------------------------------------------------
+   Tones. Each subject, and each kind of thing, keeps one colour everywhere.
+   Put data-tone on an element, then use bg-tone, bg-tone-soft, text-tone-ink
+   inside it. lib/tones.ts says which tone belongs to what.
+   ------------------------------------------------------------------------- */
+[data-tone] {
+  --on-tone: #ffffff;
+  --tone-soft: color-mix(in oklab, var(--tone) 17%, var(--surface));
+  --tone-ink: color-mix(in oklab, var(--tone) 58%, #0c1626);
+}
+.dark [data-tone] {
+  --tone-soft: color-mix(in oklab, var(--tone) 27%, var(--surface));
+  --tone-ink: color-mix(in oklab, var(--tone) 42%, #ffffff);
+}
+[data-tone='violet'] { --tone: var(--hue-violet); }
+[data-tone='amber'] { --tone: var(--hue-amber); }
+[data-tone='leaf'] { --tone: var(--hue-leaf); }
+[data-tone='sky'] { --tone: var(--hue-sky); }
+[data-tone='coral'] { --tone: var(--hue-coral); }
+[data-tone='rose'] { --tone: var(--hue-rose); }
+[data-tone='amber'] { --on-tone: #2b1c00; }
+/* The theme's own colours, usable the same way */
+[data-tone='accent'], .dark [data-tone='accent'] { --tone: var(--accent); --on-tone: var(--on-accent); --tone-soft: var(--accent-soft); --tone-ink: var(--heading); }
+[data-tone='second'], .dark [data-tone='second'] { --tone: var(--second); --on-tone: var(--on-second); --tone-soft: var(--second-soft); --tone-ink: var(--heading); }
+[data-tone='deep'], .dark [data-tone='deep'] { --tone: var(--deep); --on-tone: var(--on-deep); --tone-soft: var(--second-soft); --tone-ink: var(--heading); }
+[data-tone='risk'], .dark [data-tone='risk'] { --tone: var(--risk); --on-tone: var(--on-status); --tone-soft: color-mix(in oklab, var(--risk) 12%, var(--surface)); --tone-ink: var(--risk); }
+[data-tone='ok'], .dark [data-tone='ok'] { --tone: var(--ok); --on-tone: var(--on-status); --tone-soft: color-mix(in oklab, var(--ok) 13%, var(--surface)); --tone-ink: var(--ok); }
 
 /* The names used in class attributes: bg-surface, text-muted, bg-accent… */
 @theme inline {
@@ -93,6 +148,17 @@
   --color-on-second: var(--on-second);
   --color-strong: var(--strong);
   --color-on-strong: var(--on-strong);
+
+  --color-deep: var(--deep);
+  --color-deep-raised: var(--deep-raised);
+  --color-deep-line: var(--deep-line);
+  --color-deep-quiet: var(--deep-quiet);
+  --color-on-deep: var(--on-deep);
+
+  --color-tone: var(--tone);
+  --color-on-tone: var(--on-tone);
+  --color-tone-soft: var(--tone-soft);
+  --color-tone-ink: var(--tone-ink);
 
   --color-ok: var(--ok);
   --color-ok-soft: color-mix(in oklab, var(--ok) 13%, var(--surface));
@@ -130,6 +196,11 @@
   --animate-pop: pop 0.2s var(--ease-out);
   --animate-slide-in: slide-in 0.25s var(--ease-out);
 
+  --animate-grow: grow 0.5s var(--ease-out);
+
+  @keyframes grow {
+    from { transform: scaleY(0); }
+  }
   @keyframes pop {
     from { opacity: 0; transform: translateY(-6px) scale(0.98); }
   }
@@ -169,6 +240,11 @@
     letter-spacing: -0.01em;
   }
 
+  /* Headings on a deep panel are white */
+  .on-deep :is(h1, h2, h3, h4) {
+    color: var(--on-deep);
+  }
+
   button,
   [role='button'],
   select,
@@ -181,7 +257,7 @@
   }
 
   input:is([type='checkbox'], [type='radio']) {
-    accent-color: var(--strong);
+    accent-color: var(--deep);
   }
   ::placeholder {
     color: var(--quiet);

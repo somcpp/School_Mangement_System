@@ -1,6 +1,6 @@
 # Design
 
-Calm, soft and professional: pale backgrounds, navy text, one pastel accent. The look is fixed here. What goes on each screen comes from [PRODUCT.md](PRODUCT.md).
+Calm, professional and never dull: pale pages, strong navy panels, a pastel accent, and a colour of its own for each subject. The look is fixed here. What goes on each screen comes from [PRODUCT.md](PRODUCT.md).
 
 ## Colours
 
@@ -24,12 +24,21 @@ Pink is the default. People can switch theme from the top bar, and the choice is
 | Text | `#1a222c` | `#e4eaf2` |
 | Quiet text | `#636b76` | `#a3b0c1` |
 
-- **Accent:** the main button, the selected menu item, and "now". Text on it is always dark.
-- **Second colour:** other buttons, filters and highlights.
-- **Dark fill:** the strongest mark on the page. Use it little.
+- **Dark fill (`deep`):** the menu, table headers, the main button, and one strong panel on a screen. It gives the page its weight, so the app never looks washed out.
+- **Accent:** selected, happening now, or wants a look. Also the main button on a dark panel.
+- **Second colour:** other buttons, filters and quiet highlights.
 - **Status colours are separate** and never change with the theme: green for done, red for absent, overdue or failed. Always with a word, never colour alone.
-- In dark mode the accent keeps its pastel, the second colour becomes a deep tint, and the dark fill becomes a light blue.
-- Charts use accent, second chart colour and dark fill. All six themes passed a colour-blind check in both modes. Check again if a colour changes.
+
+### More colours, each with a meaning
+
+Six extra colours stop the app looking like one shade: violet, amber, leaf, sky, coral and rose. Each belongs to something and keeps it on every screen. `lib/tones.ts` holds the list.
+
+- **Subjects:** Maths violet, Science leaf, English coral, Social Science amber, Hindi rose, Computers sky. A subject looks the same in the timetable, homework, results and its own page.
+- **Calendar:** exams violet, events coral, holidays leaf, meetings amber, notices sky.
+- Large areas use the pale version with dark text. The full colour is for icons, chart marks and small blocks.
+- Never pick one just for decoration. If it has no meaning, use the theme.
+
+In dark mode the accent keeps its pastel, the second colour becomes a deep tint and charts use lighter fills. The themes and the six extra colours passed a colour-blind check in both modes. Check again if one changes.
 
 ## Type
 
@@ -41,20 +50,41 @@ Pink is the default. People can switch theme from the top bar, and the choice is
 - 16px between panels, 18px inside them.
 - Side menu 220px on a computer, hidden behind a button on a tablet, bottom bar on a phone.
 
+## Order on a screen
+
+Not everything matters equally, and the page should say so before anyone reads it.
+
+1. **One thing first.** The answer to why this person opened the page, in the strongest form: a `Hero`, or a large chart or register. Only one per screen.
+2. **What to do about it.** Waiting jobs, each with one button.
+3. **What helps.** Related lists, charts and the month, in quiet panels.
+
+**Full, not crowded.** A page with one small list and white space below it is unfinished: add what the person would look for next. A page where everything shouts is crowded: move the least used part behind a tab, a drawer or its own page. Each thing shown opens in one click.
+
 ## Choosing how to show something
 
-Not everything is a card. Pick the form that fits.
+Before adding another card or table, ask whether there is a clearer and more interesting form. These are in `components/show/`.
 
-| Content | Form |
-|---|---|
-| People to compare or sort | Table with a details drawer |
-| A register | Rows with Present, Absent, Late |
-| Every class at once | Colour grid |
-| A day or week | Time strip or timetable |
-| Things to act on | Plain list with one button each |
-| Change over time | Line |
-| Comparing groups | Bars |
-| One number | Just the number and its label |
+| Content | Form | Part |
+|---|---|---|
+| The most important thing now | Dark panel with one action | `Hero` |
+| A day, or a history | Steps joined by a line | `Chain` |
+| Stages of one thing (fee quarters, an exam) | Steps across | `Path` |
+| The school day | Time strip | `DayStrip` |
+| One percentage with a limit, like 75% | Ring with a mark | `Ring` |
+| A percentage in a list | Thin bar | `Meter` |
+| How many of a small group | One square each | `Dots` |
+| Every class at once | Colour grid | grid of buttons |
+| A month of days | Small month, days coloured | `Month` |
+| Something on a date | Day and month block | `DateBlock` |
+| Things to act on | Rows with one button each | `Rows`, `Row` |
+| A door to a class or a subject | Coloured tile | `Tile` |
+| Change over time | Filled line | `Trend` |
+| Comparing groups | Bars | `Bars` |
+| Parts of a whole | Donut, at most five parts | `Donut` |
+| People to compare or sort | Table with a details drawer | `Table`, `Drawer` |
+| A few key numbers | Number tiles, one of them dark | `Stats`, `Stat` |
+
+Use at least three different forms on a main screen, and never the same form twice in a row without a reason.
 
 ## Movement
 
