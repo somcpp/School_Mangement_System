@@ -6,12 +6,14 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import screen from '../assets/attendance-screen.webp';
-import { ThemePicker } from '../components/layout/ThemePicker';
+import homeDark from '../assets/home-dark.webp';
+import homeLight from '../assets/home-light.webp';
+import { DarkButton, ThemePicker } from '../components/layout/ThemePicker';
 import { RegisterSchool } from '../components/features/welcome/RegisterSchool';
 import { rupees } from '../components/features/welcome/rupees';
 import { Button, ErrorNote, Loading, Logo, Tabs } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useSubscriptionPlans } from '../hooks';
 import { homeFor } from '../lib/navigation';
 import type { SubscriptionPlanItem } from '../services/subscription.service';
@@ -47,6 +49,7 @@ const INDIA = [
 ];
 
 export const LandingPage: React.FC = () => {
+  const { isDark } = useTheme();
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const plans = useSubscriptionPlans();
@@ -63,6 +66,7 @@ export const LandingPage: React.FC = () => {
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <header className="relative z-20 flex h-18 items-center gap-2.5">
         <Logo className="mr-auto" />
+        <DarkButton />
         <ThemePicker />
         <Link to={user ? homeFor(user.role) : '/login'} className="flex h-10 items-center rounded-lg bg-accent px-4 font-bold text-on-accent">
           {user ? 'Open app' : 'Sign in'}
@@ -90,13 +94,13 @@ export const LandingPage: React.FC = () => {
           </div>
           <figure>
             <img
-              src={screen}
+              src={isDark ? homeDark : homeLight}
               width={1280}
               height={800}
-              alt="The attendance screen: one class, each student marked present, absent or late."
+              alt="A student's home: the lesson on now, the day as a ribbon of lessons, homework and attendance."
               className="w-full rounded-3xl shadow-float"
             />
-            <figcaption className="mt-2.5 text-center text-xs text-muted">Taking attendance in the demo school</figcaption>
+            <figcaption className="mt-2.5 text-center text-xs text-muted">A student's home in the demo school</figcaption>
           </figure>
         </section>
 
