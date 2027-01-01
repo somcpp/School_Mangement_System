@@ -3,4 +3,4 @@ dist/
 .env
 *.log
 .env.local
-uploads/
+/uploads/

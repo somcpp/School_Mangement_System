@@ -1,72 +1,40 @@
 /**
  * @file local.storage.ts
- * @description Local Filesystem Storage Provider.
- * Stores files in the server's uploads/ folder and serves them via static Express middleware.
+ * @description Keeps files in a folder on the server.
  */
-
 import fs from 'fs/promises';
 import path from 'path';
-import crypto from 'crypto';
-import { StorageProvider, UploadedFilePayload, StoredFileResult } from './storage.provider.js';
 import { env } from '../../config/env.js';
+import type { StorageProvider } from './storage.provider.js';
+
+const isMissing = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT';
 
 export class LocalStorageProvider implements StorageProvider {
-  private baseDir: string;
+  private baseDir = path.resolve(process.cwd(), env.UPLOAD_DIR);
 
-  constructor() {
-    this.baseDir = path.resolve(process.cwd(), env.UPLOAD_DIR || 'uploads');
+  private locate(key: string) {
+    const target = path.resolve(this.baseDir, key);
+    if (!target.startsWith(this.baseDir + path.sep)) throw new Error('File key is outside the upload folder');
+    return target;
   }
 
-  async saveFile(file: UploadedFilePayload, category: string = 'general'): Promise<StoredFileResult> {
-    const cleanCategory = category.replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase() || 'general';
-    const targetDir = path.join(this.baseDir, cleanCategory);
-
-    // Ensure directory exists
-    await fs.mkdir(targetDir, { recursive: true });
-
-    // Generate unique, collision-proof filename
-    const ext = path.extname(file.originalname).toLowerCase();
-    const uniqueSuffix = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
-    const safeBaseName = path
-      .basename(file.originalname, ext)
-      .replace(/[^a-zA-Z0-9_-]/g, '_')
-      .slice(0, 50);
-    const filename = `${safeBaseName}-${uniqueSuffix}${ext}`;
-    const filePath = path.join(targetDir, filename);
-
-    // Write buffer to disk
-    await fs.writeFile(filePath, file.buffer);
-
-    // Public URL accessible via Express static handler
-    const url = `/uploads/${cleanCategory}/${filename}`;
-
-    return {
-      url,
-      filename,
-      originalName: file.originalname,
-      mimetype: file.mimetype,
-      size: file.size,
-      category: cleanCategory,
-    };
+  async save(key: string, contents: Buffer) {
+    const target = this.locate(key);
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, contents);
   }
 
-  async deleteFile(fileUrlOrKey: string): Promise<boolean> {
+  async open(key: string) {
     try {
-      // Remove '/uploads/' prefix to locate the file on disk
-      const relativePath = fileUrlOrKey.startsWith('/uploads/')
-        ? fileUrlOrKey.replace('/uploads/', '')
-        : fileUrlOrKey;
-      const targetPath = path.join(this.baseDir, relativePath);
-
-      // Verify the path is within baseDir (security prevention against path traversal)
-      if (!targetPath.startsWith(this.baseDir)) {
-        return false;
-      }
-
-      await fs.unlink(targetPath);
-      return true;
-    } catch {
-      return false;
+      const file = await fs.open(this.locate(key));
+      return file.createReadStream();
+    } catch (error) {
+      if (isMissing(error)) return null;
+      throw error;
     }
+  }
+
+  async remove(key: string) {
+    await fs.rm(this.locate(key), { force: true });
   }
 }
