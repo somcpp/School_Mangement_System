@@ -25,7 +25,7 @@ The only plan. It replaces every earlier roadmap, tracker and handover. Updated 
 Branches: `docs/one-plan`, `feat/phase-1-real-data`, `chore/local-setup`
 
 - [x] One plan, one set of rules, old documents removed
-- [ ] Bring in pull request #7. It removes most sample data, limits students and parents to their own records, and makes payments safer. Tested on 1 January with the latest `main`: one small conflict, both builds pass, 47 backend and 24 frontend tests pass
+- [x] Bring in pull request #7. It removes most sample data, limits students and parents to their own records, and makes payments safer. All 71 tests pass, and every page was opened as all five roles on a local database
 - [ ] Local database for development and tests, so the shared online one is never touched
 - [ ] Tests never read the real `.env`
 - [ ] Start database migrations
