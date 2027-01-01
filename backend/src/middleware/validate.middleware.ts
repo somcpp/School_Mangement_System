@@ -5,9 +5,9 @@
  */
 
 import { Request, Response, NextFunction } from 'express';
-import { AnyZodObject, ZodError } from 'zod';
+import { ZodObject } from 'zod';
 
-export const validate = (schema: AnyZodObject) => {
+export const validate = (schema: ZodObject) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const parsed = await schema.parseAsync({
@@ -18,14 +18,11 @@ export const validate = (schema: AnyZodObject) => {
 
       // Assign sanitized and coerced data back to request
       req.body = parsed.body ?? req.body;
-      req.query = parsed.query ?? req.query;
-      req.params = parsed.params ?? req.params;
+      req.query = (parsed.query as Request['query'] | undefined) ?? req.query;
+      req.params = (parsed.params as Request['params'] | undefined) ?? req.params;
 
       next();
     } catch (error) {
-      if (error instanceof ZodError) {
-        return next(error);
-      }
       next(error);
     }
   };
