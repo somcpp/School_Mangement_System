@@ -4,10 +4,10 @@
  */
 import React from 'react';
 import { useTimetable } from '../../../hooks';
-import { clock, flatWeek, slotsOf, stateOf } from '../../../lib/schoolDay';
+import { flatWeek, slotsOf } from '../../../lib/schoolDay';
 import { subjectLook } from '../../../lib/tones';
 import { SCHOOL_DAYS } from '../../../services';
-import { Chain, Head, useNow } from '../../show';
+import { DayStack, Head, useNow } from '../../show';
 import { ErrorNote, Loading, Panel } from '../../ui';
 
 export const SectionToday: React.FC<{ sectionId: string }> = ({ sectionId }) => {
@@ -36,17 +36,11 @@ export const SectionToday: React.FC<{ sectionId: string }> = ({ sectionId }) => 
       ) : slots.length === 0 ? (
         <p className="text-sm text-muted">No lessons in the timetable yet.</p>
       ) : (
-        <Chain
-          compact
+        <DayStack
+          slots={slots}
+          live={isToday}
           label="Lessons"
-          steps={slots.map((s) => ({
-            id: s.id,
-            when: clock(s.start),
-            title: s.title,
-            note: s.entry?.teacher?.user.name,
-            tone: s.kind === 'lesson' ? subjectLook(s.title).tone : 'second',
-            state: isToday ? stateOf(s, now.time) : 'next',
-          }))}
+          look={(s) => ({ ...subjectLook(s.title), title: s.title, lines: [s.entry?.teacher?.user.name ?? 'No teacher yet'] })}
         />
       )}
     </Panel>

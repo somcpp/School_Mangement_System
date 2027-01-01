@@ -4,9 +4,10 @@ import { Link } from 'react-router-dom';
 import { useStudentResults } from '../../../hooks';
 import type { TimetableEntry } from '../../../services';
 import { NEEDED, standing } from '../../../lib/attendance';
-import { clock, slotsOf, stateOf } from '../../../lib/schoolDay';
+import { daysUntil } from '../../../lib/dates';
+import { clock, slotsOf } from '../../../lib/schoolDay';
 import { subjectLook, type Tone } from '../../../lib/tones';
-import { Bars, Chain, Head, IconDot, Ring, Row, Rows, useNow } from '../../show';
+import { Bars, DayRibbon, dayNote, Head, IconDot, Ring, Row, Rows, useNow } from '../../show';
 import { ErrorNote, Loading, Panel, Pill } from '../../ui';
 import { dueLabel } from '../homework/homework';
 import { nextSchoolDay, teacherOf } from '../timetable/days';
@@ -15,38 +16,50 @@ export const More: React.FC<{ to: string; children: React.ReactNode }> = ({ to, 
   <Link to={to} className="rounded-lg bg-second px-3 py-1.5 text-xs font-bold text-on-second transition hover:brightness-95">{children}</Link>
 );
 
-/** Today's lessons on a line. When there are none left to show, the next school day. */
-export const DayLessons: React.FC<{ entries: TimetableEntry[]; loading: boolean; error: unknown; onRetry: () => void }> = ({ entries, loading, error, onRetry }) => {
+const WEEK = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+
+interface DayLessonsProps {
+  entries: TimetableEntry[];
+  loading: boolean;
+  error: unknown;
+  onRetry: () => void;
+  /** Used to mark a lesson whose homework is due that day. */
+  homework: Work[];
+  /** Students open a subject from its lesson. */
+  openSubjects?: boolean;
+}
+
+/** Today's lessons as a ribbon. When there are none left to show, the next school day. */
+export const DayLessons: React.FC<DayLessonsProps> = ({ entries, loading, error, onRetry, homework, openSubjects = false }) => {
   const { day, time } = useNow();
   const today = slotsOf(entries, day);
   const over = today.length > 0 && today[today.length - 1].end <= time;
   const next = nextSchoolDay(entries, day);
   const showNext = (today.length === 0 || over) && next !== null;
   const slots = showNext ? next.slots : today;
+  const daysAhead = showNext ? (WEEK.indexOf(next.day) - WEEK.indexOf(day) + 7) % 7 || 7 : 0;
+  const isDue = (subject: string) => homework.some((w) => !w.done && w.subject === subject && daysUntil(w.dueDate) === daysAhead);
+
   return (
     <Panel>
-      <Head title={showNext ? next.name : 'Today'} action={<More to="/timetable">Week</More>} className="mb-2" />
+      <Head title={showNext ? next.name : 'Today'} note={showNext ? `Starts at ${clock(slots[0].start)}` : dayNote(slots, time)} action={<More to="/timetable">Week</More>} />
       {loading ? (
-        <Loading rows={6} />
+        <Loading rows={3} />
       ) : error ? (
         <ErrorNote error={error} what="lessons" onRetry={onRetry} />
       ) : slots.length === 0 ? (
         <p className="text-sm text-muted">Lessons appear here once the school adds the timetable.</p>
       ) : (
-        <Chain
-          compact
+        <DayRibbon
+          slots={slots}
+          live={!showNext}
           label={showNext ? `Lessons, ${next.name}` : "Today's lessons"}
-          steps={slots.map((slot) => {
-            const state = showNext ? 'next' : stateOf(slot, time);
-            return {
-              id: slot.id,
-              when: clock(slot.start),
-              title: slot.title,
-              note: slot.entry && [teacherOf(slot.entry), slot.entry.roomNumber].filter(Boolean).join(', '),
-              state,
-              tone: slot.entry ? subjectLook(slot.title).tone : 'second',
-              end: state === 'now' ? <Pill tone="accent">Now</Pill> : undefined,
-            };
+          look={(slot) => ({
+            ...subjectLook(slot.title),
+            title: slot.title.replace('Mathematics', 'Maths'),
+            lines: [teacherOf(slot.entry), slot.entry?.roomNumber],
+            to: openSubjects && slot.entry ? `/my-subjects/${slot.entry.subjectId}` : undefined,
+            badge: isDue(slot.title) ? 'Work due' : undefined,
           })}
         />
       )}

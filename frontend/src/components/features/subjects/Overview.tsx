@@ -8,7 +8,8 @@ import type { MySubject, StudyNote } from '../../../types';
 import type { TimetableEntry } from '../../../services/timetable.service';
 import { clock } from '../../../lib/schoolDay';
 import { subjectLook } from '../../../lib/tones';
-import { Chain, Columns, Head, MeterRow, Ring } from '../../show';
+import { cn } from '../../../lib/utils';
+import { Columns, Head, MeterRow, Ring } from '../../show';
 import { Avatar, Button, Panel } from '../../ui';
 import { HomeworkChain, NoteTiles, averageMark, sortHomework, type HomeworkItem } from '../homework';
 import { dayName, type NextLesson, type SubjectTests } from './subject';
@@ -87,18 +88,18 @@ export const Overview: React.FC<OverviewProps> = ({ subject, homework, notes, te
           {lessons.length > 0 && (
             <Panel>
               <Head title="Each week" action={<More onClick={() => onTab('lessons')}>See all</More>} className="mb-2" />
-              <Chain
-                compact
-                label={`${subject.name} lessons each week`}
-                steps={lessons.map((e) => ({
-                  id: e.id,
-                  when: clock(e.startTime),
-                  title: dayName(e.dayOfWeek),
-                  note: e.roomNumber ?? undefined,
-                  tone,
-                  state: e.id === next?.entry.id ? 'now' : 'next',
-                }))}
-              />
+              <ol aria-label={`${subject.name} lessons each week`} className="grid grid-cols-3 gap-1.5">
+                {lessons.map((e) => {
+                  const isNext = e.id === next?.entry.id;
+                  return (
+                    <li key={e.id} data-tone={tone} className={cn('rounded-xl px-2.5 py-2 text-xs', isNext ? 'bg-tone text-on-tone' : 'bg-tone-soft text-tone-ink')}>
+                      {dayName(e.dayOfWeek).slice(0, 3)}
+                      <b className="block text-base">{clock(e.startTime)}</b>
+                      <span className="block leading-tight">{isNext ? 'Next' : e.roomNumber}</span>
+                    </li>
+                  );
+                })}
+              </ol>
             </Panel>
           )}
         </>

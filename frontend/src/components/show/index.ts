@@ -4,4 +4,5 @@ export * from './Figures';
 export * from './Chain';
 export * from './Month';
 export * from './Charts';
-export { DayStrip, useNow } from './DayStrip';
+export * from './DayRibbon';
+export { useNow } from './useNow';
