@@ -1,98 +1,63 @@
 /**
  * @file ThemeContext.tsx
- * @description Production theme provider with system preference detection,
- * localStorage persistence, and smooth crossfade transitions.
- * 
- * Architecture:
- * - Toggles `.dark` class on <html> element
- * - CSS custom properties in index.css handle all color changes
- * - Components use semantic tokens (bg-surface, text-primary) — zero per-component dark: prefixes
+ * @description The chosen colour theme and light or dark mode, remembered on this device.
+ * It only sets `data-theme` and `.dark` on <html>; src/index.css does the rest.
+ * index.html sets the same two things before the first paint.
  */
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-
-type Theme = 'light' | 'dark' | 'system';
-type ResolvedTheme = 'light' | 'dark';
+export const COLOURS = ['pink', 'lavender', 'mint', 'peach', 'butter', 'sky'] as const;
+export type Colour = (typeof COLOURS)[number];
+export type Mode = 'light' | 'dark' | 'system';
 
 interface ThemeContextValue {
-  theme: Theme;
-  resolvedTheme: ResolvedTheme;
-  setTheme: (theme: Theme) => void;
-  toggleTheme: () => void;
+  colour: Colour;
+  setColour: (colour: Colour) => void;
+  mode: Mode;
+  setMode: (mode: Mode) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'schoolhub-theme';
+const COLOUR_KEY = 'schoolhub-colour';
+const MODE_KEY = 'schoolhub-theme';
 
-function getSystemTheme(): ResolvedTheme {
-  if (typeof window === 'undefined') return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
-function resolveTheme(theme: Theme): ResolvedTheme {
-  if (theme === 'system') return getSystemTheme();
-  return theme;
-}
+const read = <T extends string>(key: string, allowed: readonly T[], fallback: T): T => {
+  const saved = localStorage.getItem(key) as T | null;
+  return saved && allowed.includes(saved) ? saved : fallback;
+};
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === 'undefined') return 'light';
-    const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
-    return stored || 'light';
-  });
+  const [colour, setColourState] = useState(() => read(COLOUR_KEY, COLOURS, 'pink'));
+  const [mode, setModeState] = useState(() => read<Mode>(MODE_KEY, ['light', 'dark', 'system'], 'light'));
 
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveTheme(theme));
-
-  // Apply theme class to <html> element
-  const applyTheme = useCallback((resolved: ResolvedTheme) => {
-    const root = document.documentElement;
-    // Enable smooth transition for theme change
-    root.style.setProperty('color-scheme', resolved);
-    if (resolved === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    setResolvedTheme(resolved);
-  }, []);
-
-  // Listen for system theme changes when theme === 'system'
   useEffect(() => {
-    const resolved = resolveTheme(theme);
-    applyTheme(resolved);
+    document.documentElement.dataset.theme = colour;
+  }, [colour]);
 
-    if (theme === 'system') {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      const handler = (e: MediaQueryListEvent) => {
-        applyTheme(e.matches ? 'dark' : 'light');
-      };
-      mediaQuery.addEventListener('change', handler);
-      return () => mediaQuery.removeEventListener('change', handler);
-    }
-  }, [theme, applyTheme]);
+  useEffect(() => {
+    const device = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () =>
+      document.documentElement.classList.toggle('dark', mode === 'dark' || (mode === 'system' && device.matches));
+    apply();
+    device.addEventListener('change', apply);
+    return () => device.removeEventListener('change', apply);
+  }, [mode]);
 
-  const setTheme = useCallback((newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem(STORAGE_KEY, newTheme);
+  const setColour = useCallback((next: Colour) => {
+    setColourState(next);
+    localStorage.setItem(COLOUR_KEY, next);
+  }, []);
+  const setMode = useCallback((next: Mode) => {
+    setModeState(next);
+    localStorage.setItem(MODE_KEY, next);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    const newTheme = resolvedTheme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-  }, [resolvedTheme, setTheme]);
-
-  return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ colour, setColour, mode, setMode }}>{children}</ThemeContext.Provider>;
 };
 
 export function useTheme(): ThemeContextValue {
   const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
+  if (!context) throw new Error('useTheme must be used within a ThemeProvider');
   return context;
 }
