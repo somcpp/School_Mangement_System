@@ -5,6 +5,7 @@
 
 import { z } from 'zod';
 import { PaymentMethod } from '@prisma/client';
+import { amountSchema } from '../../utils/money.js';
 
 export const createFeeStructureSchema = z.object({
   body: z.object({
@@ -17,7 +18,7 @@ export const createFeeStructureSchema = z.object({
       .array(
         z.object({
           name: z.string().min(1, 'Item name is required (e.g. Tuition, Lab, Sports)'),
-          amount: z.number().positive('Item amount must be positive'),
+          amount: amountSchema('Item amount must be more than zero'),
         })
       )
       .min(1, 'At least one fee breakdown item is required'),
@@ -37,7 +38,7 @@ export const generateInvoicesSchema = z.object({
 export const collectPaymentSchema = z.object({
   body: z.object({
     feeInvoiceId: z.string().uuid('Invalid feeInvoiceId'),
-    amount: z.number().positive('Payment amount must be greater than zero'),
+    amount: amountSchema('Payment amount must be more than zero'),
     paymentMethod: z.nativeEnum(PaymentMethod).default(PaymentMethod.CASH),
     transactionRef: z.string().optional(),
     remarks: z.string().optional(),
@@ -48,14 +49,13 @@ export const collectPaymentSchema = z.object({
 export const createFeeOrderSchema = z.object({
   body: z.object({
     feeInvoiceId: z.string().uuid('Invalid feeInvoiceId'),
-    amount: z.number().positive('Payment amount must be greater than zero'),
+    amount: amountSchema('Payment amount must be more than zero'),
   }),
 });
 
 export const verifyFeePaymentSchema = z.object({
   body: z.object({
     feeInvoiceId: z.string().uuid('Invalid feeInvoiceId'),
-    amount: z.number().positive('Payment amount must be greater than zero'),
     razorpayOrderId: z.string().min(1, 'Razorpay order ID required'),
     razorpayPaymentId: z.string().min(1, 'Razorpay payment ID required'),
     razorpaySignature: z.string().min(1, 'Razorpay signature required'),

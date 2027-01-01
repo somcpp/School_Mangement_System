@@ -21,8 +21,6 @@ export interface DemoSchool {
   domain: string;
   address: string;
   phone: string;
-  /** Keeps invoice and receipt numbers different between the demo schools. */
-  numberPrefix: string;
   admin: { name: string; email: string };
   classes: number[];
   sections: string[];
@@ -87,7 +85,6 @@ export const SCHOOLS: DemoSchool[] = [
     domain: delhi,
     address: 'Sector 14, Rohini, New Delhi',
     phone: '+91 11 5550 0114',
-    numberPrefix: '',
     admin: { name: 'Rajesh Malhotra', email: `admin@${delhi}` },
     classes: [6, 7, 8, 9, 10],
     sections: ['A', 'B'],
@@ -129,7 +126,6 @@ export const SCHOOLS: DemoSchool[] = [
     domain: pune,
     address: 'Baner Road, Pune',
     phone: '+91 20 5550 0128',
-    numberPrefix: 'GV-',
     admin: { name: 'Sneha Kulkarni', email: `admin@${pune}` },
     classes: [6, 7, 8],
     sections: ['A'],

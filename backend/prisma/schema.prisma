@@ -150,6 +150,8 @@ model School {
   announcements   Announcement[]
   documents       Document[]
   auditLogs       AuditLog[]
+  numberSequences NumberSequence[]
+  storedFiles     StoredFile[]
 
   @@index([status])
   @@index([code])
@@ -185,6 +187,7 @@ model PlatformInvoice {
   dueDate       DateTime
   paidAt        DateTime?
   paymentMethod String?
+  gatewayPaymentId String?    @unique // Razorpay payment id: one payment pays for one school
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
@@ -226,6 +229,7 @@ model User {
   createdAnnouncements Announcement[]
   sentNotifications    Notification[]
   auditLogs            AuditLog[]
+  storedFiles          StoredFile[]
 
   @@index([schoolId])
   @@index([email])
@@ -720,7 +724,7 @@ model FeeInvoice {
   academicYearId String
   studentId      String
   feeStructureId String?
-  invoiceNumber  String        @unique // e.g. "INV-2026-0001"
+  invoiceNumber  String        // e.g. "INV-2026-00001", unique inside the school
   totalAmount    Decimal       @db.Decimal(10, 2)
   discountAmount Decimal       @default(0.0) @db.Decimal(10, 2)
   paidAmount     Decimal       @default(0.0) @db.Decimal(10, 2)
@@ -736,6 +740,7 @@ model FeeInvoice {
   feeStructure   FeeStructure? @relation(fields: [feeStructureId], references: [id], onDelete: SetNull)
   payments       FeePayment[]
 
+  @@unique([schoolId, invoiceNumber])
   @@index([schoolId, status])
   @@index([studentId])
 }
@@ -746,10 +751,11 @@ model FeePayment {
   schoolId       String
   feeInvoiceId   String
   studentId      String
-  receiptNumber  String        @unique // e.g. "REC-2026-0001"
+  receiptNumber  String        // e.g. "REC-2026-00001", unique inside the school
   amount         Decimal       @db.Decimal(10, 2)
   paymentMethod  PaymentMethod @default(CASH)
   transactionRef String?       // e.g. UPI ref or Cheque number
+  gatewayPaymentId String?     @unique // Razorpay payment id: an online payment is recorded once
   remarks        String?
   paidAt         DateTime      @default(now())
   createdAt      DateTime      @default(now())
@@ -758,9 +764,22 @@ model FeePayment {
   feeInvoice     FeeInvoice    @relation(fields: [feeInvoiceId], references: [id], onDelete: Cascade)
   student        Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
+  @@unique([schoolId, receiptNumber])
   @@index([schoolId, paidAt])
   @@index([feeInvoiceId])
   @@index([studentId])
+}
+
+/// Last number used for invoices ("INV") and receipts ("REC") in each school and school year
+model NumberSequence {
+  schoolId String
+  kind     String
+  year     Int
+  last     Int    @default(0)
+
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@id([schoolId, kind, year])
 }
 
 // ==============================================================================
@@ -820,4 +839,23 @@ model Document {
   school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@index([schoolId, entityType, entityId])
+}
+
+/// An uploaded file. It is opened through the API, which checks who is asking.
+model StoredFile {
+  id           String   @id @default(uuid())
+  schoolId     String?  // Empty for files of the platform admin
+  ownerId      String
+  key          String   @unique // Where the storage provider keeps it
+  category     String
+  originalName String
+  mimeType     String
+  size         Int
+  createdAt    DateTime @default(now())
+
+  school       School?  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  owner        User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
+  @@index([ownerId])
 }

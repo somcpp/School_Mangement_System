@@ -11,6 +11,7 @@ import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { requestLogger } from './middleware/requestLogger.middleware.js';
 import { errorHandler } from './middleware/error.middleware.js';
+import { allowedOrigins, requireKnownOrigin } from './middleware/origin.middleware.js';
 import { AppError } from './utils/apiError.js';
 
 // Route imports
@@ -21,6 +22,7 @@ import { parentRoutes } from './modules/parents/parent.routes.js';
 import { studentRoutes } from './modules/students/students.routes.js';
 import { teacherRoutes } from './modules/teachers/teachers.routes.js';
 import { attendanceRoutes } from './modules/attendance/attendance.routes.js';
+import { razorpayWebhookRoutes } from './modules/finance/razorpay-webhook.routes.js';
 import { financeRoutes } from './modules/finance/finance.routes.js';
 import { examRoutes } from './modules/examinations/exams.routes.js';
 import { timetableRoutes } from './modules/timetable/timetable.routes.js';
@@ -28,13 +30,13 @@ import { assignmentRoutes } from './modules/assignments/assignments.routes.js';
 import { announcementRoutes } from './modules/announcements/announcements.routes.js';
 import { dashboardRoutes } from './modules/dashboards/dashboard.routes.js';
 import { reportRoutes } from './modules/reports/reports.routes.js';
-import path from 'path';
 import { subscriptionRoutes } from './modules/subscriptions/subscriptions.routes.js';
 import { uploadRoutes } from './modules/uploads/uploads.routes.js';
 import { notificationRoutes } from './modules/notifications/notifications.routes.js';
 
 export const createApp = (): Express => {
   const app = express();
+  app.set('trust proxy', env.TRUST_PROXY_HOPS);
 
   // 1. Core Security & Parsing Middleware
   app.use(
@@ -44,19 +46,21 @@ export const createApp = (): Express => {
   );
   app.use(
     cors({
-      origin: env.CORS_ORIGIN.split(',').map((o) => o.trim()),
+      origin: allowedOrigins,
       credentials: true, // Required for HttpOnly Cookies
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'x-school-id'],
     })
   );
   app.use(cookieParser());
-  app.use(express.json({ limit: '10mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '10mb' }));
   app.use(requestLogger);
 
-  // Serve static uploaded files
-  app.use('/uploads', express.static(path.resolve(process.cwd(), env.UPLOAD_DIR || 'uploads')));
+  // Razorpay signs the raw body, so this comes before the JSON parser. It has no cookies or origin.
+  app.use(`${env.API_PREFIX}/webhooks/razorpay`, razorpayWebhookRoutes);
+
+  app.use(requireKnownOrigin);
+  app.use(express.json({ limit: '1mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
   // 2. Health check & Root ping
   app.get('/health', (req: Request, res: Response) => {

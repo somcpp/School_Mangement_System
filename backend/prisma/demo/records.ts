@@ -158,7 +158,7 @@ export const buildFees = (school: DemoSchool, people: People, { schoolId, yearId
     { name: 'Quarter 3', due: year.on(10, 15) },
     { name: 'Quarter 4', due: year.on(1, 15) },
   ];
-  const number = (kind: string, n: number) => `${kind}-${school.numberPrefix}${year.start}-${String(n).padStart(5, '0')}`;
+  const number = (kind: string, n: number) => `${kind}-${year.start}-${String(n).padStart(5, '0')}`;
 
   for (const cls of people.classes) {
     const tuition = school.termFee + (cls.numericOrder - 6) * 500;
@@ -203,7 +203,12 @@ export const buildFees = (school: DemoSchool, people: People, { schoolId, yearId
       }
     });
   }
-  return { structures, items, invoices, payments };
+  // The app continues counting from here
+  const counters: Prisma.NumberSequenceCreateManyInput[] = [
+    { schoolId, kind: 'INV', year: year.start, last: invoices.length },
+    { schoolId, kind: 'REC', year: year.start, last: payments.length },
+  ];
+  return { structures, items, invoices, payments, counters };
 };
 
 export const buildNotices = (people: People, { schoolId, today }: Context): Prisma.AnnouncementCreateManyInput[] =>

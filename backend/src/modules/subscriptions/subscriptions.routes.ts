@@ -4,6 +4,7 @@
  */
 
 import { Router, Request, Response } from 'express';
+import { PLANS } from './plans.js';
 import { ApiResponse } from '../../utils/apiResponse.js';
 
 const router = Router();
@@ -13,9 +14,9 @@ export const SUBSCRIPTION_PLANS = [
     id: 'BASIC',
     name: 'Basic School Starter',
     description: 'Perfect for small schools and pre-schools getting started.',
-    monthlyPrice: 29,
-    annualPrice: 299,
-    maxStudents: 500,
+    monthlyPrice: PLANS.BASIC.monthly,
+    annualPrice: PLANS.BASIC.annual,
+    maxStudents: PLANS.BASIC.maxStudents,
     features: [
       'Up to 500 Students',
       'Student & Teacher Profiles',
@@ -30,9 +31,9 @@ export const SUBSCRIPTION_PLANS = [
     name: 'Professional Academy',
     popular: true,
     description: 'Ideal for medium to large schools requiring full academic & finance automation.',
-    monthlyPrice: 99,
-    annualPrice: 999,
-    maxStudents: 2500,
+    monthlyPrice: PLANS.PRO.monthly,
+    annualPrice: PLANS.PRO.annual,
+    maxStudents: PLANS.PRO.maxStudents,
     features: [
       'Up to 2,500 Students',
       'All Basic Features',
@@ -48,9 +49,9 @@ export const SUBSCRIPTION_PLANS = [
     id: 'ENTERPRISE',
     name: 'Enterprise Multi-Campus',
     description: 'Full-scale enterprise solution for high-capacity institutions & chains.',
-    monthlyPrice: 299,
-    annualPrice: 2999,
-    maxStudents: 10000,
+    monthlyPrice: PLANS.ENTERPRISE.monthly,
+    annualPrice: PLANS.ENTERPRISE.annual,
+    maxStudents: PLANS.ENTERPRISE.maxStudents,
     features: [
       'Up to 10,000 Students',
       'All Professional Features',
