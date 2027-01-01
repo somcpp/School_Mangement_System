@@ -4,7 +4,6 @@
  */
 
 import { z } from 'zod';
-import { ExamStatus } from '@prisma/client';
 
 export const createExamSchema = z.object({
   body: z.object({
@@ -13,7 +12,7 @@ export const createExamSchema = z.object({
     term: z.string().optional(),
     startDate: z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
     endDate: z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
-  }),
+  }).refine((e) => e.startDate <= e.endDate, { message: 'The last day must be on or after the first day', path: ['endDate'] }),
 });
 
 export const addExamSubjectSchema = z.object({
@@ -27,7 +26,9 @@ export const addExamSubjectSchema = z.object({
     maxMarks: z.number().positive().default(100),
     passMarks: z.number().positive().default(33),
     roomNumber: z.string().optional(),
-  }),
+  })
+    .refine((p) => p.startTime < p.endTime, { message: 'The paper must end after it starts', path: ['endTime'] })
+    .refine((p) => p.passMarks <= p.maxMarks, { message: 'Pass marks cannot be more than maximum marks', path: ['passMarks'] }),
 });
 
 export const submitExamMarksSchema = z.object({
@@ -41,9 +42,23 @@ export const submitExamMarksSchema = z.object({
           remarks: z.string().optional(),
         })
       )
-      .min(1, 'At least one student mark entry is required'),
+      .min(1, 'At least one student mark entry is required')
+      .max(200),
   }),
 });
+
+export const publishSchema = z.object({
+  params: z.object({ examId: z.string().uuid() }),
+  body: z.object({ published: z.boolean() }),
+});
+
+const ids = <K extends string>(...names: K[]) =>
+  z.object({ params: z.object(Object.fromEntries(names.map((n) => [n, z.string().uuid()])) as Record<K, z.ZodString>) });
+export const reportCardSchema = ids('examId', 'studentId');
+export const studentResultsSchema = ids('studentId');
+export const examResultsSchema = ids('examId');
+export const classResultsSchema = ids('examId', 'classId');
+export const markSheetSchema = ids('paperId');
 
 export type CreateExamInput = z.infer<typeof createExamSchema>['body'];
 export type AddExamSubjectInput = z.infer<typeof addExamSubjectSchema>['body'];

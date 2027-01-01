@@ -5,6 +5,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import { ExamsService } from './exams.service.js';
+import { ResultsService } from './results.service.js';
 import { ApiResponse } from '../../utils/apiResponse.js';
 
 export class ExamsController {
@@ -65,15 +66,70 @@ export class ExamsController {
     }
   }
 
-  static async getStudentReportCard(req: Request, res: Response, next: NextFunction) {
+  static async setPublished(req: Request, res: Response, next: NextFunction) {
     try {
-      const report = await ExamsService.getStudentReportCard(
+      const data = await ExamsService.setPublished(
+        req.schoolId!,
+        req.params.examId,
+        req.body.published,
+        req.user!.userId
+      );
+      return ApiResponse.success(res, data, req.body.published ? 'Results published' : 'Results are no longer shown to families');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async getReportCard(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await ResultsService.getReportCard(
         req.schoolId!,
         req.params.examId,
         req.params.studentId,
         req.user
       );
-      return ApiResponse.success(res, report);
+      return ApiResponse.success(res, data);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async getStudentResults(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await ResultsService.getStudentResults(req.schoolId!, req.params.studentId, req.user);
+      return ApiResponse.success(res, data);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async getSummary(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await ResultsService.getSummary(req.schoolId!, req.params.examId, req.user);
+      return ApiResponse.success(res, data);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async getClassResults(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await ResultsService.getClassResults(
+        req.schoolId!,
+        req.params.examId,
+        req.params.classId,
+        req.user
+      );
+      return ApiResponse.success(res, data);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async getMarkSheet(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await ResultsService.getMarkSheet(req.schoolId!, req.params.paperId, req.user);
+      return ApiResponse.success(res, data);
     } catch (error) {
       next(error);
     }
