@@ -5,6 +5,8 @@
 
 import { prisma } from '../../db/prisma.js';
 import { AppError } from '../../utils/apiError.js';
+import { currentSchoolYear } from '../../utils/dates.js';
+import { planPrice } from '../subscriptions/plans.js';
 import { hashPassword } from '../../utils/password.js';
 import { CreateSchoolInput, UpdateSchoolInput } from './schools.schema.js';
 import { PaginationParams } from '../../utils/pagination.js';
@@ -59,15 +61,11 @@ export class SchoolsService {
         },
       });
 
-      // 3. Create initial Academic Year (e.g. Current Year)
-      const currentYear = new Date().getFullYear();
-      const nextYear = currentYear + 1;
+      // 3. Create initial Academic Year
       await tx.academicYear.create({
         data: {
           schoolId: school.id,
-          name: `${currentYear}-${nextYear}`,
-          startDate: new Date(`${currentYear}-04-01`),
-          endDate: new Date(`${nextYear}-03-31`),
+          ...currentSchoolYear(),
           isCurrent: true,
         },
       });
@@ -81,7 +79,7 @@ export class SchoolsService {
           schoolId: school.id,
           plan: input.plan,
           status: 'ACTIVE',
-          amount: input.plan === 'PRO' ? 99 : input.plan === 'ENTERPRISE' ? 299 : 29,
+          amount: planPrice(input.plan, 'MONTHLY'),
           startDate: new Date(),
           endDate,
           nextBillingDate: endDate,
