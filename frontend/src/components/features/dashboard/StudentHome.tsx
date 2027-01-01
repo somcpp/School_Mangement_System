@@ -90,13 +90,9 @@ export const StudentHome: React.FC<{ user: AuthUser }> = ({ user }) => {
       ) : (
         <Next entries={entries} open={open.length} urgent={open.filter((h) => isUrgent(h)).length} studentId={studentId} />
       )}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <DayLessons entries={entries} loading={week.isLoading} error={week.error} onRetry={() => void week.refetch()} />
-        <div className="grid grid-cols-1 gap-4">
-          <WorkList items={work} loading={assignments.isLoading} error={assignments.error} onRetry={() => void assignments.refetch()} empty="No homework has been set yet." />
-        </div>
-      </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+      <DayLessons entries={entries} loading={week.isLoading} error={week.error} onRetry={() => void week.refetch()} homework={work} openSubjects />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <WorkList items={work} loading={assignments.isLoading} error={assignments.error} onRetry={() => void assignments.refetch()} empty="No homework has been set yet." />
         {attendance.error ? (
           <ErrorNote error={attendance.error} what="attendance" onRetry={() => void attendance.refetch()} />
         ) : attendance.data ? (
@@ -104,8 +100,8 @@ export const StudentHome: React.FC<{ user: AuthUser }> = ({ user }) => {
         ) : (
           <Panel><Loading rows={4} /></Panel>
         )}
-        <LatestMarks studentId={studentId} />
       </div>
+      <LatestMarks studentId={studentId} />
     </Columns>
   );
 };

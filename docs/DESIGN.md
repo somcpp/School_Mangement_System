@@ -69,7 +69,7 @@ Before adding another card or table, ask whether there is a clearer and more int
 | The most important thing now | Dark panel with one action | `Hero` |
 | A day, or a history | Steps joined by a line | `Chain` |
 | Stages of one thing (fee quarters, an exam) | Steps across | `Path` |
-| The school day | Time strip | `DayStrip` |
+| The school day | Ribbon of lessons where width is time; stacked blocks in narrow places | `DayRibbon`, `DayStack` |
 | One percentage with a limit, like 75% | Ring with a mark | `Ring` |
 | A percentage in a list | Thin bar | `Meter` |
 | How many of a small group | One square each | `Dots` |
@@ -92,7 +92,7 @@ Use at least three different forms on a main screen, and never the same form twi
 
 ## Shared parts to build once
 
-Button, Field, Select, Dialog, Drawer, Table with paging, Tabs, Pill, Avatar (photo or initials), Empty, Error, Loading, Toast, Page header, Day strip, Class grid, Calendar, Line, Bars, Donut.
+Button, Field, Select, Dialog, Drawer, Table with paging, Tabs, Pill, Avatar (photo or initials), Empty, Error, Loading, Toast, Page header, Day ribbon, Class grid, Calendar, Line, Bars, Donut.
 
 ## Avoid
 

@@ -9,9 +9,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTeacherHome, useTimetable } from '../../../hooks';
 import type { TeacherHomeData } from '../../../services/dashboard.service';
 import { bellsOf, clock, flatWeek, positionIn, slotsOf, type DaySlot } from '../../../lib/schoolDay';
+import { subjectLook } from '../../../lib/tones';
 import { cn } from '../../../lib/utils';
-import { Bars, Columns, DayStrip, Head, Hero, HeroFact, IconDot, Row, Rows, useNow } from '../../show';
+import { Bars, Columns, DayRibbon, dayNote, Head, Hero, HeroFact, IconDot, Row, Rows, useNow } from '../../show';
 import { Button, ErrorNote, Loading, Panel } from '../../ui';
+import { classTones } from '../timetable/WeekView';
 import { StaffSide } from './StaffSide';
 
 const ORDER = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
@@ -179,11 +181,26 @@ export const TeacherHome: React.FC = () => {
 
   const entries = flatWeek(week.data);
   const slots = slotsOf(entries, day, bellsOf(entries));
+  const tones = classTones(entries);
   return (
     <Columns side={<StaffSide />}>
       <Now slots={slots} entries={entries} sections={data.sections} />
       {slots.length > 0 && (
-        <DayStrip slots={slots} title={(s) => (s.kind === 'lesson' ? classOf(s) : s.title)} note={(s) => (s.kind === 'lesson' ? [clock(s.start), s.entry?.roomNumber?.replace('Room ', '')].filter(Boolean).join(', ') : clock(s.start))} />
+        <Panel>
+          <Head title="Today" note={dayNote(slots, time)} action={<Link to="/timetable" className="rounded-lg bg-second px-3 py-1.5 text-xs font-bold text-on-second transition hover:brightness-95">Week</Link>} />
+          <DayRibbon
+            slots={slots}
+            label="Your lessons today"
+            look={(s) => ({
+              title: classOf(s),
+              lines: [s.title, s.entry?.roomNumber],
+              tone: tones.get(classOf(s)) ?? 'violet',
+              icon: subjectLook(s.title).icon,
+              to: `/attendance?section=${s.entry?.sectionId}`,
+              badge: data.sections.some((x) => x.id === s.entry?.sectionId && !x.taken) && s.start <= time ? 'Register' : undefined,
+            })}
+          />
+        </Panel>
       )}
       <div className={cn('grid gap-4', data.results.length > 0 && 'md:grid-cols-2')}>
         <ToFinish data={data} begun={slots.length > 0 && time >= slots[0].start} />

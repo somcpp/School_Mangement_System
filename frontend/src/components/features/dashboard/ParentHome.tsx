@@ -185,6 +185,9 @@ const ChildHome: React.FC<{ child: ParentChild }> = ({ child }) => {
   if (day.isLoading || week.isLoading) return <Panel><Loading rows={9} label={`Loading ${child.firstName}'s day`} /></Panel>;
   if (day.error || !day.data) return <ErrorNote error={day.error} what={`${child.firstName}'s day`} onRetry={() => void day.refetch()} />;
   const year = day.data.attendance;
+  const work = day.data.assignments
+    .map((a) => ({ ...a, done: a.submissionStatus === 'NOT_SUBMITTED' ? undefined : a.submissionStatus === 'GRADED' ? 'Marked' : 'Handed in' }))
+    .sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)));
 
   return (
     <Columns side={<StaffSide />}>
@@ -199,19 +202,12 @@ const ChildHome: React.FC<{ child: ParentChild }> = ({ child }) => {
           <Panel><Loading rows={3} /></Panel>
         )}
       </div>
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <DayLessons entries={entries} loading={false} error={week.error} onRetry={() => void week.refetch()} />
-        <WorkList
-          empty="No homework is due."
-          items={day.data.assignments
-            .map((a) => ({ ...a, done: a.submissionStatus === 'NOT_SUBMITTED' ? undefined : a.submissionStatus === 'GRADED' ? 'Marked' : 'Handed in' }))
-            .sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)))}
-        />
-      </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+      <DayLessons entries={entries} loading={false} error={week.error} onRetry={() => void week.refetch()} homework={work} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <WorkList empty="No homework is due." items={work} />
         <YearRing rate={year.percentage} attended={year.presentDays} total={year.totalDays} name={child.firstName} />
-        <LatestMarks studentId={child.id} name={child.firstName} />
       </div>
+      <LatestMarks studentId={child.id} name={child.firstName} />
     </Columns>
   );
 };

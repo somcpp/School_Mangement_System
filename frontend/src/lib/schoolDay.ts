@@ -19,6 +19,8 @@ const minutes = (time: string) => {
   return h * 60 + m;
 };
 
+export const lengthOf = (slot: { start: string; end: string }) => minutes(slot.end) - minutes(slot.start);
+
 /** "13:05" becomes "1:05". School hours never need am or pm. */
 export const clock = (time: string) => {
   const [h, m] = time.split(':').map(Number);

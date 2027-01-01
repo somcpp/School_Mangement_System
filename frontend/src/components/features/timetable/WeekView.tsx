@@ -5,10 +5,10 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { SCHOOL_DAYS, type DayOfWeek, type TimetableEntry } from '../../../services';
-import { bellsOf, clock, slotsOf, stateOf } from '../../../lib/schoolDay';
+import { bellsOf, clock, slotsOf } from '../../../lib/schoolDay';
 import { HUES, subjectLook, type Tone } from '../../../lib/tones';
 import { cn } from '../../../lib/utils';
-import { Chain, useNow } from '../../show';
+import { DayStack, useNow } from '../../show';
 import { Tabs } from '../../ui';
 import { classOf, dayName, teacherOf, weekRows } from './days';
 
@@ -51,21 +51,17 @@ export const WeekView: React.FC<WeekViewProps> = ({ entries, by, onPick, onAdd }
         {slots.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted">No lessons on {dayName(picked)}.</p>
         ) : (
-          <Chain
+          <DayStack
+            slots={slots}
+            live={picked === today}
             label={`Lessons on ${dayName(picked)}`}
-            steps={slots.map((slot) => ({
-              id: slot.id,
-              when: clock(slot.start),
-              title: slot.entry ? title(slot.entry) : slot.title,
-              note: slot.entry && [note(slot.entry), slot.entry.roomNumber].filter(Boolean).join(', '),
-              tone: slot.entry ? toneOf(slot.entry) : 'second',
-              state: picked === today ? stateOf(slot, time) : 'next',
-              end: slot.entry && (
-                <button type="button" aria-label={`Open ${title(slot.entry)}`} className="rounded-lg px-2 py-1 text-xs font-semibold underline-offset-2 hover:underline" onClick={() => onPick(slot.entry!)}>
-                  Open
-                </button>
-              ),
-            }))}
+            look={({ entry }) => ({
+              title: title(entry!),
+              lines: [note(entry!), entry!.roomNumber],
+              tone: toneOf(entry!),
+              icon: subjectLook(entry!.subject?.name).icon,
+              onOpen: () => onPick(entry!),
+            })}
           />
         )}
       </div>
